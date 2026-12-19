@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><title>DWH Lineage — демо</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:16px;background:#fff;font-family:'Segoe UI',helvetica,arial,sans-serif}
+.frame{border:1px solid #E1DFDD;border-radius:6px;overflow:hidden}
+.dwh-lineage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  font-size: 12px;
+  color: #252423;
+  user-select: none;
+}
+.dwh-lineage .dl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #E1DFDD;
+  flex: 0 0 auto;
+}
+.dwh-lineage .dl-btn {
+  font: inherit;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid #C8C6C4;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #252423;
+  cursor: pointer;
+}
+.dwh-lineage .dl-btn:hover:not(:disabled) {
+  background: #F3F2F1;
+}
+.dwh-lineage .dl-btn:disabled {
+  color: #A19F9D;
+  cursor: default;
+}
+.dwh-lineage .dl-btn.dl-on,
+.dwh-lineage .dl-btn.dl-on:hover:not(:disabled) {
+  background: #252423;
+  color: #FFFFFF;
+  border-color: #252423;
+}
+.dwh-lineage .dl-depth {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dwh-lineage .dl-label {
+  color: #605E5C;
+  margin-right: 2px;
+}
+.dwh-lineage .dl-depth-val {
+  min-width: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dwh-lineage .dl-stats {
+  color: #605E5C;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.dwh-lineage .dl-search {
+  position: relative;
+}
+.dwh-lineage .dl-search input {
+  font: inherit;
+  width: 200px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid #C8C6C4;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+.dwh-lineage .dl-search-list {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  top: 30px;
+  left: 0;
+  width: 340px;
+  max-height: 300px;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border: 1px solid #C8C6C4;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.dwh-lineage .dl-search-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+.dwh-lineage .dl-search-item:hover {
+  background: #F3F2F1;
+}
+.dwh-lineage .dl-search-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dwh-lineage .dl-search-empty {
+  padding: 6px 8px;
+  color: #605E5C;
+}
+.dwh-lineage .dl-type-badge {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 3px;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+.dwh-lineage .dl-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+.dwh-lineage .dl-canvas:active {
+  cursor: grabbing;
+}
+.dwh-lineage .dl-canvas svg {
+  display: block;
+  touch-action: none;
+}
+.dwh-lineage .dl-message {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #605E5C;
+  font-size: 14px;
+  pointer-events: none;
+}
+.dwh-lineage .dl-node,
+.dwh-lineage .dl-pill,
+.dwh-lineage .dl-beyond {
+  cursor: pointer;
+}
+.dwh-lineage .dl-node,
+.dwh-lineage .dl-edge {
+  transition: opacity 0.12s;
+}
+.dwh-lineage .dl-node.dl-dim,
+.dwh-lineage .dl-edge.dl-dim {
+  opacity: 0.15;
+}
+.dwh-lineage .dl-node.dl-unselected {
+  opacity: 0.45;
+}
+.dwh-lineage .dl-node.dl-selected .dl-node-border {
+  stroke: #252423;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 2;
+}
+.dwh-lineage .dl-edge.dl-hot {
+  stroke-width: 2.6;
+  opacity: 1;
+}
+.dwh-lineage .dl-pill:hover rect,
+.dwh-lineage .dl-beyond:hover rect {
+  fill: #F3F2F1;
+}
+.dwh-lineage .dl-elabel {
+  cursor: default;
+  transition: opacity 0.12s;
+}
+.dwh-lineage .dl-elabel.dl-dim {
+  opacity: 0.1;
+}
+.dwh-lineage .dl-legend {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  font-size: 11px;
+  color: #605E5C;
+  pointer-events: none;
+}
+.dwh-lineage .dl-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dwh-lineage .dl-legend .dl-type-badge {
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+  font-size: 9px;
+}
+.dwh-lineage .dl-notice {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 6px 12px;
+  border: 1px solid #F2C811;
+  border-radius: 4px;
+  background: #FFF9DB;
+  color: #5C4A00;
+  font-size: 12px;
+  pointer-events: none;
+}
+</style></head>
+<body><div class="frame"><div id="app"></div></div>
+<script>(() => {
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // src/graph.ts
+  var OP = { S: 1, I: 2, U: 4, D: 8, TR: 16, C: 32 };
+  var WRITE_OPS = OP.I | OP.U | OP.D | OP.TR;
+  function letterColorKey(letter) {
+    if (letter === "S") return "read";
+    if (letter === "C") return "call";
+    return "modify";
+  }
+  var OP_ORDER = [
+    [OP.S, "S", "select"],
+    [OP.I, "I", "insert"],
+    [OP.U, "U", "update"],
+    [OP.D, "D", "delete"],
+    [OP.TR, "TR", "truncate"],
+    [OP.C, "C", "call"]
+  ];
+  function opsLabel(ops) {
+    return OP_ORDER.filter(([b]) => ops & b).map(([, s]) => s).join("\xB7");
+  }
+  function opsText(ops) {
+    return OP_ORDER.filter(([b]) => ops & b).map(([, , l]) => l).join(", ");
+  }
+  var DEFAULT_BUILD = { flipWrites: true, includeCalls: true, reverseCalls: false };
+  var TYPE_LETTERS = { T: "T", V: "V", P: "P" };
+  function letterType(ch) {
+    return ch && TYPE_LETTERS[ch.toUpperCase()] || "U";
+  }
+  function splitName(id) {
+    const clean = id.replace(/[[\]]/g, "");
+    const i = clean.lastIndexOf(".");
+    return i > 0 ? { schema: clean.slice(0, i), name: clean.slice(i + 1) } : { schema: "", name: clean };
+  }
+  function edgeKind(srcType, tgtType) {
+    if (srcType === "P" && tgtType === "P") return "call";
+    if (srcType === "P" && (tgtType === "T" || tgtType === "U")) return "write";
+    if (tgtType === "P") return "read";
+    return "dep";
+  }
+  var KIND_PRIORITY = { write: 3, call: 2, read: 1, dep: 0 };
+  function edgeKey(s, t) {
+    return s + "" + t;
+  }
+  function buildGraph(rows2, opt = DEFAULT_BUILD) {
+    const nodes = /* @__PURE__ */ new Map();
+    const edges = /* @__PURE__ */ new Map();
+    let hasOps = false;
+    const ensure = (id, t) => {
+      let n = nodes.get(id);
+      if (!n) {
+        const { schema, name } = splitName(id);
+        n = { id, type: t, schema, name, parents: /* @__PURE__ */ new Set(), children: /* @__PURE__ */ new Set(), rows: [] };
+        nodes.set(id, n);
+      } else if (n.type === "U" && t !== "U") {
+        n.type = t;
+      }
+      return n;
+    };
+    const addEdge = (from, to, kind, ops, code) => {
+      if (from.id === to.id) return;
+      from.children.add(to.id);
+      to.parents.add(from.id);
+      const key = edgeKey(from.id, to.id);
+      const e = edges.get(key);
+      if (!e) {
+        edges.set(key, { source: from.id, target: to.id, kind, ops, lineageType: code });
+      } else {
+        e.ops |= ops;
+        if (KIND_PRIORITY[kind] > KIND_PRIORITY[e.kind]) e.kind = kind;
+        if (e.lineageType.indexOf(code) < 0) e.lineageType += "," + code;
+      }
+    };
+    for (const r of rows2) {
+      if (!r.source || !r.target) continue;
+      const code = (r.lineageType || "").trim().toUpperCase();
+      const sT = letterType(code[0]);
+      const tT = letterType(code[1]);
+      const s = ensure(r.source, sT);
+      const t = ensure(r.target, tT);
+      s.rows.push(r.rowIndex);
+      if (r.source !== r.target) t.rows.push(r.rowIndex);
+      const ops = r.ops || 0;
+      if (r.ops !== void 0) hasOps = true;
+      if (!ops) {
+        const k = edgeKind(sT, tT);
+        if (k !== "call" || opt.includeCalls) addEdge(s, t, k, 0, code);
+        continue;
+      }
+      if (ops & OP.C && opt.includeCalls) {
+        if (opt.reverseCalls) addEdge(t, s, "call", OP.C, code);
+        else addEdge(s, t, "call", OP.C, code);
+      }
+      const w = ops & WRITE_OPS;
+      if (w) {
+        if (opt.flipWrites && tT === "P" && sT !== "P") addEdge(t, s, "write", w, code);
+        else addEdge(s, t, "write", w, code);
+      }
+      if (ops & OP.S) {
+        addEdge(s, t, tT === "P" ? "read" : "dep", OP.S, code);
+      }
+    }
+    mergeReadIntoWrite(nodes, edges);
+    return { nodes, edges, hasOps };
+  }
+  function mergeReadIntoWrite(nodes, edges) {
+    edges.forEach((w) => {
+      if (w.kind !== "write") return;
+      const backKey = edgeKey(w.target, w.source);
+      const r = edges.get(backKey);
+      if (!r || r.kind !== "read") return;
+      w.ops |= r.ops | OP.S;
+      edges.delete(backKey);
+      nodes.get(r.source).children.delete(r.target);
+      nodes.get(r.target).parents.delete(r.source);
+    });
+  }
+  function bfs(graph, focus, dir, limit) {
+    const dist = /* @__PURE__ */ new Map([[focus, 0]]);
+    let frontier = [focus];
+    let d = 0;
+    while (frontier.length && d < limit) {
+      d++;
+      const next = [];
+      for (const id of frontier) {
+        const n = graph.nodes.get(id);
+        const nb = dir === "up" ? n.parents : n.children;
+        nb.forEach((m) => {
+          if (!dist.has(m)) {
+            dist.set(m, d);
+            next.push(m);
+          }
+        });
+      }
+      frontier = next;
+    }
+    dist.delete(focus);
+    return dist;
+  }
+  function computeLineage(graph, focus, upDepth, downDepth) {
+    const level = /* @__PURE__ */ new Map([[focus, 0]]);
+    const hiddenBeyond = /* @__PURE__ */ new Map();
+    const allUp = bfs(graph, focus, "up", Infinity);
+    const allDown = bfs(graph, focus, "down", Infinity);
+    let maxUp = 0;
+    let maxDown = 0;
+    allUp.forEach((d) => {
+      if (d > maxUp) maxUp = d;
+    });
+    allDown.forEach((d) => {
+      if (d > maxDown) maxDown = d;
+    });
+    allUp.forEach((d, id) => {
+      if (d <= upDepth) level.set(id, -d);
+    });
+    allDown.forEach((d, id) => {
+      if (d <= downDepth && !level.has(id)) level.set(id, d);
+    });
+    level.forEach((lv, id) => {
+      const n = graph.nodes.get(id);
+      let hidden = 0;
+      if (lv < 0 && -lv === upDepth) n.parents.forEach((p) => {
+        if (!level.has(p)) hidden++;
+      });
+      if (lv > 0 && lv === downDepth) n.children.forEach((c) => {
+        if (!level.has(c)) hidden++;
+      });
+      if (hidden) hiddenBeyond.set(id, hidden);
+    });
+    return { level, hiddenBeyond, totalUp: allUp.size, totalDown: allDown.size, maxUp, maxDown };
+  }
+  function defaultFocus(graph) {
+    let best = null;
+    let bestScore = -1;
+    graph.nodes.forEach((n) => {
+      const score = n.parents.size + n.children.size;
+      if (score > bestScore) {
+        bestScore = score;
+        best = n.id;
+      }
+    });
+    return best;
+  }
+
+  // src/layout.ts
+  var HEADER_H = 28;
+  var PILL_H = 26;
+  function layoutLineage(graph, lin, opt) {
+    const byLevel = /* @__PURE__ */ new Map();
+    lin.level.forEach((lv, id) => {
+      if (!byLevel.has(lv)) byLevel.set(lv, []);
+      byLevel.get(lv).push(id);
+    });
+    const levels = Array.from(byLevel.keys()).sort((a, b) => a - b);
+    const userCap = (lv) => opt.maxPerColumn > 0 && !opt.expandedLevels.has(lv) ? opt.maxPerColumn : Infinity;
+    const eff = /* @__PURE__ */ new Map();
+    let total = 0;
+    let lineageTotal = 0;
+    levels.forEach((lv) => {
+      const n = byLevel.get(lv).length;
+      const e = Math.min(n, userCap(lv));
+      eff.set(lv, e);
+      total += e;
+      lineageTotal += n;
+    });
+    let safety = null;
+    if (opt.maxVisible > 0 && total > opt.maxVisible) {
+      const fits = (c) => {
+        let sum = 0;
+        eff.forEach((e) => {
+          sum += Math.min(e, c);
+        });
+        return sum <= opt.maxVisible;
+      };
+      let lo = 1;
+      let hi = Math.max(...Array.from(eff.values()));
+      while (lo < hi) {
+        const mid = lo + hi + 1 >> 1;
+        if (fits(mid)) lo = mid;
+        else hi = mid - 1;
+      }
+      let shown = 0;
+      eff.forEach((e, lv) => {
+        const v = Math.min(e, lo);
+        eff.set(lv, v);
+        shown += v;
+      });
+      safety = { perColumn: lo, shown, total: lineageTotal };
+    }
+    const hiddenCount = /* @__PURE__ */ new Map();
+    const visible = /* @__PURE__ */ new Set();
+    for (const lv of levels) {
+      const ids = byLevel.get(lv);
+      const cap = eff.get(lv);
+      if (ids.length > cap) {
+        const inner = lv < 0 ? lv + 1 : lv - 1;
+        const score = (id) => {
+          const n = graph.nodes.get(id);
+          let sc = 0;
+          const nb = lv < 0 ? n.children : n.parents;
+          nb.forEach((m) => {
+            if (lin.level.get(m) === inner) sc += 10;
+          });
+          return sc + n.parents.size + n.children.size;
+        };
+        ids.sort((a, b) => score(b) - score(a) || a.localeCompare(b));
+        hiddenCount.set(lv, ids.length - cap);
+        byLevel.set(lv, ids.slice(0, cap));
+      } else if (opt.expandedLevels.has(lv) && opt.maxPerColumn > 0 && ids.length > opt.maxPerColumn) {
+        hiddenCount.set(lv, 0);
+      }
+      byLevel.get(lv).forEach((id) => visible.add(id));
+    }
+    const order = /* @__PURE__ */ new Map();
+    levels.forEach((lv) => {
+      byLevel.get(lv).sort((a, b) => a.localeCompare(b)).forEach((id, i) => order.set(id, i));
+    });
+    const neighborsAt = (id, lv) => {
+      const n = graph.nodes.get(id);
+      const res = [];
+      const add = (m) => {
+        if (visible.has(m) && lin.level.get(m) === lv) res.push(m);
+      };
+      n.parents.forEach(add);
+      n.children.forEach(add);
+      return res;
+    };
+    const sweep = (seq, ref) => {
+      for (const lv of seq) {
+        const rl = ref(lv);
+        if (!byLevel.has(rl)) continue;
+        const ids = byLevel.get(lv);
+        const bc = /* @__PURE__ */ new Map();
+        ids.forEach((id) => {
+          const nb = neighborsAt(id, rl);
+          bc.set(id, nb.length ? nb.reduce((s, m) => s + order.get(m), 0) / nb.length : order.get(id));
+        });
+        ids.sort((a, b) => bc.get(a) - bc.get(b) || order.get(a) - order.get(b));
+        ids.forEach((id, i) => order.set(id, i));
+      }
+    };
+    const up = levels.filter((l) => l < 0).sort((a, b) => b - a);
+    const down = levels.filter((l) => l > 0);
+    for (let pass = 0; pass < 3; pass++) {
+      sweep(up, (lv) => lv + 1);
+      sweep(down, (lv) => lv - 1);
+      sweep(up.slice().reverse(), (lv) => lv - 1);
+      sweep(down.slice().reverse(), (lv) => lv + 1);
+    }
+    const colH = (lv) => {
+      const n = byLevel.get(lv).length;
+      const pill = hiddenCount.has(lv) ? PILL_H + opt.rowGap : 0;
+      return n * opt.nodeHeight + Math.max(0, n - 1) * opt.rowGap + pill;
+    };
+    const maxH = Math.max(opt.nodeHeight, ...levels.map(colH));
+    const nodes = /* @__PURE__ */ new Map();
+    const pills = [];
+    const headers = [];
+    levels.forEach((lv, ci) => {
+      const x = ci * (opt.nodeWidth + opt.columnGap);
+      let y = HEADER_H + (maxH - colH(lv)) / 2;
+      byLevel.get(lv).forEach((id) => {
+        nodes.set(id, { id, level: lv, x, y });
+        y += opt.nodeHeight + opt.rowGap;
+      });
+      if (hiddenCount.has(lv)) {
+        const hidden = hiddenCount.get(lv);
+        pills.push({ level: lv, hidden, expanded: opt.expandedLevels.has(lv), x: x + opt.nodeWidth / 2, y: y + PILL_H / 2 });
+      }
+      let total2 = 0;
+      lin.level.forEach((l) => {
+        if (l === lv) total2++;
+      });
+      headers.push({ level: lv, x: x + opt.nodeWidth / 2, count: total2 });
+    });
+    return {
+      nodes,
+      pills,
+      headers,
+      safety,
+      width: levels.length * opt.nodeWidth + Math.max(0, levels.length - 1) * opt.columnGap,
+      height: HEADER_H + maxH
+    };
+  }
+
+  // src/renderer.ts
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var FONT = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif";
+  var UI_TEXT = {
+    search: "\u041F\u043E\u0448\u0443\u043A \u043E\u0431'\u0454\u043A\u0442\u0430\u2026",
+    up: "\u0412\u0433\u043E\u0440\u0443",
+    down: "\u0412\u043D\u0438\u0437",
+    all: "\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456",
+    fit: "\u0412\u043C\u0456\u0441\u0442\u0438\u0442\u0438",
+    back: "\u041D\u0430\u0437\u0430\u0434",
+    focus: "\u0444\u043E\u043A\u0443\u0441",
+    more: (n) => `+${n} \u0449\u0435`,
+    collapse: "\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438",
+    collapseOver: (n) => `\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \xB7 +${n} \u043F\u043E\u043D\u0430\u0434 \u043B\u0456\u043C\u0456\u0442`,
+    safety: (shown, total, per) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${shown} \u0437 ${total} \u043E\u0431'\u0454\u043A\u0442\u0456\u0432: \u0443\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E \u0437\u0430\u043F\u043E\u0431\u0456\u0436\u043D\u0438\u043A (\u0434\u043E ${per} \u0443 \u043A\u043E\u043B\u043E\u043D\u0446\u0456). \u0417\u043C\u0435\u043D\u0448\u0456\u0442\u044C \u0433\u043B\u0438\u0431\u0438\u043D\u0443 \u0430\u0431\u043E \u0437\u043C\u0456\u043D\u0456\u0442\u044C \xAB\u041C\u0430\u043A\u0441. \u0432\u0443\u0437\u043B\u0456\u0432 \u043D\u0430 \u0435\u043A\u0440\u0430\u043D\u0456\xBB \u0432 \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F\u0445.`,
+    empty: "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u043E\u043B\u044F Source, Target \u0456 LineageType",
+    notFound: "\u041D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E",
+    objects: "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432",
+    levels: "\u0440\u0456\u0432\u043D\u0456\u0432",
+    hint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C. Ctrl+\u043A\u043B\u0456\u043A \u2014 \u043C\u043D\u043E\u0436\u0438\u043D\u043D\u0438\u0439 \u0432\u0438\u0431\u0456\u0440.",
+    ops: "\u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457",
+    writes: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F",
+    legend: {
+      modify: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F",
+      read: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F",
+      dep: "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view",
+      call: "\u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438"
+    },
+    typeName: { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u044F", V: "view", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430", U: "\u043E\u0431'\u0454\u043A\u0442" }
+  };
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== void 0) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs = {}) {
+    const e = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+    return e;
+  }
+  var LineageRenderer = class {
+    constructor(root2, settings, cb) {
+      __publicField(this, "root");
+      __publicField(this, "cb");
+      __publicField(this, "graph", null);
+      __publicField(this, "settings");
+      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false });
+      __publicField(this, "history", []);
+      __publicField(this, "expandedLevels", /* @__PURE__ */ new Set());
+      __publicField(this, "selected", /* @__PURE__ */ new Set());
+      __publicField(this, "lin", null);
+      __publicField(this, "layout", null);
+      __publicField(this, "uid", Array.from(window.crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16)).join(""));
+      // DOM
+      __publicField(this, "toolbar");
+      __publicField(this, "searchInput");
+      __publicField(this, "searchList");
+      __publicField(this, "backBtn");
+      __publicField(this, "upVal");
+      __publicField(this, "downVal");
+      __publicField(this, "upMinus");
+      __publicField(this, "upPlus");
+      __publicField(this, "downMinus");
+      __publicField(this, "downPlus");
+      __publicField(this, "allBtn");
+      __publicField(this, "stats");
+      __publicField(this, "message");
+      __publicField(this, "legend");
+      __publicField(this, "notice");
+      __publicField(this, "svgEl");
+      __publicField(this, "viewport");
+      __publicField(this, "measureCtx");
+      // pan / zoom
+      __publicField(this, "bottomPad", 0);
+      __publicField(this, "legendKeys", null);
+      __publicField(this, "k", 1);
+      __publicField(this, "tx", 0);
+      __publicField(this, "ty", 0);
+      __publicField(this, "width", 0);
+      __publicField(this, "height", 0);
+      this.root = root2;
+      this.settings = settings;
+      this.cb = cb;
+      this.measureCtx = document.createElement("canvas").getContext("2d");
+      this.buildDom();
+    }
+    // ---------- публічний API ----------
+    setGraph(graph) {
+      if (graph !== this.graph) this.legendKeys = null;
+      this.graph = graph;
+      this.searchInput.disabled = graph.nodes.size === 0;
+      if (this.state.focus && !graph.nodes.has(this.state.focus)) this.state.focus = null;
+    }
+    setSettings(s) {
+      this.settings = s;
+    }
+    /** Стан ззовні (збережений у звіті). Не викликає onStateChange. */
+    setState(s) {
+      const prevFocus = this.state.focus;
+      this.state = { ...this.state, ...s };
+      if (this.state.focus !== prevFocus) this.expandedLevels.clear();
+    }
+    getState() {
+      return { ...this.state };
+    }
+    setSelection(ids) {
+      this.selected = new Set(ids);
+    }
+    resize(width, height) {
+      this.width = width;
+      this.height = height;
+      this.root.style.width = width + "px";
+      this.root.style.height = height + "px";
+    }
+    render(fit = true) {
+      this.clearSvg();
+      const g = this.graph;
+      if (!g || g.nodes.size === 0) {
+        this.showMessage(UI_TEXT.empty);
+        this.notice.style.display = "none";
+        this.updateToolbar();
+        return;
+      }
+      this.showMessage("");
+      if (!this.state.focus || !g.nodes.has(this.state.focus)) {
+        this.state.focus = defaultFocus(g);
+      }
+      const up = this.state.allLevels ? Infinity : this.state.up;
+      const down = this.state.allLevels ? Infinity : this.state.down;
+      this.lin = computeLineage(g, this.state.focus, up, down);
+      const s = this.settings;
+      this.layout = layoutLineage(g, this.lin, {
+        nodeWidth: s.nodeWidth,
+        nodeHeight: s.nodeHeight,
+        columnGap: s.columnGap,
+        rowGap: s.rowGap,
+        maxPerColumn: s.maxPerColumn,
+        maxVisible: s.maxVisible,
+        expandedLevels: this.expandedLevels
+      });
+      this.drawDefs();
+      this.drawHeaders();
+      this.drawEdges();
+      this.drawNodes();
+      this.drawPills();
+      this.updateToolbar();
+      this.drawLegend();
+      const sf = this.layout.safety;
+      this.notice.textContent = sf ? UI_TEXT.safety(sf.shown, sf.total, sf.perColumn) : "";
+      this.notice.style.display = sf ? "block" : "none";
+      if (fit) this.fit();
+      else this.applyTransform();
+    }
+    // ---------- DOM ----------
+    buildDom() {
+      const r = this.root;
+      r.classList.add("dwh-lineage");
+      r.style.fontFamily = FONT;
+      this.toolbar = el("div", "dl-toolbar");
+      const searchWrap = el("div", "dl-search");
+      this.searchInput = el("input");
+      this.searchInput.type = "search";
+      this.searchInput.placeholder = UI_TEXT.search;
+      this.searchList = el("div", "dl-search-list");
+      searchWrap.append(this.searchInput, this.searchList);
+      this.searchInput.addEventListener("input", () => this.updateSearch());
+      this.searchInput.addEventListener("focus", () => this.updateSearch());
+      this.searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          const first = this.searchList.querySelector(".dl-search-item");
+          if (first) first.click();
+        } else if (e.key === "Escape") {
+          this.hideSearch();
+        }
+      });
+      this.searchInput.addEventListener("blur", () => setTimeout(() => this.hideSearch(), 150));
+      this.backBtn = el("button", "dl-btn", "\u2190");
+      this.backBtn.title = UI_TEXT.back;
+      this.backBtn.addEventListener("click", () => {
+        const prev = this.history.pop();
+        if (prev) this.changeFocus(prev, false);
+      });
+      const depthGroup = (label) => {
+        const grp = el("div", "dl-depth");
+        const minus = el("button", "dl-btn", "\u2212");
+        const val = el("span", "dl-depth-val");
+        const plus = el("button", "dl-btn", "+");
+        grp.append(el("span", "dl-label", label), minus, val, plus);
+        return [grp, minus, val, plus];
+      };
+      const [upGrp, upMinus, upVal, upPlus] = depthGroup(UI_TEXT.up);
+      const [downGrp, downMinus, downVal, downPlus] = depthGroup(UI_TEXT.down);
+      Object.assign(this, { upMinus, upVal, upPlus, downMinus, downVal, downPlus });
+      upMinus.addEventListener("click", () => this.changeDepth("up", -1));
+      upPlus.addEventListener("click", () => this.changeDepth("up", 1));
+      downMinus.addEventListener("click", () => this.changeDepth("down", -1));
+      downPlus.addEventListener("click", () => this.changeDepth("down", 1));
+      this.allBtn = el("button", "dl-btn dl-toggle", UI_TEXT.all);
+      this.allBtn.addEventListener("click", () => {
+        this.state.allLevels = !this.state.allLevels;
+        this.commit();
+      });
+      const fitBtn = el("button", "dl-btn", UI_TEXT.fit);
+      fitBtn.addEventListener("click", () => this.fit());
+      this.stats = el("span", "dl-stats");
+      this.toolbar.append(searchWrap, this.backBtn, upGrp, downGrp, this.allBtn, fitBtn, this.stats);
+      const canvasWrap = el("div", "dl-canvas");
+      this.svgEl = svg("svg", { width: "100%", height: "100%" });
+      this.viewport = svg("g");
+      this.svgEl.appendChild(this.viewport);
+      this.message = el("div", "dl-message");
+      this.legend = el("div", "dl-legend");
+      this.notice = el("div", "dl-notice");
+      canvasWrap.append(this.svgEl, this.message, this.legend, this.notice);
+      r.append(this.toolbar, canvasWrap);
+      this.bindPanZoom();
+    }
+    showMessage(text) {
+      this.message.textContent = text;
+      this.message.style.display = text ? "flex" : "none";
+    }
+    clearSvg() {
+      while (this.viewport.firstChild) this.viewport.removeChild(this.viewport.firstChild);
+      const old = this.svgEl.querySelector("defs");
+      if (old) old.remove();
+    }
+    updateToolbar() {
+      const lin = this.lin;
+      const st = this.state;
+      const maxUp = lin ? lin.maxUp : 0;
+      const maxDown = lin ? lin.maxDown : 0;
+      const shownUp = st.allLevels ? maxUp : Math.min(st.up, maxUp);
+      const shownDown = st.allLevels ? maxDown : Math.min(st.down, maxDown);
+      this.upVal.textContent = `${shownUp} / ${maxUp}`;
+      this.downVal.textContent = `${shownDown} / ${maxDown}`;
+      this.upMinus.disabled = st.allLevels || st.up <= 0;
+      this.downMinus.disabled = st.allLevels || st.down <= 0;
+      this.upPlus.disabled = st.allLevels || st.up >= maxUp;
+      this.downPlus.disabled = st.allLevels || st.down >= maxDown;
+      this.allBtn.classList.toggle("dl-on", st.allLevels);
+      this.allBtn.setAttribute("aria-pressed", String(st.allLevels));
+      this.backBtn.disabled = this.history.length === 0;
+      this.stats.textContent = lin ? `\u2191 ${lin.totalUp} ${UI_TEXT.objects} \xB7 \u2193 ${lin.totalDown} ${UI_TEXT.objects}` : "";
+    }
+    // ---------- взаємодія ----------
+    commit(fit = true) {
+      this.render(fit);
+      this.cb.onStateChange(this.getState());
+    }
+    changeDepth(dir, delta) {
+      const lin = this.lin;
+      const max = lin ? dir === "up" ? lin.maxUp : lin.maxDown : 0;
+      const cur = Math.min(this.state[dir], max);
+      this.state[dir] = Math.max(0, Math.min(max, cur + delta));
+      this.state.allLevels = false;
+      this.commit();
+    }
+    changeFocus(id, pushHistory = true) {
+      if (id === this.state.focus) return;
+      if (pushHistory && this.state.focus) {
+        this.history.push(this.state.focus);
+        if (this.history.length > 50) this.history.shift();
+      }
+      this.state.focus = id;
+      this.expandedLevels.clear();
+      this.commit();
+    }
+    toggleSelect(id, multi) {
+      if (multi) {
+        if (this.selected.has(id)) this.selected.delete(id);
+        else this.selected.add(id);
+      } else {
+        this.selected = this.selected.size === 1 && this.selected.has(id) ? /* @__PURE__ */ new Set() : /* @__PURE__ */ new Set([id]);
+      }
+      this.cb.onSelect(Array.from(this.selected));
+      this.applySelectionStyles();
+    }
+    updateSearch() {
+      const q = this.searchInput.value.trim().toLowerCase();
+      while (this.searchList.firstChild) this.searchList.removeChild(this.searchList.firstChild);
+      if (!q || !this.graph) {
+        this.hideSearch();
+        return;
+      }
+      const hits = [];
+      for (const n of this.graph.nodes.values()) {
+        if (n.id.toLowerCase().includes(q)) {
+          hits.push(n);
+          if (hits.length >= 200) break;
+        }
+      }
+      hits.sort((a, b) => {
+        const as = a.name.toLowerCase().startsWith(q) ? 0 : 1;
+        const bs = b.name.toLowerCase().startsWith(q) ? 0 : 1;
+        return as - bs || a.id.length - b.id.length || a.id.localeCompare(b.id);
+      });
+      if (!hits.length) {
+        this.searchList.appendChild(el("div", "dl-search-empty", UI_TEXT.notFound));
+      }
+      hits.slice(0, 25).forEach((n) => {
+        const item = el("div", "dl-search-item");
+        const badge = el("span", "dl-type-badge", n.type);
+        badge.style.background = this.settings.colors[n.type];
+        item.append(badge, el("span", "dl-search-name", n.id));
+        item.addEventListener("mousedown", (e) => e.preventDefault());
+        item.addEventListener("click", () => {
+          this.searchInput.value = "";
+          this.hideSearch();
+          this.changeFocus(n.id);
+        });
+        this.searchList.appendChild(item);
+      });
+      this.searchList.style.display = "block";
+    }
+    hideSearch() {
+      this.searchList.style.display = "none";
+    }
+    // ---------- pan / zoom ----------
+    bindPanZoom() {
+      let dragging = false;
+      let moved = false;
+      let sx = 0, sy = 0, stx = 0, sty = 0;
+      this.svgEl.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".dl-node, .dl-pill, .dl-beyond")) return;
+        dragging = true;
+        moved = false;
+        sx = e.clientX;
+        sy = e.clientY;
+        stx = this.tx;
+        sty = this.ty;
+        this.svgEl.setPointerCapture(e.pointerId);
+      });
+      this.svgEl.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        this.tx = stx + dx;
+        this.ty = sty + dy;
+        this.applyTransform();
+      });
+      this.svgEl.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        this.svgEl.releasePointerCapture(e.pointerId);
+        if (!moved && this.selected.size) {
+          this.selected.clear();
+          this.cb.onSelect([]);
+          this.applySelectionStyles();
+        }
+      });
+      this.svgEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const rect = this.svgEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const nk = Math.max(0.1, Math.min(3, this.k * Math.exp(-e.deltaY * 15e-4)));
+        this.tx = mx - (mx - this.tx) * (nk / this.k);
+        this.ty = my - (my - this.ty) * (nk / this.k);
+        this.k = nk;
+        this.applyTransform();
+      }, { passive: false });
+    }
+    fit() {
+      if (!this.layout) return;
+      const rect = this.svgEl.getBoundingClientRect();
+      const w = rect.width || this.width;
+      const h = rect.height || Math.max(0, this.height - 44);
+      const pad = 24;
+      const lw = this.layout.width + 40;
+      const lh = this.layout.height + this.bottomPad;
+      this.k = Math.max(0.1, Math.min(1, (w - pad * 2) / lw, (h - pad * 2) / lh));
+      this.tx = (w - this.layout.width * this.k) / 2;
+      this.ty = Math.max(pad, (h - lh * this.k) / 2);
+      this.applyTransform();
+    }
+    applyTransform() {
+      this.viewport.setAttribute("transform", `translate(${this.tx},${this.ty}) scale(${this.k})`);
+    }
+    // ---------- малювання ----------
+    /** Колірна група ребра: будь-яка зміна таблиці (insert/update/delete/truncate) — «модифікація». */
+    edgeKey(e) {
+      return e.kind === "write" ? "modify" : e.kind;
+    }
+    keyColor(key) {
+      return this.settings.colors[key];
+    }
+    markerId(key) {
+      return `dl-arrow-${key}-${this.uid}`;
+    }
+    drawDefs() {
+      const defs = svg("defs");
+      ["modify", "read", "dep", "call"].forEach((key) => {
+        const m = svg("marker", {
+          id: this.markerId(key),
+          viewBox: "0 0 10 10",
+          refX: 9,
+          refY: 5,
+          markerWidth: 7,
+          markerHeight: 7,
+          orient: "auto-start-reverse"
+        });
+        m.appendChild(svg("path", { d: "M0,0 L10,5 L0,10 z", fill: this.keyColor(key) }));
+        defs.appendChild(m);
+      });
+      this.svgEl.insertBefore(defs, this.viewport);
+    }
+    drawHeaders() {
+      const g = svg("g", { class: "dl-headers" });
+      this.layout.headers.forEach((h) => {
+        const label = h.level === 0 ? UI_TEXT.focus : (h.level > 0 ? "+" : "\u2212") + Math.abs(h.level);
+        const t = svg("text", {
+          x: h.x,
+          y: 14,
+          "text-anchor": "middle",
+          "font-size": this.settings.fontSize,
+          fill: "#605E5C"
+        });
+        t.textContent = h.level === 0 ? label : `${label}  (${h.count})`;
+        g.appendChild(t);
+      });
+      this.viewport.appendChild(g);
+    }
+    drawEdges() {
+      const s = this.settings;
+      const L = this.layout;
+      const g = svg("g", { class: "dl-edges" });
+      const labels = svg("g", { class: "dl-elabels" });
+      let bottomLane = 0;
+      const visibleEdges = [];
+      L.nodes.forEach((_, id) => {
+        this.graph.nodes.get(id).children.forEach((c) => {
+          if (L.nodes.has(c)) visibleEdges.push(this.graph.edges.get(edgeKey(id, c)));
+        });
+      });
+      visibleEdges.forEach((e) => {
+        const a = L.nodes.get(e.source);
+        const b = L.nodes.get(e.target);
+        if (!a || !b) return;
+        const y1 = a.y + s.nodeHeight / 2, y2 = b.y + s.nodeHeight / 2;
+        let p0, p1, p2, p3;
+        if (b.x > a.x) {
+          const x1 = a.x + s.nodeWidth, x2 = b.x - 2;
+          const mx = (x1 + x2) / 2;
+          p0 = [x1, y1];
+          p1 = [mx, y1];
+          p2 = [mx, y2];
+          p3 = [x2, y2];
+        } else if (b.x === a.x) {
+          const x = a.x + s.nodeWidth;
+          const bulge = 22 + Math.min(40, Math.abs(y2 - y1) * 0.15);
+          p0 = [x, y1];
+          p1 = [x + bulge, y1];
+          p2 = [x + bulge, y2];
+          p3 = [x + 2, y2];
+        } else if (a.x - (b.x + s.nodeWidth) <= s.columnGap + 1) {
+          const x1 = a.x, x2 = b.x + s.nodeWidth + 2;
+          const gx = (x1 + x2) / 2;
+          p0 = [x1, y1];
+          p1 = [gx, y1];
+          p2 = [gx, y2];
+          p3 = [x2, y2];
+        } else {
+          const x1 = a.x, x2 = b.x + s.nodeWidth + 2;
+          const gx1 = x1 - s.columnGap / 2, gx2 = x2 + s.columnGap / 2;
+          const yb = L.height + 18 + bottomLane++ % 8 * 8;
+          const r = 16;
+          const d2 = `M${x1},${y1} C${gx1},${y1} ${gx1},${y1} ${gx1},${Math.min(y1 + r, yb - r)} L${gx1},${yb - r} Q${gx1},${yb} ${gx1 - r},${yb} L${gx2 + r},${yb} Q${gx2},${yb} ${gx2},${yb - r} L${gx2},${Math.min(y2 + r, yb - r)} C${gx2},${y2} ${gx2},${y2} ${x2},${y2}`;
+          this.drawEdgePath(g, labels, e, d2, [(gx1 + gx2) / 2, yb]);
+          return;
+        }
+        const d = `M${p0[0]},${p0[1]} C${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}`;
+        const mid = [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
+        this.drawEdgePath(g, labels, e, d, mid);
+      });
+      this.bottomPad = bottomLane ? 18 + Math.min(bottomLane, 8) * 8 + 10 : 0;
+      this.viewport.appendChild(g);
+      this.viewport.appendChild(labels);
+    }
+    drawEdgePath(g, labels, e, d, mid) {
+      const key = this.edgeKey(e);
+      const p = svg("path", {
+        d,
+        fill: "none",
+        stroke: this.keyColor(key),
+        "stroke-width": e.kind === "write" ? 2.2 : 1.2,
+        "marker-end": `url(#${this.markerId(key)})`,
+        class: "dl-edge",
+        "data-s": e.source,
+        "data-t": e.target
+      });
+      if (e.kind === "read") p.setAttribute("stroke-dasharray", "5 4");
+      else if (e.kind === "call") p.setAttribute("stroke-dasharray", "8 3 2 3");
+      const tip = `${e.source} \u2192 ${e.target}  [${e.lineageType}]` + (e.ops ? `
+${UI_TEXT.ops}: ${opsText(e.ops)}` : "");
+      const title = svg("title");
+      title.textContent = tip;
+      p.appendChild(title);
+      g.appendChild(p);
+      if (this.settings.showOpLabels && e.ops & WRITE_OPS) {
+        labels.appendChild(this.opLabel(e.ops & ~OP.C, key, mid[0], mid[1], e.source, e.target, tip));
+      }
+    }
+    opLabel(ops, key, x, y, src, tgt, tip) {
+      const parts = opsLabel(ops).split("\xB7");
+      const text = parts.join("\xB7");
+      const w = text.length * 6.4 + 10;
+      const lg = svg("g", { class: "dl-elabel", transform: `translate(${x},${y})`, "data-s": src, "data-t": tgt });
+      lg.appendChild(svg("rect", {
+        x: -w / 2,
+        y: -8,
+        width: w,
+        height: 16,
+        rx: 8,
+        fill: "#FFFFFF",
+        stroke: this.keyColor(key)
+      }));
+      const t = svg("text", { "text-anchor": "middle", y: 4, "font-size": 10, "font-weight": 600, fill: "#605E5C" });
+      parts.forEach((part, i) => {
+        if (i > 0) {
+          const dot = svg("tspan");
+          dot.textContent = "\xB7";
+          t.appendChild(dot);
+        }
+        const ts = svg("tspan");
+        ts.textContent = part;
+        ts.setAttribute("fill", this.keyColor(letterColorKey(part)));
+        t.appendChild(ts);
+      });
+      lg.appendChild(t);
+      const title = svg("title");
+      title.textContent = tip;
+      lg.appendChild(title);
+      return lg;
+    }
+    /** Хто пише в об'єкт і з якими операціями — для підказки вузла. */
+    writersText(id) {
+      const lines = [];
+      const n = this.graph.nodes.get(id);
+      n.parents.forEach((p) => {
+        const e = this.graph.edges.get(edgeKey(p, id));
+        if (e && e.kind === "write" && e.ops) lines.push(`  \u2190 ${e.source} (${opsLabel(e.ops)})`);
+      });
+      n.children.forEach((c) => {
+        const e = this.graph.edges.get(edgeKey(id, c));
+        if (e && e.kind === "write" && e.ops) lines.push(`  \u2192 ${e.target} (${opsLabel(e.ops)})`);
+      });
+      if (!lines.length) return "";
+      const more = lines.length > 8 ? `
+  \u2026 +${lines.length - 8}` : "";
+      return `
+${UI_TEXT.writes}:
+` + lines.slice(0, 8).join("\n") + more;
+    }
+    fitText(text, maxW, size2, bold) {
+      const ctx = this.measureCtx;
+      if (!ctx) return text.length * size2 * 0.55 > maxW ? text.slice(0, Math.floor(maxW / (size2 * 0.55)) - 1) + "\u2026" : text;
+      ctx.font = `${bold ? 600 : 400} ${size2}px ${FONT}`;
+      if (ctx.measureText(text).width <= maxW) return text;
+      let lo = 0, hi = text.length;
+      while (lo < hi) {
+        const mid = lo + hi + 1 >> 1;
+        if (ctx.measureText(text.slice(0, mid) + "\u2026").width <= maxW) lo = mid;
+        else hi = mid - 1;
+      }
+      return text.slice(0, lo) + "\u2026";
+    }
+    drawNodes() {
+      const s = this.settings;
+      const c = s.colors;
+      const W = s.nodeWidth, H = s.nodeHeight;
+      const g = svg("g", { class: "dl-nodes" });
+      const badgeW = 22;
+      this.layout.nodes.forEach((p) => {
+        const n = this.graph.nodes.get(p.id);
+        const isFocus = p.level === 0;
+        const color = c[n.type];
+        const rx = n.type === "V" ? 10 : 3;
+        const ng = svg("g", { class: "dl-node", transform: `translate(${p.x},${p.y})`, "data-id": n.id });
+        ng.appendChild(svg("rect", { width: W, height: H, rx, fill: "#FFFFFF" }));
+        ng.appendChild(svg("rect", { width: W, height: H, rx, fill: color, "fill-opacity": isFocus ? 0.2 : 0.1 }));
+        ng.appendChild(svg("rect", {
+          class: "dl-node-border",
+          width: W,
+          height: H,
+          rx,
+          fill: "none",
+          stroke: isFocus ? c.focus : color,
+          "stroke-width": isFocus ? 2.5 : 1
+        }));
+        ng.appendChild(svg("rect", { x: 4, y: (H - 18) / 2, width: badgeW - 4, height: 18, rx: 3, fill: color }));
+        const bt = svg("text", {
+          x: 4 + (badgeW - 4) / 2,
+          y: H / 2 + 4,
+          "text-anchor": "middle",
+          "font-size": 11,
+          "font-weight": 600,
+          fill: "#FFFFFF"
+        });
+        bt.textContent = n.type === "U" ? "?" : n.type;
+        ng.appendChild(bt);
+        const textX = badgeW + 8;
+        const textW = W - textX - 8;
+        const twoLines = s.showSchema && n.schema && H >= s.fontSize * 2 + 10;
+        const nameT = svg("text", {
+          x: textX,
+          y: twoLines ? H / 2 - 2 : H / 2 + s.fontSize * 0.35,
+          "font-size": s.fontSize,
+          "font-weight": 600,
+          fill: "#252423"
+        });
+        nameT.textContent = this.fitText(n.name, textW, s.fontSize, true);
+        ng.appendChild(nameT);
+        if (twoLines) {
+          const schT = svg("text", {
+            x: textX,
+            y: H / 2 + s.fontSize - 1,
+            "font-size": s.fontSize - 2,
+            fill: "#605E5C"
+          });
+          schT.textContent = this.fitText(n.schema, textW, s.fontSize - 2, false);
+          ng.appendChild(schT);
+        }
+        const title = svg("title");
+        title.textContent = `${n.id}
+${UI_TEXT.typeName[n.type]} \xB7 \u2191 ${n.parents.size} \xB7 \u2193 ${n.children.size}` + this.writersText(n.id) + `
+${UI_TEXT.hint}`;
+        ng.appendChild(title);
+        ng.addEventListener("click", (e) => this.toggleSelect(n.id, e.ctrlKey || e.metaKey));
+        ng.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          this.changeFocus(n.id);
+        });
+        ng.addEventListener("mouseenter", () => this.highlight(n.id));
+        ng.addEventListener("mouseleave", () => this.highlight(null));
+        g.appendChild(ng);
+        const hidden = this.lin.hiddenBeyond.get(n.id);
+        if (hidden) {
+          const left = p.level < 0;
+          const cx = left ? p.x - 14 : p.x + W + 14;
+          const bg = svg("g", { class: "dl-beyond", transform: `translate(${cx},${p.y + H / 2})` });
+          const label = `+${hidden}`;
+          const bw = Math.max(22, label.length * 7 + 8);
+          bg.appendChild(svg("rect", {
+            x: -bw / 2,
+            y: -9,
+            width: bw,
+            height: 18,
+            rx: 9,
+            fill: "#FFFFFF",
+            stroke: "#8A8886",
+            "stroke-dasharray": "3 2"
+          }));
+          const bt2 = svg("text", { "text-anchor": "middle", y: 4, "font-size": 11, fill: "#605E5C" });
+          bt2.textContent = label;
+          bg.appendChild(bt2);
+          const tt = svg("title");
+          tt.textContent = left ? `${UI_TEXT.up}: +1` : `${UI_TEXT.down}: +1`;
+          bg.appendChild(tt);
+          bg.addEventListener("click", () => this.changeDepth(left ? "up" : "down", 1));
+          g.appendChild(bg);
+        }
+      });
+      this.viewport.appendChild(g);
+      this.applySelectionStyles();
+    }
+    drawPills() {
+      const g = svg("g", { class: "dl-pills" });
+      this.layout.pills.forEach((p) => {
+        const label = p.expanded ? p.hidden > 0 ? UI_TEXT.collapseOver(p.hidden) : UI_TEXT.collapse : UI_TEXT.more(p.hidden);
+        const w = Math.max(70, label.length * 7 + 20);
+        const pg = svg("g", { class: "dl-pill", transform: `translate(${p.x},${p.y})` });
+        pg.appendChild(svg("rect", {
+          x: -w / 2,
+          y: -12,
+          width: w,
+          height: 24,
+          rx: 12,
+          fill: "#FFFFFF",
+          stroke: "#8A8886",
+          "stroke-dasharray": "3 2"
+        }));
+        const t = svg("text", { "text-anchor": "middle", y: 4, "font-size": 12, fill: "#605E5C" });
+        t.textContent = label;
+        pg.appendChild(t);
+        pg.addEventListener("click", () => {
+          if (this.expandedLevels.has(p.level)) this.expandedLevels.delete(p.level);
+          else this.expandedLevels.add(p.level);
+          this.render(false);
+        });
+        g.appendChild(pg);
+      });
+      this.viewport.appendChild(g);
+    }
+    drawLegend() {
+      const lg = this.legend;
+      while (lg.firstChild) lg.removeChild(lg.firstChild);
+      const s = this.settings;
+      lg.style.display = s.showLegend && this.layout ? "flex" : "none";
+      if (!s.showLegend) return;
+      ["T", "V", "P"].forEach((t) => {
+        const item = el("span", "dl-legend-item");
+        const b = el("span", "dl-type-badge", t);
+        b.style.background = s.colors[t];
+        item.append(b, el("span", void 0, UI_TEXT.typeName[t]));
+        lg.appendChild(item);
+      });
+      const line = (color, width, dash, label) => {
+        const item = el("span", "dl-legend-item");
+        const sv = svg("svg", { width: 26, height: 10 });
+        const ln = svg("line", { x1: 1, y1: 5, x2: 25, y2: 5, stroke: color, "stroke-width": width });
+        if (dash) ln.setAttribute("stroke-dasharray", dash);
+        sv.appendChild(ln);
+        item.append(sv, el("span", void 0, label));
+        lg.appendChild(item);
+      };
+      if (!this.legendKeys) {
+        this.legendKeys = /* @__PURE__ */ new Set();
+        this.graph.edges.forEach((e) => this.legendKeys.add(this.edgeKey(e)));
+      }
+      const keys = this.legendKeys;
+      if (keys.has("modify")) line(s.colors.modify, 2.2, "", UI_TEXT.legend.modify);
+      if (keys.has("read")) line(s.colors.read, 1.2, "5 4", UI_TEXT.legend.read);
+      if (keys.has("dep")) line(s.colors.dep, 1.2, "", UI_TEXT.legend.dep);
+      if (keys.has("call")) line(s.colors.call, 1.2, "8 3 2 3", UI_TEXT.legend.call);
+      if (this.graph.hasOps) {
+        const item = el("span", "dl-legend-item dl-legend-ops");
+        item.textContent = "S select \xB7 I insert \xB7 U update \xB7 D delete \xB7 TR truncate";
+        lg.appendChild(item);
+      }
+    }
+    applySelectionStyles() {
+      const has = this.selected.size > 0;
+      this.viewport.querySelectorAll(".dl-node").forEach((ng) => {
+        const id = ng.getAttribute("data-id");
+        ng.classList.toggle("dl-selected", this.selected.has(id));
+        ng.classList.toggle("dl-unselected", has && !this.selected.has(id));
+      });
+    }
+    /** Підсвічує всі видимі ланцюжки, що проходять через вузол. */
+    highlight(id) {
+      const nodes = this.viewport.querySelectorAll(".dl-node");
+      const edges = this.viewport.querySelectorAll(".dl-edge, .dl-elabel");
+      if (!id) {
+        nodes.forEach((n) => n.classList.remove("dl-dim"));
+        edges.forEach((e) => e.classList.remove("dl-dim", "dl-hot"));
+        return;
+      }
+      const L = this.layout;
+      const lv = (x) => L.nodes.get(x).level;
+      const walk = (dir) => {
+        const forward = (from, to) => dir === "parents" ? lv(to) <= lv(from) : lv(to) >= lv(from);
+        const res = /* @__PURE__ */ new Set([id]);
+        const stack = [];
+        this.graph.nodes.get(id)[dir].forEach((m) => {
+          if (!L.nodes.has(m)) return;
+          res.add(m);
+          if (forward(id, m)) stack.push(m);
+        });
+        while (stack.length) {
+          const cur = stack.pop();
+          this.graph.nodes.get(cur)[dir].forEach((m) => {
+            if (!L.nodes.has(m) || res.has(m) || !forward(cur, m)) return;
+            res.add(m);
+            stack.push(m);
+          });
+        }
+        return res;
+      };
+      const ancestors = walk("parents");
+      const descendants = walk("children");
+      const all = /* @__PURE__ */ new Set([...ancestors, ...descendants]);
+      nodes.forEach((n) => n.classList.toggle("dl-dim", !all.has(n.getAttribute("data-id"))));
+      edges.forEach((e) => {
+        const s = e.getAttribute("data-s"), t = e.getAttribute("data-t");
+        const hot = ancestors.has(s) && ancestors.has(t) || descendants.has(s) && descendants.has(t);
+        e.classList.toggle("dl-hot", hot);
+        e.classList.toggle("dl-dim", !hot);
+      });
+    }
+  };
+
+  // demo/demo.ts
+  var E = [
+    ["stg.Customers", "etl.usp_Load_DimCustomer", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Load_DimCustomer", "TP", "iu"],
+    ["stg.Products", "etl.usp_Load_DimProduct", "TP", "s"],
+    ["dw.DimProduct", "etl.usp_Load_DimProduct", "TP", "ti"],
+    ["stg.Stores", "etl.usp_Load_DimStore", "TP", "s"],
+    ["dw.DimStore", "etl.usp_Load_DimStore", "TP", "ti"],
+    ["stg.Calendar", "etl.usp_Load_DimDate", "TP", "s"],
+    ["dw.DimDate", "etl.usp_Load_DimDate", "TP", "i"],
+    ["stg.Orders", "etl.usp_Load_FactSales", "TP", "s"],
+    ["stg.OrderLines", "etl.usp_Load_FactSales", "TP", "s"],
+    ["stg.Currency", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimProduct", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimStore", "etl.usp_Load_FactSales", "TP", "s"],
+    // видаляє останній місяць і вставляє заново
+    ["dw.FactSales", "etl.usp_Load_FactSales", "TP", "id"],
+    ["stg.Returns", "etl.usp_Load_FactReturns", "TP", "s"],
+    ["dw.FactSales", "etl.usp_Load_FactReturns", "TP", "s"],
+    ["dw.FactReturns", "etl.usp_Load_FactReturns", "TP", "ti"],
+    // SCD2: читає й оновлює ту саму таблицю
+    ["dw.FactSales", "etl.usp_Update_DimCustomer_Scd", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Update_DimCustomer_Scd", "TP", "siu"],
+    ["etl.usp_Load_All", "etl.usp_Load_FactSales", "PP", "c"],
+    ["etl.usp_Load_All", "etl.usp_Load_DimCustomer", "PP", "c"],
+    ["etl.usp_Load_All", "etl.usp_Load_DimProduct", "PP", "c"],
+    ["dw.FactSales", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.DimCustomer", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.DimProduct", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.FactReturns", "dw.vw_NetSales", "TV", "s"],
+    ["dw.vw_FactSales_Enriched", "dw.vw_NetSales", "VV", "s"],
+    ["dw.vw_FactSales_Enriched", "dw.vw_Sales_Daily", "VV", "s"],
+    ["dw.DimStore", "mart.vw_Sales_ByRegion", "TV", "s"],
+    ["dw.vw_Sales_Daily", "mart.vw_Sales_ByRegion", "VV", "s"],
+    ["dw.vw_NetSales", "mart.usp_Build_SalesAgg", "VP", "s"],
+    ["dw.DimDate", "mart.usp_Build_SalesAgg", "TP", "s"],
+    ["mart.SalesAgg", "mart.usp_Build_SalesAgg", "TP", "ti"],
+    ["dw.FactSales", "mart.usp_Build_CustomerLTV", "TP", "s"],
+    ["dw.DimCustomer", "mart.usp_Build_CustomerLTV", "TP", "s"],
+    ["mart.CustomerLTV", "mart.usp_Build_CustomerLTV", "TP", "du"],
+    ["mart.usp_Build_All", "mart.usp_Build_SalesAgg", "PP", "c"],
+    ["mart.usp_Build_All", "mart.usp_Build_CustomerLTV", "PP", "c"],
+    ["mart.SalesAgg", "rpt.vw_Sales_KPI", "TV", "s"],
+    ["mart.SalesAgg", "rpt.vw_Sales_Trend", "TV", "s"],
+    ["mart.CustomerLTV", "rpt.vw_Customer_Segments", "TV", "s"],
+    ["rpt.vw_Sales_KPI", "rpt.vw_Exec_Dashboard", "VV", "s"],
+    ["rpt.vw_Customer_Segments", "rpt.vw_Exec_Dashboard", "VV", "s"],
+    ["rpt.vw_Exec_Dashboard", "rpt.usp_Export_Exec", "VP", "s"],
+    ["rpt.ExecSnapshot", "rpt.usp_Export_Exec", "TP", "i"]
+  ];
+  for (let i = 1; i <= 18; i++) {
+    E.push(["mart.SalesAgg", `rpt.vw_Region_${String(i).padStart(2, "0")}`, "TV", "s"]);
+  }
+  var BIT = { s: OP.S, i: OP.I, u: OP.U, d: OP.D, t: OP.TR, c: OP.C };
+  var rows = E.map(([source, target, lineageType, f], rowIndex) => ({
+    source,
+    target,
+    lineageType,
+    rowIndex,
+    ops: f.split("").reduce((m, ch) => m | BIT[ch], 0)
+  }));
+  var root = document.getElementById("app");
+  var renderer = new LineageRenderer(root, {
+    colors: {
+      T: "#5C6B7A",
+      V: "#0E8A7E",
+      P: "#6E56CF",
+      U: "#A19F9D",
+      focus: "#D9480F",
+      read: "#8A8886",
+      dep: "#A19F9D",
+      call: "#9C88E0",
+      modify: "#6E56CF"
+    },
+    nodeWidth: 190,
+    nodeHeight: 40,
+    columnGap: 70,
+    rowGap: 12,
+    maxPerColumn: 8,
+    maxVisible: 2e3,
+    fontSize: 12,
+    showSchema: true,
+    showOpLabels: true,
+    showLegend: true
+  }, {
+    onStateChange: () => void 0,
+    onSelect: () => void 0
+  });
+  renderer.setGraph(buildGraph(rows));
+  renderer.setState({ focus: "dw.FactSales", up: 2, down: 2, allLevels: false });
+  var size = () => renderer.resize(root.parentElement.clientWidth, 640);
+  size();
+  renderer.render(true);
+  window.addEventListener("resize", () => {
+    size();
+    renderer.render(true);
+  });
+})();
+</script></body></html>
