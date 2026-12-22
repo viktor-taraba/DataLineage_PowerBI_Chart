@@ -66,15 +66,18 @@
 }
 .dwh-lineage .dl-search {
   position: relative;
+  flex: 0 1 380px;
+  min-width: 200px;
 }
 .dwh-lineage .dl-search input {
   font: inherit;
-  width: 200px;
+  width: 100%;
   height: 26px;
   padding: 0 8px;
   border: 1px solid #C8C6C4;
   border-radius: 4px;
   box-sizing: border-box;
+  text-overflow: ellipsis;
 }
 .dwh-lineage .dl-search-list {
   display: none;
@@ -82,13 +85,21 @@
   z-index: 10;
   top: 30px;
   left: 0;
-  width: 340px;
-  max-height: 300px;
+  min-width: 100%;
+  width: 480px;
+  max-width: 90vw;
+  max-height: 340px;
   overflow-y: auto;
   background: #FFFFFF;
   border: 1px solid #C8C6C4;
   border-radius: 4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.dwh-lineage .dl-search-head {
+  padding: 6px 8px;
+  color: #605E5C;
+  font-size: 11px;
+  border-bottom: 1px solid #EDEBE9;
 }
 .dwh-lineage .dl-search-item {
   display: flex;
@@ -97,17 +108,42 @@
   padding: 5px 8px;
   cursor: pointer;
 }
-.dwh-lineage .dl-search-item:hover {
+.dwh-lineage .dl-search-item:hover,
+.dwh-lineage .dl-search-item.dl-active {
   background: #F3F2F1;
+}
+.dwh-lineage .dl-search-item.dl-current .dl-search-name {
+  font-weight: 600;
+}
+.dwh-lineage .dl-search-deg {
+  margin-left: auto;
+  padding-left: 8px;
+  color: #8A8886;
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dwh-lineage .dl-type-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dwh-lineage .dl-chip {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #C8C6C4;
+  border-radius: 4px;
+  background: #FFFFFF;
+  cursor: pointer;
 }
 .dwh-lineage .dl-search-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.dwh-lineage .dl-search-empty {
-  padding: 6px 8px;
-  color: #605E5C;
+  min-width: 0;
 }
 .dwh-lineage .dl-type-badge {
   flex: 0 0 auto;
@@ -407,6 +443,64 @@
     });
     return best;
   }
+  function fillChainGraph(g) {
+    const reach = /* @__PURE__ */ new Set();
+    const stack = [];
+    g.edges.forEach((e) => {
+      if (e.kind === "write" && !reach.has(e.source)) {
+        reach.add(e.source);
+        stack.push(e.source);
+      }
+    });
+    while (stack.length) {
+      const cur = stack.pop();
+      g.nodes.get(cur).parents.forEach((p) => {
+        if (!reach.has(p)) {
+          reach.add(p);
+          stack.push(p);
+        }
+      });
+    }
+    const nodes = /* @__PURE__ */ new Map();
+    g.nodes.forEach((n) => {
+      nodes.set(n.id, { ...n, parents: /* @__PURE__ */ new Set(), children: /* @__PURE__ */ new Set() });
+    });
+    const edges = /* @__PURE__ */ new Map();
+    g.edges.forEach((e, key) => {
+      if (e.kind !== "write" && !reach.has(e.target)) return;
+      edges.set(key, e);
+      nodes.get(e.source).children.add(e.target);
+      nodes.get(e.target).parents.add(e.source);
+    });
+    return { nodes, edges, hasOps: g.hasOps };
+  }
+  function inFillChain(fill, id) {
+    const n = fill.nodes.get(id);
+    return !!n && (n.parents.size > 0 || n.children.size > 0);
+  }
+  function searchNodes(g, query, types, limit = 25) {
+    const q = query.trim().toLowerCase();
+    const all = [];
+    g.nodes.forEach((n) => {
+      if (types && !types.has(n.type)) return;
+      if (q && n.id.toLowerCase().indexOf(q) < 0) return;
+      all.push(n);
+    });
+    if (q) {
+      const rank = (n) => {
+        const name = n.name.toLowerCase();
+        if (name === q || n.id.toLowerCase() === q) return 0;
+        if (name.startsWith(q)) return 1;
+        if (n.id.toLowerCase().startsWith(q)) return 2;
+        return 3;
+      };
+      all.sort((a, b) => rank(a) - rank(b) || a.id.length - b.id.length || a.id.localeCompare(b.id));
+    } else {
+      const deg = (n) => n.parents.size + n.children.size;
+      all.sort((a, b) => deg(b) - deg(a) || a.id.localeCompare(b.id));
+    }
+    return { hits: all.slice(0, limit), total: all.length };
+  }
 
   // src/layout.ts
   var HEADER_H = 28;
@@ -553,10 +647,18 @@
   var SVG_NS = "http://www.w3.org/2000/svg";
   var FONT = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif";
   var UI_TEXT = {
-    search: "\u041F\u043E\u0448\u0443\u043A \u043E\u0431'\u0454\u043A\u0442\u0430\u2026",
+    search: "\u041F\u043E\u0448\u0443\u043A \u043E\u0431'\u0454\u043A\u0442\u0430 \u0437\u0430 \u043D\u0430\u0437\u0432\u043E\u044E\u2026",
+    typeLabel: "\u0422\u0438\u043F:",
+    typeChipHint: (name) => `\u041F\u043E\u043A\u0430\u0437\u0443\u0432\u0430\u0442\u0438 \u0432 \u043F\u043E\u0448\u0443\u043A\u0443: ${name}. \u041A\u043B\u0456\u043A \u0432\u043C\u0438\u043A\u0430\u0454 \u0430\u0431\u043E \u0432\u0438\u043C\u0438\u043A\u0430\u0454`,
+    typePlural: { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u0456", V: "views", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", U: "\u0456\u043D\u0448\u0456" },
+    found: (total, shown) => total > shown ? `\u0417\u043D\u0430\u0439\u0434\u0435\u043D\u043E ${total}, \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${shown}. \u0423\u0442\u043E\u0447\u043D\u0456\u0442\u044C \u043D\u0430\u0437\u0432\u0443` : `\u0417\u043D\u0430\u0439\u0434\u0435\u043D\u043E ${total}`,
+    browse: (types, total, shown) => `${types.charAt(0).toUpperCase()}${types.slice(1)}: ${total}` + (total > shown ? `, \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${shown} \u0437 \u043D\u0430\u0439\u0431\u0456\u043B\u044C\u0448\u043E\u044E \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044E \u0437\u0432'\u044F\u0437\u043A\u0456\u0432` : "") + ". \u0412\u0432\u0435\u0434\u0456\u0442\u044C \u0447\u0430\u0441\u0442\u0438\u043D\u0443 \u043D\u0430\u0437\u0432\u0438, \u0449\u043E\u0431 \u0437\u0432\u0443\u0437\u0438\u0442\u0438",
     up: "\u0412\u0433\u043E\u0440\u0443",
     down: "\u0412\u043D\u0438\u0437",
     all: "\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456",
+    modOnly: "\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457",
+    modOnlyHint: "\u041B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F \u0442\u0430\u0431\u043B\u0438\u0446\u044C: \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457 \u0442\u0430 \u0442\u0435, \u0449\u043E \u0432\u0435\u0434\u0435 \u0434\u043E \u043D\u0438\u0445. \u0427\u0438\u0441\u0442\u0456 \u0447\u0438\u0442\u0430\u043D\u043D\u044F \u0439 \u0437\u0432\u0456\u0442\u043D\u0456 views \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E.",
+    notInFill: "\u0426\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u043D\u0435 \u0431\u0435\u0440\u0435 \u0443\u0447\u0430\u0441\u0442\u0456 \u0432 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u0456 \u0442\u0430\u0431\u043B\u0438\u0446\u044C. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0432\u0441\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438.",
     fit: "\u0412\u043C\u0456\u0441\u0442\u0438\u0442\u0438",
     back: "\u041D\u0430\u0437\u0430\u0434",
     focus: "\u0444\u043E\u043A\u0443\u0441",
@@ -596,7 +698,10 @@
       __publicField(this, "cb");
       __publicField(this, "graph", null);
       __publicField(this, "settings");
-      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false });
+      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false, modificationsOnly: false });
+      /** Повний граф із даних. this.graph — активний: повний або підграф наповнення. */
+      __publicField(this, "baseGraph", null);
+      __publicField(this, "fillGraph", null);
       __publicField(this, "history", []);
       __publicField(this, "expandedLevels", /* @__PURE__ */ new Set());
       __publicField(this, "selected", /* @__PURE__ */ new Set());
@@ -607,6 +712,10 @@
       __publicField(this, "toolbar");
       __publicField(this, "searchInput");
       __publicField(this, "searchList");
+      __publicField(this, "typeChips", /* @__PURE__ */ new Map());
+      /** Фільтр типів для пошуку. Усі три — без фільтра. */
+      __publicField(this, "typeFilter", /* @__PURE__ */ new Set(["T", "V", "P"]));
+      __publicField(this, "activeHit", -1);
       __publicField(this, "backBtn");
       __publicField(this, "upVal");
       __publicField(this, "downVal");
@@ -615,6 +724,7 @@
       __publicField(this, "downMinus");
       __publicField(this, "downPlus");
       __publicField(this, "allBtn");
+      __publicField(this, "modBtn");
       __publicField(this, "stats");
       __publicField(this, "message");
       __publicField(this, "legend");
@@ -635,22 +745,45 @@
       this.cb = cb;
       this.measureCtx = document.createElement("canvas").getContext("2d");
       this.buildDom();
+      this.setSettings(settings);
     }
     // ---------- публічний API ----------
     setGraph(graph) {
-      if (graph !== this.graph) this.legendKeys = null;
-      this.graph = graph;
+      if (graph !== this.baseGraph) {
+        this.baseGraph = graph;
+        this.fillGraph = null;
+      }
+      this.applyMode();
       this.searchInput.disabled = graph.nodes.size === 0;
       if (this.state.focus && !graph.nodes.has(this.state.focus)) this.state.focus = null;
     }
     setSettings(s) {
       this.settings = s;
+      this.typeChips.forEach((chip, t) => {
+        const on = this.typeFilter.has(t);
+        chip.style.background = on ? s.colors[t] : "";
+        chip.style.borderColor = s.colors[t];
+        chip.style.color = on ? "#FFFFFF" : s.colors[t];
+      });
+    }
+    /** Обирає активний граф за режимом. Підграф наповнення рахується один раз на набір даних. */
+    applyMode() {
+      if (!this.baseGraph) return;
+      let g = this.baseGraph;
+      if (this.state.modificationsOnly) {
+        if (!this.fillGraph) this.fillGraph = fillChainGraph(this.baseGraph);
+        g = this.fillGraph;
+      }
+      if (g !== this.graph) this.legendKeys = null;
+      this.graph = g;
     }
     /** Стан ззовні (збережений у звіті). Не викликає onStateChange. */
     setState(s) {
       const prevFocus = this.state.focus;
+      const prevMode = this.state.modificationsOnly;
       this.state = { ...this.state, ...s };
-      if (this.state.focus !== prevFocus) this.expandedLevels.clear();
+      if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode) this.expandedLevels.clear();
+      this.applyMode();
     }
     getState() {
       return { ...this.state };
@@ -696,10 +829,13 @@
       this.drawNodes();
       this.drawPills();
       this.updateToolbar();
+      this.syncSearchInput();
       this.drawLegend();
       const sf = this.layout.safety;
-      this.notice.textContent = sf ? UI_TEXT.safety(sf.shown, sf.total, sf.perColumn) : "";
-      this.notice.style.display = sf ? "block" : "none";
+      let note = sf ? UI_TEXT.safety(sf.shown, sf.total, sf.perColumn) : "";
+      if (this.state.modificationsOnly && !inFillChain(this.graph, this.state.focus)) note = UI_TEXT.notInFill;
+      this.notice.textContent = note;
+      this.notice.style.display = note ? "block" : "none";
       if (fit) this.fit();
       else this.applyTransform();
     }
@@ -713,19 +849,45 @@
       this.searchInput = el("input");
       this.searchInput.type = "search";
       this.searchInput.placeholder = UI_TEXT.search;
+      this.searchInput.setAttribute("aria-label", UI_TEXT.search);
       this.searchList = el("div", "dl-search-list");
       searchWrap.append(this.searchInput, this.searchList);
       this.searchInput.addEventListener("input", () => this.updateSearch());
-      this.searchInput.addEventListener("focus", () => this.updateSearch());
+      this.searchInput.addEventListener("focus", () => {
+        this.searchInput.select();
+        if (this.isTypedQuery() || !this.allTypes()) this.updateSearch();
+      });
       this.searchInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          const first = this.searchList.querySelector(".dl-search-item");
-          if (first) first.click();
+        const items = this.searchList.querySelectorAll(".dl-search-item");
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!items.length) return;
+          this.activeHit = (this.activeHit + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+          items.forEach((it, i) => it.classList.toggle("dl-active", i === this.activeHit));
+          items[this.activeHit].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "Enter") {
+          const pick = items[this.activeHit >= 0 ? this.activeHit : 0];
+          if (pick) pick.click();
         } else if (e.key === "Escape") {
-          this.hideSearch();
+          this.syncSearchInput(true);
+          this.searchInput.blur();
         }
       });
-      this.searchInput.addEventListener("blur", () => setTimeout(() => this.hideSearch(), 150));
+      this.searchInput.addEventListener("blur", () => setTimeout(() => {
+        this.hideSearch();
+        this.syncSearchInput(true);
+      }, 150));
+      const typeWrap = el("div", "dl-type-filter");
+      typeWrap.appendChild(el("span", "dl-label", UI_TEXT.typeLabel));
+      ["T", "V", "P"].forEach((t) => {
+        const chip = el("button", "dl-chip dl-on", t);
+        chip.title = UI_TEXT.typeChipHint(UI_TEXT.typePlural[t]);
+        chip.setAttribute("aria-pressed", "true");
+        chip.addEventListener("mousedown", (e) => e.preventDefault());
+        chip.addEventListener("click", () => this.toggleType(t));
+        this.typeChips.set(t, chip);
+        typeWrap.appendChild(chip);
+      });
       this.backBtn = el("button", "dl-btn", "\u2190");
       this.backBtn.title = UI_TEXT.back;
       this.backBtn.addEventListener("click", () => {
@@ -752,10 +914,18 @@
         this.state.allLevels = !this.state.allLevels;
         this.commit();
       });
+      this.modBtn = el("button", "dl-btn dl-toggle", UI_TEXT.modOnly);
+      this.modBtn.title = UI_TEXT.modOnlyHint;
+      this.modBtn.addEventListener("click", () => {
+        this.state.modificationsOnly = !this.state.modificationsOnly;
+        this.expandedLevels.clear();
+        this.applyMode();
+        this.commit();
+      });
       const fitBtn = el("button", "dl-btn", UI_TEXT.fit);
       fitBtn.addEventListener("click", () => this.fit());
       this.stats = el("span", "dl-stats");
-      this.toolbar.append(searchWrap, this.backBtn, upGrp, downGrp, this.allBtn, fitBtn, this.stats);
+      this.toolbar.append(searchWrap, typeWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, fitBtn, this.stats);
       const canvasWrap = el("div", "dl-canvas");
       this.svgEl = svg("svg", { width: "100%", height: "100%" });
       this.viewport = svg("g");
@@ -791,6 +961,8 @@
       this.downPlus.disabled = st.allLevels || st.down >= maxDown;
       this.allBtn.classList.toggle("dl-on", st.allLevels);
       this.allBtn.setAttribute("aria-pressed", String(st.allLevels));
+      this.modBtn.classList.toggle("dl-on", st.modificationsOnly);
+      this.modBtn.setAttribute("aria-pressed", String(st.modificationsOnly));
       this.backBtn.disabled = this.history.length === 0;
       this.stats.textContent = lin ? `\u2191 ${lin.totalUp} ${UI_TEXT.objects} \xB7 \u2193 ${lin.totalDown} ${UI_TEXT.objects}` : "";
     }
@@ -827,38 +999,70 @@
       this.cb.onSelect(Array.from(this.selected));
       this.applySelectionStyles();
     }
+    allTypes() {
+      return this.typeFilter.size === 3;
+    }
+    /** Чи ввів користувач щось своє (а не просто бачить назву поточного фокуса). */
+    isTypedQuery() {
+      const v = this.searchInput.value.trim();
+      return v !== "" && v !== (this.state.focus || "");
+    }
+    /** Показує в полі пошуку обраний об'єкт. force — навіть якщо поле зараз у фокусі. */
+    syncSearchInput(force = false) {
+      if (!force && document.activeElement === this.searchInput) return;
+      this.searchInput.value = this.state.focus || "";
+      this.searchInput.title = this.state.focus || "";
+    }
+    toggleType(t) {
+      if (this.typeFilter.has(t)) {
+        if (this.typeFilter.size === 1) return;
+        this.typeFilter.delete(t);
+      } else {
+        this.typeFilter.add(t);
+      }
+      this.typeChips.forEach((chip, ct) => {
+        const on = this.typeFilter.has(ct);
+        chip.classList.toggle("dl-on", on);
+        chip.setAttribute("aria-pressed", String(on));
+        chip.style.background = on ? this.settings.colors[ct] : "";
+        chip.style.borderColor = this.settings.colors[ct];
+        chip.style.color = on ? "#FFFFFF" : this.settings.colors[ct];
+      });
+      this.searchInput.focus();
+      this.updateSearch();
+    }
     updateSearch() {
-      const q = this.searchInput.value.trim().toLowerCase();
       while (this.searchList.firstChild) this.searchList.removeChild(this.searchList.firstChild);
-      if (!q || !this.graph) {
+      this.activeHit = -1;
+      if (!this.graph) {
         this.hideSearch();
         return;
       }
-      const hits = [];
-      for (const n of this.graph.nodes.values()) {
-        if (n.id.toLowerCase().includes(q)) {
-          hits.push(n);
-          if (hits.length >= 200) break;
-        }
+      const typed = this.isTypedQuery();
+      if (!typed && this.allTypes()) {
+        this.hideSearch();
+        return;
       }
-      hits.sort((a, b) => {
-        const as = a.name.toLowerCase().startsWith(q) ? 0 : 1;
-        const bs = b.name.toLowerCase().startsWith(q) ? 0 : 1;
-        return as - bs || a.id.length - b.id.length || a.id.localeCompare(b.id);
-      });
-      if (!hits.length) {
-        this.searchList.appendChild(el("div", "dl-search-empty", UI_TEXT.notFound));
-      }
-      hits.slice(0, 25).forEach((n) => {
+      const query = typed ? this.searchInput.value : "";
+      const types = this.allTypes() ? null : this.typeFilter;
+      const res = searchNodes(this.graph, query, types, 25);
+      const header = typed ? UI_TEXT.found(res.total, res.hits.length) : UI_TEXT.browse(Array.from(this.typeFilter).map((t) => UI_TEXT.typePlural[t]).join(", "), res.total, res.hits.length);
+      this.searchList.appendChild(el("div", "dl-search-head", res.total ? header : UI_TEXT.notFound));
+      res.hits.forEach((n) => {
         const item = el("div", "dl-search-item");
-        const badge = el("span", "dl-type-badge", n.type);
+        const badge = el("span", "dl-type-badge", n.type === "U" ? "?" : n.type);
         badge.style.background = this.settings.colors[n.type];
-        item.append(badge, el("span", "dl-search-name", n.id));
+        const name = el("span", "dl-search-name", n.id);
+        name.title = n.id;
+        const deg = el("span", "dl-search-deg", `\u2191${n.parents.size} \u2193${n.children.size}`);
+        item.append(badge, name, deg);
+        if (n.id === this.state.focus) item.classList.add("dl-current");
         item.addEventListener("mousedown", (e) => e.preventDefault());
         item.addEventListener("click", () => {
-          this.searchInput.value = "";
           this.hideSearch();
           this.changeFocus(n.id);
+          this.syncSearchInput(true);
+          this.searchInput.blur();
         });
         this.searchList.appendChild(item);
       });
