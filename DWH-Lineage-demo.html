@@ -255,6 +255,174 @@
   font-size: 12px;
   pointer-events: none;
 }
+.dwh-lineage .dl-edge {
+  pointer-events: none;
+}
+.dwh-lineage .dl-edge-hit {
+  pointer-events: stroke;
+  cursor: default;
+}
+.dwh-lineage .dl-edge.dl-edge-hover {
+  stroke-width: 3;
+}
+.dwh-lineage .dl-tip {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  min-width: 220px;
+  max-width: 360px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 1px solid #E1DFDD;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+  color: #252423;
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.dwh-lineage .dl-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dwh-lineage .dl-tip-titles {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.dwh-lineage .dl-tip-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.dwh-lineage .dl-tip-muted {
+  color: #605E5C;
+  font-size: 11px;
+}
+.dwh-lineage .dl-tip-pill {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #FCEDE6;
+  color: #A33A0B;
+  font-size: 10px;
+  font-weight: 600;
+}
+.dwh-lineage .dl-tip-sec {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #EDEBE9;
+}
+.dwh-lineage .dl-tip-sectitle {
+  margin-bottom: 4px;
+  color: #605E5C;
+  font-size: 11px;
+  font-weight: 600;
+}
+.dwh-lineage .dl-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+.dwh-lineage .dl-tip-rowlabel {
+  width: 58px;
+  flex: 0 0 auto;
+  color: #605E5C;
+  font-size: 11px;
+}
+.dwh-lineage .dl-tip-total {
+  min-width: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dwh-lineage .dl-tip-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.dwh-lineage .dl-tip-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.dwh-lineage .dl-tip-extra {
+  margin-left: auto;
+  padding-left: 6px;
+  white-space: nowrap;
+}
+.dwh-lineage .dl-type-badge.dl-badge-sm {
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+  font-size: 9px;
+  border-radius: 3px;
+}
+.dwh-lineage .dl-type-badge.dl-badge-lg {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+.dwh-lineage .dl-tip-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+.dwh-lineage .dl-tip-itemname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dwh-lineage .dl-strong {
+  font-weight: 600;
+}
+.dwh-lineage .dl-tip-ops,
+.dwh-lineage .dl-tip-kind {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  background: #FFFFFF;
+}
+.dwh-lineage .dl-tip-kind {
+  margin-left: 0;
+}
+.dwh-lineage .dl-tip-opsText {
+  color: #252423;
+}
+.dwh-lineage .dl-tip-arrow {
+  padding-left: 4px;
+  color: #8A8886;
+  line-height: 1.1;
+}
+.dwh-lineage .dl-tip-more {
+  padding-left: 21px;
+}
+.dwh-lineage .dl-tip-note {
+  margin-top: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #F3F2F1;
+  color: #605E5C;
+  font-size: 11px;
+}
+.dwh-lineage .dl-tip-foot {
+  margin-top: 8px;
+  color: #8A8886;
+  font-size: 10px;
+}
+.dwh-lineage .dl-tip-simple {
+  max-width: 260px;
+}
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
 <script>(() => {
@@ -501,6 +669,37 @@
     }
     return { hits: all.slice(0, limit), total: all.length };
   }
+  function countByType(g, ids) {
+    const c = { T: 0, V: 0, P: 0, U: 0, total: 0 };
+    for (const id of ids) {
+      const n = g.nodes.get(id);
+      if (!n) continue;
+      c[n.type]++;
+      c.total++;
+    }
+    return c;
+  }
+  function nodeStats(g, id) {
+    const n = g.nodes.get(id);
+    const up = bfs(g, id, "up", Infinity);
+    const down = bfs(g, id, "down", Infinity);
+    let depthUp = 0;
+    let depthDown = 0;
+    up.forEach((d) => {
+      if (d > depthUp) depthUp = d;
+    });
+    down.forEach((d) => {
+      if (d > depthDown) depthDown = d;
+    });
+    return {
+      directUp: countByType(g, n.parents),
+      directDown: countByType(g, n.children),
+      allUp: countByType(g, up.keys()),
+      allDown: countByType(g, down.keys()),
+      depthUp,
+      depthDown
+    };
+  }
 
   // src/layout.ts
   var HEADER_H = 28;
@@ -646,8 +845,30 @@
   // src/renderer.ts
   var SVG_NS = "http://www.w3.org/2000/svg";
   var FONT = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif";
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
   var UI_TEXT = {
     search: "\u041F\u043E\u0448\u0443\u043A \u043E\u0431'\u0454\u043A\u0442\u0430 \u0437\u0430 \u043D\u0430\u0437\u0432\u043E\u044E\u2026",
+    tipUp: "\u0414\u0436\u0435\u0440\u0435\u043B\u0430",
+    tipDown: "\u0417\u0430\u043B\u0435\u0436\u043D\u0456",
+    tipDirect: "\u043F\u0440\u044F\u043C\u0456",
+    tipAll: "\u0443\u0441\u0456 \u0440\u0456\u0432\u043D\u0456",
+    tipNone: "\u043D\u0435\u043C\u0430\u0454",
+    tipFocus: "\u0444\u043E\u043A\u0443\u0441",
+    tipModifiedBy: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u044E\u0442\u044C",
+    tipModifies: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454",
+    tipMore: (n) => `\u0456 \u0449\u0435 ${n}`,
+    tipLevels: (n) => `${n} ${plural(n, "\u0440\u0456\u0432\u0435\u043D\u044C", "\u0440\u0456\u0432\u043D\u0456", "\u0440\u0456\u0432\u043D\u0456\u0432")}`,
+    tipMode: "\u0420\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB: \u0432\u0440\u0430\u0445\u043E\u0432\u0430\u043D\u043E \u043B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F",
+    tipHint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \xB7 Ctrl+\u043A\u043B\u0456\u043A \u2014 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \u043A\u0456\u043B\u044C\u043A\u0430",
+    tipBeyond: (n, up) => `\u0429\u0435 ${n} ${plural(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")} \u0437\u0430 \u043C\u0435\u0436\u0435\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u0438. \u041A\u043B\u0456\u043A \u2014 \u0449\u0435 \u043E\u0434\u0438\u043D \u0440\u0456\u0432\u0435\u043D\u044C ${up ? "\u0432\u0433\u043E\u0440\u0443" : "\u0432\u043D\u0438\u0437"}`,
+    tipPillMore: "\u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0441\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0438",
+    tipPillCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0443",
+    kindName: { write: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F", read: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F", dep: "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view", call: "\u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438" },
     typeLabel: "\u0422\u0438\u043F:",
     typeChipHint: (name) => `\u041F\u043E\u043A\u0430\u0437\u0443\u0432\u0430\u0442\u0438 \u0432 \u043F\u043E\u0448\u0443\u043A\u0443: ${name}. \u041A\u043B\u0456\u043A \u0432\u043C\u0438\u043A\u0430\u0454 \u0430\u0431\u043E \u0432\u0438\u043C\u0438\u043A\u0430\u0454`,
     typePlural: { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u0456", V: "views", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", U: "\u0456\u043D\u0448\u0456" },
@@ -670,9 +891,7 @@
     notFound: "\u041D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E",
     objects: "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432",
     levels: "\u0440\u0456\u0432\u043D\u0456\u0432",
-    hint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C. Ctrl+\u043A\u043B\u0456\u043A \u2014 \u043C\u043D\u043E\u0436\u0438\u043D\u043D\u0438\u0439 \u0432\u0438\u0431\u0456\u0440.",
     ops: "\u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457",
-    writes: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F",
     legend: {
       modify: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F",
       read: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F",
@@ -729,6 +948,9 @@
       __publicField(this, "message");
       __publicField(this, "legend");
       __publicField(this, "notice");
+      __publicField(this, "tip");
+      __publicField(this, "tipTimer", null);
+      __publicField(this, "statsCache", /* @__PURE__ */ new Map());
       __publicField(this, "svgEl");
       __publicField(this, "viewport");
       __publicField(this, "measureCtx");
@@ -774,7 +996,10 @@
         if (!this.fillGraph) this.fillGraph = fillChainGraph(this.baseGraph);
         g = this.fillGraph;
       }
-      if (g !== this.graph) this.legendKeys = null;
+      if (g !== this.graph) {
+        this.legendKeys = null;
+        this.statsCache.clear();
+      }
       this.graph = g;
     }
     /** Стан ззовні (збережений у звіті). Не викликає onStateChange. */
@@ -934,7 +1159,9 @@
       this.legend = el("div", "dl-legend");
       this.notice = el("div", "dl-notice");
       canvasWrap.append(this.svgEl, this.message, this.legend, this.notice);
-      r.append(this.toolbar, canvasWrap);
+      this.tip = el("div", "dl-tip");
+      this.tip.setAttribute("role", "tooltip");
+      r.append(this.toolbar, canvasWrap, this.tip);
       this.bindPanZoom();
     }
     showMessage(text) {
@@ -942,6 +1169,7 @@
       this.message.style.display = text ? "flex" : "none";
     }
     clearSvg() {
+      this.hideTip();
       while (this.viewport.firstChild) this.viewport.removeChild(this.viewport.firstChild);
       const old = this.svgEl.querySelector("defs");
       if (old) old.remove();
@@ -1080,6 +1308,7 @@
         if (e.target.closest(".dl-node, .dl-pill, .dl-beyond")) return;
         dragging = true;
         moved = false;
+        this.hideTip();
         sx = e.clientX;
         sy = e.clientY;
         stx = this.tx;
@@ -1106,6 +1335,7 @@
       });
       this.svgEl.addEventListener("wheel", (e) => {
         e.preventDefault();
+        this.hideTip();
         const rect = this.svgEl.getBoundingClientRect();
         const mx = e.clientX - rect.left, my = e.clientY - rect.top;
         const nk = Math.max(0.1, Math.min(3, this.k * Math.exp(-e.deltaY * 15e-4)));
@@ -1245,17 +1475,17 @@
       });
       if (e.kind === "read") p.setAttribute("stroke-dasharray", "5 4");
       else if (e.kind === "call") p.setAttribute("stroke-dasharray", "8 3 2 3");
-      const tip = `${e.source} \u2192 ${e.target}  [${e.lineageType}]` + (e.ops ? `
-${UI_TEXT.ops}: ${opsText(e.ops)}` : "");
-      const title = svg("title");
-      title.textContent = tip;
-      p.appendChild(title);
       g.appendChild(p);
+      const hit = svg("path", { d, fill: "none", stroke: "transparent", "stroke-width": 10, class: "dl-edge-hit" });
+      g.appendChild(hit);
+      this.bindTip(hit, () => this.edgeTip(e), () => p.classList.add("dl-edge-hover"), () => p.classList.remove("dl-edge-hover"));
       if (this.settings.showOpLabels && e.ops & WRITE_OPS) {
-        labels.appendChild(this.opLabel(e.ops & ~OP.C, key, mid[0], mid[1], e.source, e.target, tip));
+        const lg = this.opLabel(e.ops & ~OP.C, key, mid[0], mid[1], e.source, e.target);
+        this.bindTip(lg, () => this.edgeTip(e), () => p.classList.add("dl-edge-hover"), () => p.classList.remove("dl-edge-hover"));
+        labels.appendChild(lg);
       }
     }
-    opLabel(ops, key, x, y, src, tgt, tip) {
+    opLabel(ops, key, x, y, src, tgt) {
       const parts = opsLabel(ops).split("\xB7");
       const text = parts.join("\xB7");
       const w = text.length * 6.4 + 10;
@@ -1282,29 +1512,166 @@ ${UI_TEXT.ops}: ${opsText(e.ops)}` : "");
         t.appendChild(ts);
       });
       lg.appendChild(t);
-      const title = svg("title");
-      title.textContent = tip;
-      lg.appendChild(title);
       return lg;
     }
-    /** Хто пише в об'єкт і з якими операціями — для підказки вузла. */
-    writersText(id) {
-      const lines = [];
-      const n = this.graph.nodes.get(id);
+    // ---------- підказка ----------
+    /** Підключає підказку до елемента: з невеликою затримкою, слідує за курсором. */
+    bindTip(target, build, onEnter, onLeave) {
+      target.addEventListener("mouseenter", (ev) => {
+        if (onEnter) onEnter();
+        this.clearTipTimer();
+        const x = ev.clientX, y = ev.clientY;
+        this.tipTimer = window.setTimeout(() => {
+          this.tipTimer = null;
+          while (this.tip.firstChild) this.tip.removeChild(this.tip.firstChild);
+          this.tip.appendChild(build());
+          this.tip.style.display = "block";
+          this.placeTip(x, y);
+        }, 120);
+      });
+      target.addEventListener("mousemove", (ev) => {
+        if (this.tip.style.display === "block") this.placeTip(ev.clientX, ev.clientY);
+      });
+      target.addEventListener("mouseleave", () => {
+        if (onLeave) onLeave();
+        this.hideTip();
+      });
+    }
+    placeTip(clientX, clientY) {
+      const r = this.root.getBoundingClientRect();
+      const w = this.tip.offsetWidth, h = this.tip.offsetHeight;
+      const gap = 14;
+      let x = clientX - r.left + gap;
+      let y = clientY - r.top + gap;
+      if (x + w > r.width - 4) x = clientX - r.left - w - gap;
+      if (y + h > r.height - 4) y = clientY - r.top - h - gap;
+      this.tip.style.left = Math.max(4, x) + "px";
+      this.tip.style.top = Math.max(4, y) + "px";
+    }
+    clearTipTimer() {
+      if (this.tipTimer !== null) {
+        window.clearTimeout(this.tipTimer);
+        this.tipTimer = null;
+      }
+    }
+    hideTip() {
+      this.clearTipTimer();
+      if (this.tip) this.tip.style.display = "none";
+    }
+    badge(t, cls = "dl-type-badge") {
+      const b = el("span", cls, t === "U" ? "?" : t);
+      b.style.background = this.settings.colors[t];
+      return b;
+    }
+    /** Рядок «прямі 5 · 3 T · 1 V · 1 P». */
+    countRow(label, c, extra) {
+      const row = el("div", "dl-tip-row");
+      row.append(el("span", "dl-tip-rowlabel", label), el("span", "dl-tip-total", String(c.total)));
+      const chips = el("span", "dl-tip-chips");
+      if (!c.total) {
+        chips.appendChild(el("span", "dl-tip-muted", UI_TEXT.tipNone));
+      } else {
+        ["T", "V", "P", "U"].forEach((t) => {
+          if (!c[t]) return;
+          const chip = el("span", "dl-tip-chip");
+          chip.title = UI_TEXT.typePlural[t];
+          chip.append(this.badge(t, "dl-type-badge dl-badge-sm"), el("span", void 0, String(c[t])));
+          chips.appendChild(chip);
+        });
+      }
+      row.appendChild(chips);
+      if (extra) row.appendChild(el("span", "dl-tip-muted dl-tip-extra", extra));
+      return row;
+    }
+    countSection(title, arrow, direct, all, depth) {
+      const sec = el("div", "dl-tip-sec");
+      sec.appendChild(el("div", "dl-tip-sectitle", `${arrow} ${title}`));
+      sec.appendChild(this.countRow(UI_TEXT.tipDirect, direct));
+      if (all.total !== direct.total || depth > 1) {
+        sec.appendChild(this.countRow(UI_TEXT.tipAll, all, depth ? UI_TEXT.tipLevels(depth) : void 0));
+      }
+      return sec;
+    }
+    nodeTip(n) {
+      const box = el("div");
+      const head = el("div", "dl-tip-head");
+      const titles = el("div", "dl-tip-titles");
+      titles.append(el("div", "dl-tip-name", n.name), el(
+        "div",
+        "dl-tip-muted",
+        UI_TEXT.typeName[n.type] + (n.schema ? ` \xB7 ${n.schema}` : "")
+      ));
+      head.append(this.badge(n.type, "dl-type-badge dl-badge-lg"), titles);
+      if (n.id === this.state.focus) head.appendChild(el("span", "dl-tip-pill", UI_TEXT.tipFocus));
+      box.appendChild(head);
+      let st = this.statsCache.get(n.id);
+      if (!st) {
+        st = nodeStats(this.graph, n.id);
+        this.statsCache.set(n.id, st);
+      }
+      box.appendChild(this.countSection(UI_TEXT.tipUp, "\u2191", st.directUp, st.allUp, st.depthUp));
+      box.appendChild(this.countSection(UI_TEXT.tipDown, "\u2193", st.directDown, st.allDown, st.depthDown));
+      const writers = [];
+      const written = [];
       n.parents.forEach((p) => {
-        const e = this.graph.edges.get(edgeKey(p, id));
-        if (e && e.kind === "write" && e.ops) lines.push(`  \u2190 ${e.source} (${opsLabel(e.ops)})`);
+        const e = this.graph.edges.get(edgeKey(p, n.id));
+        if (e && e.kind === "write") writers.push([p, e.ops]);
       });
       n.children.forEach((c) => {
-        const e = this.graph.edges.get(edgeKey(id, c));
-        if (e && e.kind === "write" && e.ops) lines.push(`  \u2192 ${e.target} (${opsLabel(e.ops)})`);
+        const e = this.graph.edges.get(edgeKey(n.id, c));
+        if (e && e.kind === "write") written.push([c, e.ops]);
       });
-      if (!lines.length) return "";
-      const more = lines.length > 8 ? `
-  \u2026 +${lines.length - 8}` : "";
-      return `
-${UI_TEXT.writes}:
-` + lines.slice(0, 8).join("\n") + more;
+      const opsSection = (title, list) => {
+        if (!list.length) return;
+        const sec = el("div", "dl-tip-sec");
+        sec.appendChild(el("div", "dl-tip-sectitle", title));
+        list.slice(0, 5).forEach(([id, ops]) => {
+          const other = this.graph.nodes.get(id);
+          const row = el("div", "dl-tip-item");
+          const name = el("span", "dl-tip-itemname", other.id);
+          row.append(this.badge(other.type, "dl-type-badge dl-badge-sm"), name);
+          const lbl = opsLabel(ops & ~OP.C);
+          if (lbl) {
+            const pill = el("span", "dl-tip-ops", lbl);
+            pill.style.borderColor = this.settings.colors.modify;
+            pill.style.color = this.settings.colors.modify;
+            row.appendChild(pill);
+          }
+          sec.appendChild(row);
+        });
+        if (list.length > 5) sec.appendChild(el("div", "dl-tip-muted dl-tip-more", UI_TEXT.tipMore(list.length - 5)));
+        box.appendChild(sec);
+      };
+      opsSection(UI_TEXT.tipModifiedBy, writers);
+      opsSection(UI_TEXT.tipModifies, written);
+      if (this.state.modificationsOnly) box.appendChild(el("div", "dl-tip-note", UI_TEXT.tipMode));
+      box.appendChild(el("div", "dl-tip-foot", UI_TEXT.tipHint));
+      return box;
+    }
+    edgeTip(e) {
+      const box = el("div");
+      const end = (id) => {
+        const n = this.graph.nodes.get(id);
+        const row2 = el("div", "dl-tip-item");
+        row2.append(this.badge(n.type, "dl-type-badge dl-badge-sm"), el("span", "dl-tip-itemname dl-strong", n.id));
+        return row2;
+      };
+      box.append(end(e.source), el("div", "dl-tip-arrow", "\u2193"), end(e.target));
+      const sec = el("div", "dl-tip-sec");
+      const kind = el("span", "dl-tip-kind", UI_TEXT.kindName[e.kind]);
+      kind.style.borderColor = this.keyColor(this.edgeKey(e));
+      kind.style.color = this.keyColor(this.edgeKey(e));
+      const row = el("div", "dl-tip-row");
+      row.appendChild(kind);
+      const ops = e.ops & ~OP.C;
+      if (ops) row.appendChild(el("span", "dl-tip-opsText", opsText(ops)));
+      sec.appendChild(row);
+      if (e.lineageType) sec.appendChild(el("div", "dl-tip-muted", `LineageType: ${e.lineageType}`));
+      box.appendChild(sec);
+      return box;
+    }
+    simpleTip(text) {
+      return el("div", "dl-tip-simple", text);
     }
     fitText(text, maxW, size2, bold) {
       const ctx = this.measureCtx;
@@ -1375,18 +1742,13 @@ ${UI_TEXT.writes}:
           schT.textContent = this.fitText(n.schema, textW, s.fontSize - 2, false);
           ng.appendChild(schT);
         }
-        const title = svg("title");
-        title.textContent = `${n.id}
-${UI_TEXT.typeName[n.type]} \xB7 \u2191 ${n.parents.size} \xB7 \u2193 ${n.children.size}` + this.writersText(n.id) + `
-${UI_TEXT.hint}`;
-        ng.appendChild(title);
+        ng.setAttribute("aria-label", `${n.id}, ${UI_TEXT.typeName[n.type]}`);
         ng.addEventListener("click", (e) => this.toggleSelect(n.id, e.ctrlKey || e.metaKey));
         ng.addEventListener("dblclick", (e) => {
           e.stopPropagation();
           this.changeFocus(n.id);
         });
-        ng.addEventListener("mouseenter", () => this.highlight(n.id));
-        ng.addEventListener("mouseleave", () => this.highlight(null));
+        this.bindTip(ng, () => this.nodeTip(n), () => this.highlight(n.id), () => this.highlight(null));
         g.appendChild(ng);
         const hidden = this.lin.hiddenBeyond.get(n.id);
         if (hidden) {
@@ -1408,9 +1770,7 @@ ${UI_TEXT.hint}`;
           const bt2 = svg("text", { "text-anchor": "middle", y: 4, "font-size": 11, fill: "#605E5C" });
           bt2.textContent = label;
           bg.appendChild(bt2);
-          const tt = svg("title");
-          tt.textContent = left ? `${UI_TEXT.up}: +1` : `${UI_TEXT.down}: +1`;
-          bg.appendChild(tt);
+          this.bindTip(bg, () => this.simpleTip(UI_TEXT.tipBeyond(hidden, left)));
           bg.addEventListener("click", () => this.changeDepth(left ? "up" : "down", 1));
           g.appendChild(bg);
         }
@@ -1437,6 +1797,7 @@ ${UI_TEXT.hint}`;
         const t = svg("text", { "text-anchor": "middle", y: 4, "font-size": 12, fill: "#605E5C" });
         t.textContent = label;
         pg.appendChild(t);
+        this.bindTip(pg, () => this.simpleTip(p.expanded ? UI_TEXT.tipPillCollapse : UI_TEXT.tipPillMore));
         pg.addEventListener("click", () => {
           if (this.expandedLevels.has(p.level)) this.expandedLevels.delete(p.level);
           else this.expandedLevels.add(p.level);
