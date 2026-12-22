@@ -683,6 +683,19 @@
   font-size: 11px;
   border-top: 1px solid #EDEBE9;
 }
+.dwh-lineage .dl-tip-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dwh-lineage .dl-tip-compact.dl-tip-sec {
+  margin-top: 6px;
+  padding-top: 6px;
+}
+.dwh-lineage .dl-tip-compact .dl-tip-kind {
+  align-self: flex-start;
+  margin-left: 21px;
+}
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
 <script>(() => {
@@ -1781,6 +1794,7 @@
   // src/renderer.ts
   var SVG_NS = "http://www.w3.org/2000/svg";
   var FONT = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif";
+  var HIT_HALF = 7;
   var MATRIX_MAX_PROCS = 150;
   var MATRIX_MAX_OBJECTS = 60;
   function plural2(n, one, few, many) {
@@ -1800,6 +1814,7 @@
     tipModifiedBy: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u044E\u0442\u044C",
     tipModifies: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454",
     tipMore: (n) => `\u0456 \u0449\u0435 ${n}`,
+    tipManyEdges: (n) => `\u0422\u0443\u0442 \u043F\u0440\u043E\u0445\u043E\u0434\u044F\u0442\u044C ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`,
     tipLevels: (n) => `${n} ${plural2(n, "\u0440\u0456\u0432\u0435\u043D\u044C", "\u0440\u0456\u0432\u043D\u0456", "\u0440\u0456\u0432\u043D\u0456\u0432")}`,
     tipMode: "\u0420\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB: \u0432\u0440\u0430\u0445\u043E\u0432\u0430\u043D\u043E \u043B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F",
     tipHint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \xB7 Ctrl+\u043A\u043B\u0456\u043A \u2014 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \u043A\u0456\u043B\u044C\u043A\u0430",
@@ -1922,6 +1937,9 @@
       __publicField(this, "tip");
       __publicField(this, "tipTimer", null);
       __publicField(this, "statsCache", /* @__PURE__ */ new Map());
+      /** Видимі лінії ребер за ключем — щоб підсвітити всі ребра під курсором. */
+      __publicField(this, "edgePaths", /* @__PURE__ */ new Map());
+      __publicField(this, "hoverEdges", []);
       __publicField(this, "svgEl");
       __publicField(this, "viewport");
       __publicField(this, "measureCtx");
@@ -2196,6 +2214,8 @@
     }
     clearSvg() {
       this.hideTip();
+      this.edgePaths.clear();
+      this.hoverEdges = [];
       while (this.viewport.firstChild) this.viewport.removeChild(this.viewport.firstChild);
       const old = this.svgEl.querySelector("defs");
       if (old) old.remove();
@@ -2497,9 +2517,26 @@
       });
       if (e.kind === "read") p.setAttribute("stroke-dasharray", "5 4");
       g.appendChild(p);
-      const hit = svg("path", { d, fill: "none", stroke: "transparent", "stroke-width": 10, class: "dl-edge-hit" });
+      const hit = svg("path", {
+        d,
+        fill: "none",
+        stroke: "transparent",
+        "stroke-width": HIT_HALF * 2,
+        "vector-effect": "non-scaling-stroke",
+        class: "dl-edge-hit",
+        "data-k": e.source + "" + e.target
+      });
       g.appendChild(hit);
-      this.bindTip(hit, () => this.edgeTip(e), () => p.classList.add("dl-edge-hover"), () => p.classList.remove("dl-edge-hover"));
+      this.edgePaths.set(e.source + "" + e.target, p);
+      this.bindTip(
+        hit,
+        (x, y) => this.edgesTipAt(x, y, e),
+        () => p.classList.add("dl-edge-hover"),
+        () => {
+          p.classList.remove("dl-edge-hover");
+          this.clearEdgeHover();
+        }
+      );
       if (this.settings.showOpLabels && e.ops & WRITE_OPS) {
         const lg = this.opLabel(e.ops & ~OP.C, key, mid[0], mid[1], e.source, e.target);
         this.bindTip(lg, () => this.edgeTip(e), () => p.classList.add("dl-edge-hover"), () => p.classList.remove("dl-edge-hover"));
@@ -2538,20 +2575,24 @@
     // ---------- підказка ----------
     /** Підключає підказку до елемента: з невеликою затримкою, слідує за курсором. */
     bindTip(target, build, onEnter, onLeave) {
+      let x = 0, y = 0;
       target.addEventListener("mouseenter", (ev) => {
         if (onEnter) onEnter();
         this.clearTipTimer();
-        const x = ev.clientX, y = ev.clientY;
+        x = ev.clientX;
+        y = ev.clientY;
         this.tipTimer = window.setTimeout(() => {
           this.tipTimer = null;
           while (this.tip.firstChild) this.tip.removeChild(this.tip.firstChild);
-          this.tip.appendChild(build());
+          this.tip.appendChild(build(x, y));
           this.tip.style.display = "block";
           this.placeTip(x, y);
         }, 120);
       });
       target.addEventListener("mousemove", (ev) => {
-        if (this.tip.style.display === "block") this.placeTip(ev.clientX, ev.clientY);
+        x = ev.clientX;
+        y = ev.clientY;
+        if (this.tip.style.display === "block") this.placeTip(x, y);
       });
       target.addEventListener("mouseleave", () => {
         if (onLeave) onLeave();
@@ -2667,6 +2708,52 @@
       opsSection(UI_TEXT.tipModifies, written);
       if (this.state.modificationsOnly) box.appendChild(el2("div", "dl-tip-note", UI_TEXT.tipMode));
       box.appendChild(el2("div", "dl-tip-foot", UI_TEXT.tipHint));
+      return box;
+    }
+    clearEdgeHover() {
+      this.hoverEdges.forEach((p) => p.classList.remove("dl-edge-hover"));
+      this.hoverEdges = [];
+    }
+    /**
+     * Підказка для точки на ребрі. У спільних стовбурах і біля портів кілька ребер лежать
+     * одне на одному — тоді підказка перелічує всі ребра під курсором і підсвічує їх.
+     */
+    edgesTipAt(x, y, fallback) {
+      const keys = [];
+      for (const elx of document.elementsFromPoint(x, y)) {
+        const k = elx.getAttribute && elx.getAttribute("data-k");
+        if (k && elx.classList.contains("dl-edge-hit") && keys.indexOf(k) < 0) keys.push(k);
+      }
+      const edges = keys.map((k) => this.graph.edges.get(k)).filter(Boolean);
+      if (edges.length <= 1) return this.edgeTip(edges[0] || fallback);
+      this.clearEdgeHover();
+      keys.forEach((k) => {
+        const p = this.edgePaths.get(k);
+        if (p) {
+          p.classList.add("dl-edge-hover");
+          this.hoverEdges.push(p);
+        }
+      });
+      const box = el2("div");
+      box.appendChild(el2("div", "dl-tip-sectitle", UI_TEXT.tipManyEdges(edges.length)));
+      edges.slice(0, 6).forEach((e, i) => {
+        const sec = el2("div", i ? "dl-tip-sec dl-tip-compact" : "dl-tip-compact");
+        const pair = el2("div", "dl-tip-item");
+        const src = this.graph.nodes.get(e.source), tgt = this.graph.nodes.get(e.target);
+        pair.append(
+          this.badge(src.type, "dl-type-badge dl-badge-sm"),
+          el2("span", "dl-tip-itemname", src.name),
+          el2("span", "dl-tip-muted", "\u2192"),
+          this.badge(tgt.type, "dl-type-badge dl-badge-sm"),
+          el2("span", "dl-tip-itemname", tgt.name)
+        );
+        const kind = el2("span", "dl-tip-kind", UI_TEXT.kindName[e.kind] + (e.ops & WRITE_OPS ? " " + opsLabel(e.ops & ~OP.C) : ""));
+        kind.style.borderColor = this.keyColor(this.edgeKey(e));
+        kind.style.color = this.keyColor(this.edgeKey(e));
+        sec.append(pair, kind);
+        box.appendChild(sec);
+      });
+      if (edges.length > 6) box.appendChild(el2("div", "dl-tip-muted dl-tip-more", UI_TEXT.tipMore(edges.length - 6)));
       return box;
     }
     edgeTip(e) {
