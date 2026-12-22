@@ -742,6 +742,35 @@
   color: #605E5C;
   font-variant-numeric: tabular-nums;
 }
+.dwh-lineage .dl-message-card {
+  max-width: 460px;
+  margin: 0 24px;
+  padding: 16px 20px;
+  background: #FFFFFF;
+  border: 1px solid #E1DFDD;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+.dwh-lineage .dl-message-card.dl-warn {
+  border-color: #F2C811;
+  border-left-width: 4px;
+  background: #FFFDF2;
+}
+.dwh-lineage .dl-message-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #252423;
+  margin-bottom: 6px;
+}
+.dwh-lineage .dl-message-body {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #605E5C;
+}
+.dwh-lineage .dl-beyond.dl-collapse text {
+  font-weight: 600;
+}
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
 <script>(() => {
@@ -886,7 +915,7 @@
     dist.delete(focus);
     return dist;
   }
-  function computeLineage(graph, focus, upDepth, downDepth) {
+  function computeLineage(graph, focus, upDepth, downDepth, expanded) {
     const level = /* @__PURE__ */ new Map([[focus, 0]]);
     const hiddenBeyond = /* @__PURE__ */ new Map();
     const allUp = bfs(graph, focus, "up", Infinity);
@@ -905,30 +934,39 @@
     allDown.forEach((d, id) => {
       if (d <= downDepth && !level.has(id)) level.set(id, d);
     });
+    const expandedShown = /* @__PURE__ */ new Set();
+    if (expanded && expanded.size) {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        expanded.forEach((id) => {
+          const lv = level.get(id);
+          if (lv === void 0 || lv === 0 || expandedShown.has(id)) return;
+          const n = graph.nodes.get(id);
+          if (!n) return;
+          expandedShown.add(id);
+          const nb = lv < 0 ? n.parents : n.children;
+          nb.forEach((m) => {
+            if (!level.has(m)) {
+              level.set(m, lv < 0 ? lv - 1 : lv + 1);
+              changed = true;
+            }
+          });
+        });
+      }
+    }
     level.forEach((lv, id) => {
       const n = graph.nodes.get(id);
       let hidden = 0;
-      if (lv < 0 && -lv === upDepth) n.parents.forEach((p) => {
+      if (lv < 0 && -lv >= upDepth) n.parents.forEach((p) => {
         if (!level.has(p)) hidden++;
       });
-      if (lv > 0 && lv === downDepth) n.children.forEach((c) => {
+      if (lv > 0 && lv >= downDepth) n.children.forEach((c) => {
         if (!level.has(c)) hidden++;
       });
       if (hidden) hiddenBeyond.set(id, hidden);
     });
-    return { level, hiddenBeyond, totalUp: allUp.size, totalDown: allDown.size, maxUp, maxDown };
-  }
-  function defaultFocus(graph) {
-    let best = null;
-    let bestScore = -1;
-    graph.nodes.forEach((n) => {
-      const score = n.parents.size + n.children.size;
-      if (score > bestScore) {
-        bestScore = score;
-        best = n.id;
-      }
-    });
-    return best;
+    return { level, hiddenBeyond, expandedShown, totalUp: allUp.size, totalDown: allDown.size, maxUp, maxDown };
   }
   function fillChainGraph(g) {
     const reach = /* @__PURE__ */ new Set();
@@ -1868,7 +1906,13 @@
     tipLevels: (n) => `${n} ${plural2(n, "\u0440\u0456\u0432\u0435\u043D\u044C", "\u0440\u0456\u0432\u043D\u0456", "\u0440\u0456\u0432\u043D\u0456\u0432")}`,
     tipMode: "\u0420\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB: \u0432\u0440\u0430\u0445\u043E\u0432\u0430\u043D\u043E \u043B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F",
     tipHint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \xB7 Ctrl+\u043A\u043B\u0456\u043A \u2014 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \u043A\u0456\u043B\u044C\u043A\u0430",
-    tipBeyond: (n, up) => `\u0429\u0435 ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")} \u0437\u0430 \u043C\u0435\u0436\u0435\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u0438. \u041A\u043B\u0456\u043A \u2014 \u0449\u0435 \u043E\u0434\u0438\u043D \u0440\u0456\u0432\u0435\u043D\u044C ${up ? "\u0432\u0433\u043E\u0440\u0443" : "\u0432\u043D\u0438\u0437"}`,
+    tipBeyond: (n, up) => `\u0429\u0435 ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")} \u0437\u0430 \u043C\u0435\u0436\u0435\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u0438. \u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u043B\u0438\u0448\u0435 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
+    tipCollapseNode: (up) => `\u041A\u043B\u0456\u043A \u2014 \u0441\u0445\u043E\u0432\u0430\u0442\u0438 \u0440\u043E\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0456 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
+    emptyTitle: "\u041D\u0435\u043C\u0430\u0454 \u0434\u0430\u043D\u0438\u0445",
+    promptTitle: "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443",
+    promptBody: (n, e) => `\u041F\u043E\u0447\u043D\u0456\u0442\u044C \u0432\u0432\u043E\u0434\u0438\u0442\u0438 \u043D\u0430\u0437\u0432\u0443 \u0442\u0430\u0431\u043B\u0438\u0446\u0456, view \u0447\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0432 \u043F\u043E\u043B\u0456 \u043F\u043E\u0448\u0443\u043A\u0443 \u0432\u0433\u043E\u0440\u0456 \u043B\u0456\u0432\u043E\u0440\u0443\u0447 \u0456 \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044C \u0457\u0457 \u0437\u0456 \u0441\u043F\u0438\u0441\u043A\u0443. \u041A\u043D\u043E\u043F\u043A\u0438 T / V / P \u043F\u043E\u0440\u0443\u0447 \u0437\u0432\u0443\u0436\u0443\u044E\u0442\u044C \u043F\u043E\u0448\u0443\u043A \u0437\u0430 \u0442\u0438\u043F\u043E\u043C. \u0423 \u0434\u0430\u043D\u0438\u0445 ${n} ${plural2(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")} \u0456 ${e} ${plural2(e, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}.`,
+    notFoundTitle: (id) => `\u041E\u0431'\u0454\u043A\u0442 \xAB${id}\xBB \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E \u0432 \u0434\u0430\u043D\u0438\u0445`,
+    notFoundBody: "\u041C\u043E\u0436\u043B\u0438\u0432\u043E, \u0439\u043E\u0433\u043E \u043F\u0440\u0438\u0431\u0440\u0430\u043D\u043E \u0444\u0456\u043B\u044C\u0442\u0440\u043E\u043C \u0437\u0432\u0456\u0442\u0443 \u0430\u0431\u043E \u043F\u0435\u0440\u0435\u0439\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u043E. \u041E\u0431\u0435\u0440\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0443 \u043F\u043E\u043B\u0456 \u043F\u043E\u0448\u0443\u043A\u0443 \u0432\u0433\u043E\u0440\u0456 \u043B\u0456\u0432\u043E\u0440\u0443\u0447.",
     tipPillMore: "\u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0441\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0438",
     tipPillCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0443",
     kindName: { write: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F", read: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F", dep: "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view", call: "\u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438" },
@@ -1954,6 +1998,10 @@
       __publicField(this, "fillGraph", null);
       __publicField(this, "history", []);
       __publicField(this, "expandedLevels", /* @__PURE__ */ new Set());
+      /** Точково розгорнуті об'єкти (кнопка «+N» біля об'єкта). */
+      __publicField(this, "expandedNodes", /* @__PURE__ */ new Set());
+      /** Фокус зі звіту, якого немає в поточних даних (для повідомлення). */
+      __publicField(this, "missingFocus", null);
       __publicField(this, "selected", /* @__PURE__ */ new Set());
       __publicField(this, "lin", null);
       __publicField(this, "layout", null);
@@ -2025,7 +2073,10 @@
       }
       this.applyMode();
       this.searchInput.disabled = graph.nodes.size === 0;
-      if (this.state.focus && !graph.nodes.has(this.state.focus)) this.state.focus = null;
+      if (this.state.focus && !graph.nodes.has(this.state.focus)) {
+        this.missingFocus = this.state.focus;
+        this.state.focus = null;
+      }
     }
     setSettings(s) {
       this.settings = s;
@@ -2054,8 +2105,12 @@
     setState(s) {
       const prevFocus = this.state.focus;
       const prevMode = this.state.modificationsOnly;
+      if (s.focus) this.missingFocus = null;
       this.state = { ...this.state, ...s };
-      if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode) this.expandedLevels.clear();
+      if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode) {
+        this.expandedLevels.clear();
+        this.expandedNodes.clear();
+      }
       this.applyMode();
     }
     getState() {
@@ -2074,18 +2129,43 @@
       this.clearSvg();
       const g = this.graph;
       if (!g || g.nodes.size === 0) {
-        this.showMessage(UI_TEXT.empty);
+        this.lin = null;
+        this.svgEl.style.display = "none";
+        this.listView.root.style.display = "none";
+        this.matrixView.root.style.display = "none";
+        this.showMessage(UI_TEXT.emptyTitle, UI_TEXT.empty, false);
         this.notice.style.display = "none";
         this.updateToolbar();
         return;
       }
-      this.showMessage("");
-      if (!this.state.focus || !g.nodes.has(this.state.focus)) {
-        this.state.focus = defaultFocus(g);
+      if (this.state.focus && !g.nodes.has(this.state.focus)) {
+        this.missingFocus = this.state.focus;
+        this.state.focus = null;
       }
+      if (!this.state.focus) {
+        this.lin = null;
+        this.layout = null;
+        this.svgEl.style.display = "none";
+        this.listView.root.style.display = "none";
+        this.matrixView.root.style.display = "none";
+        this.legend.style.display = "none";
+        this.notice.style.display = "none";
+        if (this.missingFocus) {
+          this.showMessage(UI_TEXT.notFoundTitle(this.missingFocus), UI_TEXT.notFoundBody, true);
+        } else {
+          this.showMessage(UI_TEXT.promptTitle, UI_TEXT.promptBody(g.nodes.size, g.edges.size), true);
+        }
+        this.updateToolbar();
+        this.syncSearchInput();
+        return;
+      }
+      this.showMessage("");
       const up = this.state.allLevels ? Infinity : this.state.up;
       const down = this.state.allLevels ? Infinity : this.state.down;
-      this.lin = computeLineage(g, this.state.focus, up, down);
+      this.lin = computeLineage(g, this.state.focus, up, down, this.expandedNodes);
+      this.expandedNodes.forEach((id) => {
+        if (!this.lin.level.has(id)) this.expandedNodes.delete(id);
+      });
       this.syncLineageSelection();
       const view = this.state.view;
       this.svgEl.style.display = view === "graph" ? "block" : "none";
@@ -2208,6 +2288,7 @@
       this.modBtn.addEventListener("click", () => {
         this.state.modificationsOnly = !this.state.modificationsOnly;
         this.expandedLevels.clear();
+        this.expandedNodes.clear();
         this.applyMode();
         this.commit();
       });
@@ -2281,9 +2362,15 @@
       r.append(this.toolbar, canvasWrap, this.tip);
       this.bindPanZoom();
     }
-    showMessage(text) {
-      this.message.textContent = text;
-      this.message.style.display = text ? "flex" : "none";
+    /** Повідомлення посередині полотна: заголовок, пояснення; warn — жовта рамка попередження. */
+    showMessage(title, body = "", warn = false) {
+      while (this.message.firstChild) this.message.removeChild(this.message.firstChild);
+      this.message.style.display = title ? "flex" : "none";
+      if (!title) return;
+      const card = el2("div", "dl-message-card" + (warn ? " dl-warn" : ""));
+      card.appendChild(el2("div", "dl-message-title", title));
+      if (body) card.appendChild(el2("div", "dl-message-body", body));
+      this.message.appendChild(card);
     }
     clearSvg() {
       this.hideTip();
@@ -2310,6 +2397,15 @@
       this.downMinus.disabled = st.allLevels || st.down <= 0;
       this.upPlus.disabled = st.allLevels || st.up >= maxUp;
       this.downPlus.disabled = st.allLevels || st.down >= maxDown;
+      const noFocus = !lin;
+      this.allBtn.disabled = noFocus;
+      this.modBtn.disabled = noFocus;
+      this.selLinBtn.disabled = noFocus;
+      this.fitBtn.disabled = noFocus;
+      if (noFocus) {
+        this.upMinus.disabled = this.upPlus.disabled = this.downMinus.disabled = this.downPlus.disabled = true;
+        this.upVal.textContent = this.downVal.textContent = "\u2013";
+      }
       this.allBtn.classList.toggle("dl-on", st.allLevels);
       this.allBtn.setAttribute("aria-pressed", String(st.allLevels));
       this.viewBtns.forEach((b, m) => {
@@ -2317,7 +2413,7 @@
         b.setAttribute("aria-pressed", String(st.view === m));
       });
       this.fitBtn.style.display = st.view === "graph" ? "" : "none";
-      if (this.zoomBox) this.zoomBox.style.display = st.view === "graph" ? "flex" : "none";
+      if (this.zoomBox) this.zoomBox.style.display = st.view === "graph" && lin ? "flex" : "none";
       this.selLinBtn.classList.toggle("dl-on", this.lineageSelected);
       this.selLinBtn.setAttribute("aria-pressed", String(this.lineageSelected));
       this.selLinBtn.style.display = this.cb.onSelectLineage ? "" : "none";
@@ -2334,6 +2430,7 @@
     }
     changeDepth(dir, delta) {
       const lin = this.lin;
+      if (!lin) return;
       const max = lin ? dir === "up" ? lin.maxUp : lin.maxDown : 0;
       const cur = Math.min(this.state[dir], max);
       this.state[dir] = Math.max(0, Math.min(max, cur + delta));
@@ -2347,7 +2444,9 @@
         if (this.history.length > 50) this.history.shift();
       }
       this.state.focus = id;
+      this.missingFocus = null;
       this.expandedLevels.clear();
+      this.expandedNodes.clear();
       this.commit();
     }
     toggleSelect(id, multi) {
@@ -2994,11 +3093,12 @@
         this.bindTip(ng, () => this.nodeTip(n), () => this.highlight(n.id), () => this.highlight(null));
         g.appendChild(ng);
         const hidden = this.lin.hiddenBeyond.get(n.id);
-        if (hidden) {
+        const expanded = !hidden && this.lin.expandedShown.has(n.id);
+        if (hidden || expanded) {
           const left = p.level < 0;
           const cx = left ? p.x - 14 : p.x + W + 14;
-          const bg = svg("g", { class: "dl-beyond", transform: `translate(${cx},${p.y + H / 2})` });
-          const label = `+${hidden}`;
+          const bg = svg("g", { class: "dl-beyond" + (expanded ? " dl-collapse" : ""), transform: `translate(${cx},${p.y + H / 2})` });
+          const label = expanded ? "\u2212" : `+${hidden}`;
           const bw = Math.max(22, label.length * 7 + 8);
           bg.appendChild(svg("rect", {
             x: -bw / 2,
@@ -3008,13 +3108,17 @@
             rx: 9,
             fill: "#FFFFFF",
             stroke: "#8A8886",
-            "stroke-dasharray": "3 2"
+            "stroke-dasharray": expanded ? "" : "3 2"
           }));
-          const bt2 = svg("text", { "text-anchor": "middle", y: 4, "font-size": 11, fill: "#605E5C" });
+          const bt2 = svg("text", { "text-anchor": "middle", y: 4, "font-size": expanded ? 13 : 11, fill: "#605E5C" });
           bt2.textContent = label;
           bg.appendChild(bt2);
-          this.bindTip(bg, () => this.simpleTip(UI_TEXT.tipBeyond(hidden, left)));
-          bg.addEventListener("click", () => this.changeDepth(left ? "up" : "down", 1));
+          this.bindTip(bg, () => this.simpleTip(expanded ? UI_TEXT.tipCollapseNode(left) : UI_TEXT.tipBeyond(hidden, left)));
+          bg.addEventListener("click", () => {
+            if (expanded) this.expandedNodes.delete(n.id);
+            else this.expandedNodes.add(n.id);
+            this.render(false);
+          });
           g.appendChild(bg);
         }
       });
@@ -3184,7 +3288,7 @@
     onSelectLineage: () => void 0
   });
   renderer.setGraph(buildGraph(rows));
-  renderer.setState({ focus: "dw.FactSales", up: 2, down: 2, allLevels: false });
+  renderer.setState({ up: 2, down: 2, allLevels: false });
   var size = () => renderer.resize(root.parentElement.clientWidth, 640);
   size();
   renderer.render(true);
