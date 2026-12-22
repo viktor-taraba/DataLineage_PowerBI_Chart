@@ -186,13 +186,18 @@
 .dwh-lineage .dl-beyond {
   cursor: pointer;
 }
-.dwh-lineage .dl-node,
-.dwh-lineage .dl-edge {
-  transition: opacity 0.12s;
-}
-.dwh-lineage .dl-node.dl-dim,
-.dwh-lineage .dl-edge.dl-dim {
+.dwh-lineage .dl-hl .dl-node,
+.dwh-lineage .dl-hl .dl-edge {
   opacity: 0.15;
+}
+.dwh-lineage .dl-hl .dl-elabel {
+  opacity: 0.1;
+}
+.dwh-lineage .dl-hl .dl-lit {
+  opacity: 1;
+}
+.dwh-lineage .dl-hl .dl-edge.dl-lit {
+  stroke-width: 2.6;
 }
 .dwh-lineage .dl-node.dl-unselected {
   opacity: 0.45;
@@ -202,20 +207,12 @@
   stroke-width: 2.5;
   stroke-dasharray: 4 2;
 }
-.dwh-lineage .dl-edge.dl-hot {
-  stroke-width: 2.6;
-  opacity: 1;
-}
 .dwh-lineage .dl-pill:hover rect,
 .dwh-lineage .dl-beyond:hover rect {
   fill: #F3F2F1;
 }
 .dwh-lineage .dl-elabel {
   cursor: default;
-  transition: opacity 0.12s;
-}
-.dwh-lineage .dl-elabel.dl-dim {
-  opacity: 0.1;
 }
 .dwh-lineage .dl-legend {
   position: absolute;
@@ -695,6 +692,55 @@
 .dwh-lineage .dl-tip-compact .dl-tip-kind {
   align-self: flex-start;
   margin-left: 21px;
+}
+.dwh-lineage .dl-canvas > svg.dl-lod .dl-node text,
+.dwh-lineage .dl-canvas > svg.dl-lod .dl-elabels,
+.dwh-lineage .dl-canvas > svg.dl-lod .dl-beyond text {
+  display: none;
+}
+.dwh-lineage .dl-canvas > svg.dl-moving > g {
+  pointer-events: none;
+}
+.dwh-lineage .dl-canvas > svg.dl-moving text,
+.dwh-lineage .dl-canvas > svg.dl-moving .dl-elabels,
+.dwh-lineage .dl-canvas > svg.dl-moving .dl-beyond,
+.dwh-lineage .dl-canvas > svg.dl-moving .dl-pills,
+.dwh-lineage .dl-canvas > svg.dl-moving .dl-edge-hit {
+  display: none;
+}
+.dwh-lineage .dl-canvas > svg.dl-moving .dl-edge {
+  stroke-dasharray: none !important;
+  marker-end: none;
+}
+.dwh-lineage .dl-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #E1DFDD;
+  border-radius: 4px;
+  z-index: 5;
+}
+.dwh-lineage .dl-zoom .dl-btn {
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.dwh-lineage .dl-zoom .dl-btn:hover {
+  background: #F3F2F1;
+}
+.dwh-lineage .dl-zoom-val {
+  min-width: 40px;
+  text-align: center;
+  font-size: 11px;
+  color: #605E5C;
+  font-variant-numeric: tabular-nums;
 }
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
@@ -1794,6 +1840,10 @@
   // src/renderer.ts
   var SVG_NS = "http://www.w3.org/2000/svg";
   var FONT = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif";
+  var ZOOM_MIN = 0.05;
+  var ZOOM_MAX = 4;
+  var COMMIT_DELAY = 160;
+  var LOD_ZOOM = 0.3;
   var HIT_HALF = 7;
   var MATRIX_MAX_PROCS = 150;
   var MATRIX_MAX_OBJECTS = 60;
@@ -1840,6 +1890,8 @@
     modOnlyHint: "\u041B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F \u0442\u0430\u0431\u043B\u0438\u0446\u044C: \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457 \u0442\u0430 \u0442\u0435, \u0449\u043E \u0432\u0435\u0434\u0435 \u0434\u043E \u043D\u0438\u0445. \u0427\u0438\u0441\u0442\u0456 \u0447\u0438\u0442\u0430\u043D\u043D\u044F \u0439 \u0437\u0432\u0456\u0442\u043D\u0456 views \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E.",
     notInFill: "\u0426\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u043D\u0435 \u0431\u0435\u0440\u0435 \u0443\u0447\u0430\u0441\u0442\u0456 \u0432 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u0456 \u0442\u0430\u0431\u043B\u0438\u0446\u044C. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0432\u0441\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438.",
     fit: "\u0412\u043C\u0456\u0441\u0442\u0438\u0442\u0438",
+    zoomIn: "\u0417\u0431\u0456\u043B\u044C\u0448\u0438\u0442\u0438",
+    zoomOut: "\u0417\u043C\u0435\u043D\u0448\u0438\u0442\u0438",
     back: "\u041D\u0430\u0437\u0430\u0434",
     focus: "\u0444\u043E\u043A\u0443\u0441",
     more: (n) => `+${n} \u0449\u0435`,
@@ -1940,12 +1992,20 @@
       /** Видимі лінії ребер за ключем — щоб підсвітити всі ребра під курсором. */
       __publicField(this, "edgePaths", /* @__PURE__ */ new Map());
       __publicField(this, "hoverEdges", []);
+      __publicField(this, "nodeEls", /* @__PURE__ */ new Map());
+      __publicField(this, "edgeLabels", /* @__PURE__ */ new Map());
+      __publicField(this, "litEls", []);
       __publicField(this, "svgEl");
       __publicField(this, "viewport");
       __publicField(this, "measureCtx");
       // pan / zoom
       __publicField(this, "legendKeys", null);
       __publicField(this, "k", 1);
+      __publicField(this, "liveFrame", 0);
+      __publicField(this, "commitTimer", 0);
+      __publicField(this, "canvasEl");
+      __publicField(this, "zoomLabel");
+      __publicField(this, "zoomBox");
       __publicField(this, "tx", 0);
       __publicField(this, "ty", 0);
       __publicField(this, "width", 0);
@@ -2183,6 +2243,7 @@
       this.stats = el2("span", "dl-stats");
       this.toolbar.append(seg, searchWrap, typeWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.selLinBtn, this.fitBtn, this.stats);
       const canvasWrap = el2("div", "dl-canvas");
+      this.canvasEl = canvasWrap;
       this.svgEl = svg("svg", { width: "100%", height: "100%" });
       this.viewport = svg("g");
       this.svgEl.appendChild(this.viewport);
@@ -2202,7 +2263,19 @@
       };
       this.listView = new ListView(host);
       this.matrixView = new MatrixView(host);
-      canvasWrap.append(this.svgEl, this.listView.root, this.matrixView.root, this.message, this.legend, this.notice);
+      const zoom = el2("div", "dl-zoom");
+      const zOut = el2("button", "dl-btn", "\u2212");
+      zOut.title = UI_TEXT.zoomOut;
+      zOut.setAttribute("aria-label", UI_TEXT.zoomOut);
+      zOut.addEventListener("click", () => this.zoomButton(1 / 1.25));
+      this.zoomLabel = el2("span", "dl-zoom-val", "100%");
+      const zIn = el2("button", "dl-btn", "+");
+      zIn.title = UI_TEXT.zoomIn;
+      zIn.setAttribute("aria-label", UI_TEXT.zoomIn);
+      zIn.addEventListener("click", () => this.zoomButton(1.25));
+      zoom.append(zOut, this.zoomLabel, zIn);
+      this.zoomBox = zoom;
+      canvasWrap.append(this.svgEl, this.listView.root, this.matrixView.root, this.message, this.legend, this.notice, zoom);
       this.tip = el2("div", "dl-tip");
       this.tip.setAttribute("role", "tooltip");
       r.append(this.toolbar, canvasWrap, this.tip);
@@ -2215,7 +2288,11 @@
     clearSvg() {
       this.hideTip();
       this.edgePaths.clear();
+      this.edgeLabels.clear();
+      this.nodeEls.clear();
       this.hoverEdges = [];
+      this.litEls = [];
+      this.viewport.classList.remove("dl-hl");
       while (this.viewport.firstChild) this.viewport.removeChild(this.viewport.firstChild);
       const old = this.svgEl.querySelector("defs");
       if (old) old.remove();
@@ -2240,6 +2317,7 @@
         b.setAttribute("aria-pressed", String(st.view === m));
       });
       this.fitBtn.style.display = st.view === "graph" ? "" : "none";
+      if (this.zoomBox) this.zoomBox.style.display = st.view === "graph" ? "flex" : "none";
       this.selLinBtn.classList.toggle("dl-on", this.lineageSelected);
       this.selLinBtn.setAttribute("aria-pressed", String(this.lineageSelected));
       this.selLinBtn.style.display = this.cb.onSelectLineage ? "" : "none";
@@ -2386,6 +2464,13 @@
       this.searchList.style.display = "none";
     }
     // ---------- pan / zoom ----------
+    /**
+     * Масштаб і переміщення.
+     * Під час жесту (коліщатко, перетягування) граф малюється спрощено: без текстів, підписів,
+     * пунктирів і стрілок — це найдорожче в SVG, тож навіть великий граф рухається плавно.
+     * Не частіше одного разу на кадр. Через COMMIT_DELAY мс після останньої події повертається
+     * повний вигляд. Під час жесту підсвітка й підказки вимкнені.
+     */
     bindPanZoom() {
       let dragging = false;
       let moved = false;
@@ -2404,16 +2489,19 @@
       this.svgEl.addEventListener("pointermove", (e) => {
         if (!dragging) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        if (!moved && Math.abs(dx) + Math.abs(dy) <= 3) return;
+        moved = true;
         this.tx = stx + dx;
         this.ty = sty + dy;
-        this.applyTransform();
+        this.scheduleLive();
       });
       this.svgEl.addEventListener("pointerup", (e) => {
         if (!dragging) return;
         dragging = false;
         this.svgEl.releasePointerCapture(e.pointerId);
-        if (!moved && this.selected.size) {
+        if (moved) {
+          this.commitTransform();
+        } else if (this.selected.size) {
           this.selected.clear();
           this.cb.onSelect([]);
           this.applySelectionStyles();
@@ -2422,30 +2510,75 @@
       this.svgEl.addEventListener("wheel", (e) => {
         e.preventDefault();
         this.hideTip();
-        const rect = this.svgEl.getBoundingClientRect();
-        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-        const nk = Math.max(0.1, Math.min(3, this.k * Math.exp(-e.deltaY * 15e-4)));
-        this.tx = mx - (mx - this.tx) * (nk / this.k);
-        this.ty = my - (my - this.ty) * (nk / this.k);
-        this.k = nk;
-        this.applyTransform();
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.canvasEl.clientHeight || 600 : 1;
+        const px = Math.max(-300, Math.min(300, e.deltaY * unit));
+        const rect = this.canvasEl.getBoundingClientRect();
+        this.zoomAt(e.clientX - rect.left, e.clientY - rect.top, Math.exp(-px * this.settings.zoomSpeed));
+        this.scheduleLive();
+        this.commitLater();
       }, { passive: false });
+    }
+    /** Масштабує на factor навколо точки (x, y) у координатах полотна. */
+    zoomAt(x, y, factor) {
+      const nk = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this.k * factor));
+      this.tx = x - (x - this.tx) * (nk / this.k);
+      this.ty = y - (y - this.ty) * (nk / this.k);
+      this.k = nk;
+    }
+    /** Кнопки − / + : крок у 1,25 раза навколо центру полотна. */
+    zoomButton(factor) {
+      this.zoomAt(this.canvasEl.clientWidth / 2, this.canvasEl.clientHeight / 2, factor);
+      this.commitTransform();
+    }
+    /** Застосовує масштаб не частіше одного разу на кадр, у спрощеному вигляді. */
+    scheduleLive() {
+      if (this.liveFrame) return;
+      this.liveFrame = requestAnimationFrame(() => {
+        this.liveFrame = 0;
+        if (!this.svgEl.classList.contains("dl-moving")) {
+          this.highlight(null);
+          this.svgEl.classList.add("dl-moving");
+        }
+        this.viewport.setAttribute("transform", `translate(${this.tx},${this.ty}) scale(${this.k})`);
+        this.updateZoomLabel();
+      });
+    }
+    commitLater() {
+      if (this.commitTimer) window.clearTimeout(this.commitTimer);
+      this.commitTimer = window.setTimeout(() => this.commitTransform(), COMMIT_DELAY);
+    }
+    /** Переносить трансформацію в сам граф (одне перемальовування) і прибирає CSS-трансформацію. */
+    commitTransform() {
+      if (this.commitTimer) {
+        window.clearTimeout(this.commitTimer);
+        this.commitTimer = 0;
+      }
+      if (this.liveFrame) {
+        cancelAnimationFrame(this.liveFrame);
+        this.liveFrame = 0;
+      }
+      this.applyTransform();
     }
     fit() {
       if (!this.layout) return;
-      const rect = this.svgEl.getBoundingClientRect();
-      const w = rect.width || this.width;
-      const h = rect.height || Math.max(0, this.height - 44);
+      const w = this.canvasEl.clientWidth || this.width;
+      const h = this.canvasEl.clientHeight || Math.max(0, this.height - 44);
       const pad = 24;
       const lw = this.layout.width + 40;
       const lh = this.layout.height;
-      this.k = Math.max(0.1, Math.min(1, (w - pad * 2) / lw, (h - pad * 2) / lh));
+      this.k = Math.max(ZOOM_MIN, Math.min(1, (w - pad * 2) / lw, (h - pad * 2) / lh));
       this.tx = (w - this.layout.width * this.k) / 2;
       this.ty = Math.max(pad, (h - lh * this.k) / 2);
       this.applyTransform();
     }
     applyTransform() {
       this.viewport.setAttribute("transform", `translate(${this.tx},${this.ty}) scale(${this.k})`);
+      this.svgEl.classList.toggle("dl-lod", this.k < LOD_ZOOM);
+      this.svgEl.classList.remove("dl-moving");
+      this.updateZoomLabel();
+    }
+    updateZoomLabel() {
+      if (this.zoomLabel) this.zoomLabel.textContent = Math.round(this.k * 100) + "%";
     }
     // ---------- малювання ----------
     /** Колірна група ребра: будь-яка зміна таблиці (insert/update/delete/truncate) — «модифікація». */
@@ -2539,6 +2672,7 @@
       );
       if (this.settings.showOpLabels && e.ops & WRITE_OPS) {
         const lg = this.opLabel(e.ops & ~OP.C, key, mid[0], mid[1], e.source, e.target);
+        this.edgeLabels.set(e.source + "" + e.target, lg);
         this.bindTip(lg, () => this.edgeTip(e), () => p.classList.add("dl-edge-hover"), () => p.classList.remove("dl-edge-hover"));
         labels.appendChild(lg);
       }
@@ -2806,6 +2940,7 @@
         const color = c[n.type];
         const rx = n.type === "V" ? 10 : 3;
         const ng = svg("g", { class: "dl-node", transform: `translate(${p.x},${p.y})`, "data-id": n.id });
+        this.nodeEls.set(n.id, ng);
         ng.appendChild(svg("rect", { width: W, height: H, rx, fill: "#FFFFFF" }));
         ng.appendChild(svg("rect", { width: W, height: H, rx, fill: color, "fill-opacity": isFocus ? 0.2 : 0.1 }));
         ng.appendChild(svg("rect", {
@@ -2961,12 +3096,16 @@
       });
     }
     /** Підсвічує всі видимі ланцюжки, що проходять через вузол. */
+    /**
+     * Підсвітка ланцюжків через вузол. Приглушення — одним класом на контейнері (dl-hl), а
+     * класом dl-lit позначаються лише підсвічені елементи. Так не доводиться змінювати тисячі
+     * елементів на великому графі (раніше це займало до секунди й більше).
+     */
     highlight(id) {
-      const nodes = this.viewport.querySelectorAll(".dl-node");
-      const edges = this.viewport.querySelectorAll(".dl-edge, .dl-elabel");
-      if (!id) {
-        nodes.forEach((n) => n.classList.remove("dl-dim"));
-        edges.forEach((e) => e.classList.remove("dl-dim", "dl-hot"));
+      this.litEls.forEach((e) => e.classList.remove("dl-lit"));
+      this.litEls = [];
+      if (!id || !this.layout) {
+        this.viewport.classList.remove("dl-hl");
         return;
       }
       const L = this.layout;
@@ -2992,14 +3131,24 @@
       };
       const ancestors = walk("parents");
       const descendants = walk("children");
-      const all = /* @__PURE__ */ new Set([...ancestors, ...descendants]);
-      nodes.forEach((n) => n.classList.toggle("dl-dim", !all.has(n.getAttribute("data-id"))));
-      edges.forEach((e) => {
-        const s = e.getAttribute("data-s"), t = e.getAttribute("data-t");
-        const hot = ancestors.has(s) && ancestors.has(t) || descendants.has(s) && descendants.has(t);
-        e.classList.toggle("dl-hot", hot);
-        e.classList.toggle("dl-dim", !hot);
+      const lit = (e) => {
+        if (e) {
+          e.classList.add("dl-lit");
+          this.litEls.push(e);
+        }
+      };
+      (/* @__PURE__ */ new Set([...ancestors, ...descendants])).forEach((n) => lit(this.nodeEls.get(n)));
+      const litEdges = (set) => set.forEach((u) => {
+        this.graph.nodes.get(u).children.forEach((v) => {
+          if (!set.has(v)) return;
+          const k = u + "" + v;
+          lit(this.edgePaths.get(k));
+          lit(this.edgeLabels.get(k));
+        });
       });
+      litEdges(ancestors);
+      litEdges(descendants);
+      this.viewport.classList.add("dl-hl");
     }
   };
 
@@ -3027,7 +3176,8 @@
     fontSize: 12,
     showSchema: true,
     showOpLabels: true,
-    showLegend: true
+    showLegend: true,
+    zoomSpeed: 25e-4
   }, {
     onStateChange: () => void 0,
     onSelect: () => void 0,
