@@ -1467,14 +1467,13 @@
         d,
         fill: "none",
         stroke: this.keyColor(key),
-        "stroke-width": e.kind === "write" ? 2.2 : 1.2,
+        "stroke-width": e.kind === "write" ? 2.2 : e.kind === "call" ? 1.8 : 1.2,
         "marker-end": `url(#${this.markerId(key)})`,
         class: "dl-edge",
         "data-s": e.source,
         "data-t": e.target
       });
       if (e.kind === "read") p.setAttribute("stroke-dasharray", "5 4");
-      else if (e.kind === "call") p.setAttribute("stroke-dasharray", "8 3 2 3");
       g.appendChild(p);
       const hit = svg("path", { d, fill: "none", stroke: "transparent", "stroke-width": 10, class: "dl-edge-hit" });
       g.appendChild(hit);
@@ -1837,7 +1836,7 @@
       if (keys.has("modify")) line(s.colors.modify, 2.2, "", UI_TEXT.legend.modify);
       if (keys.has("read")) line(s.colors.read, 1.2, "5 4", UI_TEXT.legend.read);
       if (keys.has("dep")) line(s.colors.dep, 1.2, "", UI_TEXT.legend.dep);
-      if (keys.has("call")) line(s.colors.call, 1.2, "8 3 2 3", UI_TEXT.legend.call);
+      if (keys.has("call")) line(s.colors.call, 1.8, "", UI_TEXT.legend.call);
       if (this.graph.hasOps) {
         const item = el("span", "dl-legend-item dl-legend-ops");
         item.textContent = "S select \xB7 I insert \xB7 U update \xB7 D delete \xB7 TR truncate";
@@ -1967,7 +1966,7 @@
       focus: "#D9480F",
       read: "#8A8886",
       dep: "#A19F9D",
-      call: "#9C88E0",
+      call: "#E07A10",
       modify: "#6E56CF"
     },
     nodeWidth: 190,
