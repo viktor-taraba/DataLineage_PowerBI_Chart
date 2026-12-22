@@ -701,9 +701,78 @@
     };
   }
 
+  // demo/data.ts
+  var DEMO_EDGES = [
+    ["stg.Customers", "etl.usp_Load_DimCustomer", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Load_DimCustomer", "TP", "iu"],
+    ["stg.Products", "etl.usp_Load_DimProduct", "TP", "s"],
+    ["dw.DimProduct", "etl.usp_Load_DimProduct", "TP", "ti"],
+    ["stg.Stores", "etl.usp_Load_DimStore", "TP", "s"],
+    ["dw.DimStore", "etl.usp_Load_DimStore", "TP", "ti"],
+    ["stg.Calendar", "etl.usp_Load_DimDate", "TP", "s"],
+    ["dw.DimDate", "etl.usp_Load_DimDate", "TP", "i"],
+    ["stg.Orders", "etl.usp_Load_FactSales", "TP", "s"],
+    ["stg.OrderLines", "etl.usp_Load_FactSales", "TP", "s"],
+    ["stg.Currency", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimProduct", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimStore", "etl.usp_Load_FactSales", "TP", "s"],
+    // видаляє останній місяць і вставляє заново
+    ["dw.FactSales", "etl.usp_Load_FactSales", "TP", "id"],
+    ["stg.Returns", "etl.usp_Load_FactReturns", "TP", "s"],
+    ["dw.FactSales", "etl.usp_Load_FactReturns", "TP", "s"],
+    ["dw.FactReturns", "etl.usp_Load_FactReturns", "TP", "ti"],
+    // SCD2: читає й оновлює ту саму таблицю
+    ["dw.FactSales", "etl.usp_Update_DimCustomer_Scd", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Update_DimCustomer_Scd", "TP", "siu"],
+    ["etl.usp_Load_All", "etl.usp_Load_FactSales", "PP", "c"],
+    ["etl.usp_Load_All", "etl.usp_Load_DimCustomer", "PP", "c"],
+    ["etl.usp_Load_All", "etl.usp_Load_DimProduct", "PP", "c"],
+    ["dw.FactSales", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.DimCustomer", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.DimProduct", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.FactReturns", "dw.vw_NetSales", "TV", "s"],
+    ["dw.vw_FactSales_Enriched", "dw.vw_NetSales", "VV", "s"],
+    ["dw.vw_FactSales_Enriched", "dw.vw_Sales_Daily", "VV", "s"],
+    ["dw.DimStore", "mart.vw_Sales_ByRegion", "TV", "s"],
+    ["dw.vw_Sales_Daily", "mart.vw_Sales_ByRegion", "VV", "s"],
+    ["dw.vw_NetSales", "mart.usp_Build_SalesAgg", "VP", "s"],
+    ["dw.DimDate", "mart.usp_Build_SalesAgg", "TP", "s"],
+    ["mart.SalesAgg", "mart.usp_Build_SalesAgg", "TP", "ti"],
+    ["dw.FactSales", "mart.usp_Build_CustomerLTV", "TP", "s"],
+    ["dw.DimCustomer", "mart.usp_Build_CustomerLTV", "TP", "s"],
+    ["mart.CustomerLTV", "mart.usp_Build_CustomerLTV", "TP", "du"],
+    ["mart.usp_Build_All", "mart.usp_Build_SalesAgg", "PP", "c"],
+    ["mart.usp_Build_All", "mart.usp_Build_CustomerLTV", "PP", "c"],
+    ["mart.SalesAgg", "rpt.vw_Sales_KPI", "TV", "s"],
+    ["mart.SalesAgg", "rpt.vw_Sales_Trend", "TV", "s"],
+    ["mart.CustomerLTV", "rpt.vw_Customer_Segments", "TV", "s"],
+    ["rpt.vw_Sales_KPI", "rpt.vw_Exec_Dashboard", "VV", "s"],
+    ["rpt.vw_Customer_Segments", "rpt.vw_Exec_Dashboard", "VV", "s"],
+    ["rpt.vw_Exec_Dashboard", "rpt.usp_Export_Exec", "VP", "s"],
+    ["rpt.ExecSnapshot", "rpt.usp_Export_Exec", "TP", "i"]
+  ];
+  for (let i = 1; i <= 18; i++) {
+    DEMO_EDGES.push(["mart.SalesAgg", `rpt.vw_Region_${String(i).padStart(2, "0")}`, "TV", "s"]);
+  }
+  var BIT = { s: OP.S, i: OP.I, u: OP.U, d: OP.D, t: OP.TR, c: OP.C };
+  var demoRows = DEMO_EDGES.map(([source, target, lineageType, f], rowIndex) => ({
+    source,
+    target,
+    lineageType,
+    rowIndex,
+    ops: f.split("").reduce((m, ch) => m | BIT[ch], 0)
+  }));
+
   // src/layout.ts
   var HEADER_H = 28;
   var PILL_H = 26;
+  var LANE_GAP = 10;
+  var LANE_NODE_GAP = 16;
+  var TRANSPOSE_LIMIT = 3e3;
+  var SWEEPS = 12;
+  var SWEEPS_LARGE = 4;
+  var LARGE_ITEMS = 1500;
   function layoutLineage(graph, lin, opt) {
     const byLevel = /* @__PURE__ */ new Map();
     lin.level.forEach((lv, id) => {
@@ -770,61 +839,181 @@
       }
       byLevel.get(lv).forEach((id) => visible.add(id));
     }
-    const order = /* @__PURE__ */ new Map();
-    levels.forEach((lv) => {
-      byLevel.get(lv).sort((a, b) => a.localeCompare(b)).forEach((id, i) => order.set(id, i));
+    const colIndex = /* @__PURE__ */ new Map();
+    levels.forEach((lv, i) => colIndex.set(lv, i));
+    const colOf = (id) => colIndex.get(lin.level.get(id));
+    const items = /* @__PURE__ */ new Map();
+    const columns = levels.map(() => []);
+    visible.forEach((id) => {
+      items.set(id, { id, col: colOf(id), dummy: false });
+      columns[colOf(id)].push(id);
     });
-    const neighborsAt = (id, lv) => {
-      const n = graph.nodes.get(id);
-      const res = [];
-      const add = (m) => {
-        if (visible.has(m) && lin.level.get(m) === lv) res.push(m);
-      };
-      n.parents.forEach(add);
-      n.children.forEach(add);
-      return res;
-    };
-    const sweep = (seq, ref) => {
-      for (const lv of seq) {
-        const rl = ref(lv);
-        if (!byLevel.has(rl)) continue;
-        const ids = byLevel.get(lv);
-        const bc = /* @__PURE__ */ new Map();
-        ids.forEach((id) => {
-          const nb = neighborsAt(id, rl);
-          bc.set(id, nb.length ? nb.reduce((s, m) => s + order.get(m), 0) / nb.length : order.get(id));
-        });
-        ids.sort((a, b) => bc.get(a) - bc.get(b) || order.get(a) - order.get(b));
-        ids.forEach((id, i) => order.set(id, i));
+    const ensureDummy = (key, col) => {
+      if (!items.has(key)) {
+        items.set(key, { id: key, col, dummy: true });
+        columns[col].push(key);
       }
+      return key;
     };
-    const up = levels.filter((l) => l < 0).sort((a, b) => b - a);
-    const down = levels.filter((l) => l > 0);
-    for (let pass = 0; pass < 3; pass++) {
-      sweep(up, (lv) => lv + 1);
-      sweep(down, (lv) => lv - 1);
-      sweep(up.slice().reverse(), (lv) => lv - 1);
-      sweep(down.slice().reverse(), (lv) => lv + 1);
+    const vedges = [];
+    visible.forEach((u) => {
+      graph.nodes.get(u).children.forEach((v) => {
+        if (!visible.has(v) || v === u) return;
+        const cu = colOf(u), cv = colOf(v);
+        const dir = cv > cu ? 1 : cv < cu ? -1 : 0;
+        const path = [u];
+        if (dir !== 0) {
+          for (let c = cu + dir; c !== cv; c += dir) path.push(ensureDummy(`${dir > 0 ? "F" : "B"}${u}${c}`, c));
+        }
+        path.push(v);
+        vedges.push({ key: edgeKey(u, v), source: u, target: v, path, dir });
+      });
+    });
+    const nbLeft = /* @__PURE__ */ new Map();
+    const nbRight = /* @__PURE__ */ new Map();
+    items.forEach((_, id) => {
+      nbLeft.set(id, /* @__PURE__ */ new Set());
+      nbRight.set(id, /* @__PURE__ */ new Set());
+    });
+    for (const e of vedges) {
+      if (e.dir === 0) continue;
+      for (let i = 1; i < e.path.length; i++) {
+        const a = e.path[i - 1], b = e.path[i];
+        const [l, r] = items.get(a).col < items.get(b).col ? [a, b] : [b, a];
+        nbRight.get(l).add(r);
+        nbLeft.get(r).add(l);
+      }
     }
-    const colH = (lv) => {
-      const n = byLevel.get(lv).length;
-      const pill = hiddenCount.has(lv) ? PILL_H + opt.rowGap : 0;
-      return n * opt.nodeHeight + Math.max(0, n - 1) * opt.rowGap + pill;
+    const pos = /* @__PURE__ */ new Map();
+    const setOrder = (c) => columns[c].forEach((id, i) => pos.set(id, i));
+    const focusCol = colIndex.get(0) ?? 0;
+    columns.forEach((col) => col.sort((a, b) => a.localeCompare(b)));
+    columns.forEach((_, c) => setOrder(c));
+    const median = (id, side) => {
+      const ps = Array.from(side.get(id), (m2) => pos.get(m2)).sort((a, b) => a - b);
+      if (!ps.length) return -1;
+      const m = ps.length >> 1;
+      if (ps.length % 2) return ps[m];
+      if (ps.length === 2) return (ps[0] + ps[1]) / 2;
+      const left = ps[m - 1] - ps[0], right = ps[ps.length - 1] - ps[m];
+      return left + right === 0 ? (ps[m - 1] + ps[m]) / 2 : (ps[m - 1] * right + ps[m] * left) / (left + right);
     };
-    const maxH = Math.max(opt.nodeHeight, ...levels.map(colH));
+    const orderColumn = (c, side) => {
+      const col = columns[c];
+      const key = /* @__PURE__ */ new Map();
+      col.forEach((id) => {
+        const m = median(id, side);
+        key.set(id, m < 0 ? pos.get(id) : m);
+      });
+      col.sort((a, b) => key.get(a) - key.get(b) || pos.get(a) - pos.get(b));
+      setOrder(c);
+    };
+    const crossBetween = (c) => {
+      const pairs = [];
+      columns[c].forEach((a) => nbRight.get(a).forEach((b) => pairs.push([pos.get(a), pos.get(b)])));
+      if (pairs.length < 2) return 0;
+      pairs.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      const n = columns[c + 1].length;
+      const tree = new Array(n + 1).fill(0);
+      let inv = 0, seen = 0;
+      for (const [, b] of pairs) {
+        let s = 0;
+        for (let i = b + 1; i > 0; i -= i & -i) s += tree[i];
+        inv += seen - s;
+        for (let i = b + 1; i <= n; i += i & -i) tree[i]++;
+        seen++;
+      }
+      return inv;
+    };
+    const totalCross = () => {
+      let t = 0;
+      for (let c = 0; c + 1 < columns.length; c++) t += crossBetween(c);
+      return t;
+    };
+    for (let c = focusCol + 1; c < columns.length; c++) orderColumn(c, nbLeft);
+    for (let c = focusCol - 1; c >= 0; c--) orderColumn(c, nbRight);
+    const snapshot = () => columns.map((col) => col.slice());
+    let best = snapshot();
+    let bestCross = totalCross();
+    let stale = 0;
+    const sweeps = items.size > LARGE_ITEMS ? SWEEPS_LARGE : SWEEPS;
+    for (let iter = 0; iter < sweeps && bestCross > 0 && stale < 3; iter++) {
+      if (iter % 2 === 0) for (let c = 1; c < columns.length; c++) orderColumn(c, nbLeft);
+      else for (let c = columns.length - 2; c >= 0; c--) orderColumn(c, nbRight);
+      const cr = totalCross();
+      if (cr < bestCross) {
+        best = snapshot();
+        bestCross = cr;
+        stale = 0;
+      } else stale++;
+    }
+    best.forEach((col, c) => {
+      columns[c] = col;
+      setOrder(c);
+    });
+    if (items.size <= TRANSPOSE_LIMIT && bestCross > 0) {
+      const pairCross = (u, v) => {
+        let k = 0;
+        for (const side of [nbLeft, nbRight]) {
+          const pu = Array.from(side.get(u), (m) => pos.get(m));
+          const pv = Array.from(side.get(v), (m) => pos.get(m));
+          for (const a of pu) for (const b of pv) if (a > b) k++;
+        }
+        return k;
+      };
+      let improved = true;
+      for (let round = 0; round < 6 && improved; round++) {
+        improved = false;
+        columns.forEach((col, c) => {
+          for (let i = 0; i + 1 < col.length; i++) {
+            const u = col[i], v = col[i + 1];
+            if (pairCross(v, u) < pairCross(u, v)) {
+              col[i] = v;
+              col[i + 1] = u;
+              pos.set(v, i);
+              pos.set(u, i + 1);
+              improved = true;
+            }
+          }
+          setOrder(c);
+        });
+      }
+    }
+    const itemH = (id) => items.get(id).dummy ? 0 : opt.nodeHeight;
+    const gapBetween = (a, b) => {
+      const da = items.get(a).dummy, db = items.get(b).dummy;
+      if (da && db) return LANE_GAP;
+      if (da || db) return LANE_NODE_GAP;
+      return opt.rowGap;
+    };
+    const colH = (c) => {
+      const col = columns[c];
+      let h = 0;
+      col.forEach((id, i) => {
+        h += itemH(id) + (i ? gapBetween(col[i - 1], id) : 0);
+      });
+      if (hiddenCount.has(levels[c])) h += PILL_H + opt.rowGap;
+      return h;
+    };
+    const maxH = Math.max(opt.nodeHeight, ...columns.map((_, c) => colH(c)));
     const nodes = /* @__PURE__ */ new Map();
+    const dummyY = /* @__PURE__ */ new Map();
     const pills = [];
     const headers = [];
-    levels.forEach((lv, ci) => {
-      const x = ci * (opt.nodeWidth + opt.columnGap);
-      let y = HEADER_H + (maxH - colH(lv)) / 2;
-      byLevel.get(lv).forEach((id) => {
-        nodes.set(id, { id, level: lv, x, y });
-        y += opt.nodeHeight + opt.rowGap;
+    const colX = (c) => c * (opt.nodeWidth + opt.columnGap);
+    columns.forEach((col, c) => {
+      const lv = levels[c];
+      const x = colX(c);
+      let y = HEADER_H + (maxH - colH(c)) / 2;
+      col.forEach((id, i) => {
+        if (i) y += gapBetween(col[i - 1], id);
+        if (items.get(id).dummy) dummyY.set(id, y);
+        else nodes.set(id, { id, level: lv, x, y });
+        y += itemH(id);
       });
       if (hiddenCount.has(lv)) {
         const hidden = hiddenCount.get(lv);
-        pills.push({ level: lv, hidden, expanded: opt.expandedLevels.has(lv), x: x + opt.nodeWidth / 2, y: y + PILL_H / 2 });
+        pills.push({ level: lv, hidden, expanded: opt.expandedLevels.has(lv), x: x + opt.nodeWidth / 2, y: y + opt.rowGap + PILL_H / 2 });
       }
       let total2 = 0;
       lin.level.forEach((l) => {
@@ -832,8 +1021,75 @@
       });
       headers.push({ level: lv, x: x + opt.nodeWidth / 2, count: total2 });
     });
+    const yOf = (id) => items.get(id).dummy ? dummyY.get(id) : nodes.get(id).y + opt.nodeHeight / 2;
+    const attaches = [];
+    const startAt = /* @__PURE__ */ new Map();
+    const endAt = /* @__PURE__ */ new Map();
+    for (const e of vedges) {
+      const p = e.path;
+      const first = p[1], last = p[p.length - 2];
+      const sSide = e.dir < 0 ? "L" : "R";
+      const tSide = e.dir > 0 ? "L" : "R";
+      const a1 = { node: e.source, side: sSide, group: items.get(first).dummy ? first : "e:" + e.key, otherY: yOf(first) };
+      const a2 = { node: e.target, side: tSide, group: items.get(last).dummy ? last : "e:" + e.key, otherY: yOf(last) };
+      attaches.push(a1, a2);
+      startAt.set(e.key, a1);
+      endAt.set(e.key, a2);
+    }
+    const bySide = /* @__PURE__ */ new Map();
+    attaches.forEach((a) => {
+      const k = a.node + "" + a.side;
+      if (!bySide.has(k)) bySide.set(k, []);
+      bySide.get(k).push(a);
+    });
+    const margin = Math.min(8, opt.nodeHeight / 4);
+    bySide.forEach((list) => {
+      const groups = /* @__PURE__ */ new Map();
+      list.forEach((a) => {
+        if (!groups.has(a.group)) groups.set(a.group, a.otherY);
+      });
+      const ordered = Array.from(groups.entries()).sort((p, q) => p[1] - q[1] || (p[0] < q[0] ? -1 : 1));
+      const top = nodes.get(list[0].node).y;
+      const span = opt.nodeHeight - 2 * margin;
+      const portY = /* @__PURE__ */ new Map();
+      ordered.forEach(([g], i) => portY.set(g, top + margin + span * (i + 0.5) / ordered.length));
+      list.forEach((a) => {
+        a.port = portY.get(a.group);
+      });
+    });
+    const routes = vedges.map((e) => {
+      const u = nodes.get(e.source), v = nodes.get(e.target);
+      const s = startAt.get(e.key), t = endAt.get(e.key);
+      if (e.dir === 0) {
+        const p0 = [u.x + opt.nodeWidth, s.port];
+        const p1 = [v.x + opt.nodeWidth + 2, t.port];
+        const bulge = 22 + Math.min(40, Math.abs(p1[1] - p0[1]) * 0.15);
+        return { key: e.key, source: e.source, target: e.target, shape: "same", points: [p0, p1], straight: [false], label: [p0[0] + bulge * 0.75, (p0[1] + p1[1]) / 2] };
+      }
+      const pts = [];
+      const straight = [];
+      pts.push([e.dir > 0 ? u.x + opt.nodeWidth : u.x, s.port]);
+      for (let i = 1; i < e.path.length - 1; i++) {
+        const d = e.path[i];
+        const c = items.get(d).col;
+        const y = dummyY.get(d);
+        const enter = e.dir > 0 ? colX(c) : colX(c) + opt.nodeWidth;
+        const exit = e.dir > 0 ? colX(c) + opt.nodeWidth : colX(c);
+        straight.push(false);
+        pts.push([enter, y]);
+        straight.push(true);
+        pts.push([exit, y]);
+      }
+      straight.push(false);
+      pts.push([e.dir > 0 ? v.x - 2 : v.x + opt.nodeWidth + 2, t.port]);
+      const curves = straight.map((st, i) => st ? -1 : i).filter((i) => i >= 0);
+      const li = curves[curves.length - 1];
+      const label = [(pts[li][0] + pts[li + 1][0]) / 2, (pts[li][1] + pts[li + 1][1]) / 2];
+      return { key: e.key, source: e.source, target: e.target, shape: "flow", points: pts, straight, label };
+    });
     return {
       nodes,
+      routes,
       pills,
       headers,
       safety,
@@ -911,6 +1167,25 @@
     for (const k in attrs) e.setAttribute(k, String(attrs[k]));
     return e;
   }
+  function routePath(r) {
+    const p = r.points;
+    if (r.shape === "same") {
+      const [x0, y0] = p[0], [x1, y1] = p[1];
+      const bulge = 22 + Math.min(40, Math.abs(y1 - y0) * 0.15);
+      return `M${x0},${y0} C${x0 + bulge},${y0} ${x0 + bulge},${y1} ${x1},${y1}`;
+    }
+    let d = `M${p[0][0]},${p[0][1]}`;
+    for (let i = 1; i < p.length; i++) {
+      const [x0, y0] = p[i - 1], [x1, y1] = p[i];
+      if (r.straight[i - 1]) {
+        d += ` L${x1},${y1}`;
+      } else {
+        const mx = (x0 + x1) / 2;
+        d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+      }
+    }
+    return d;
+  }
   var LineageRenderer = class {
     constructor(root2, settings, cb) {
       __publicField(this, "root");
@@ -955,7 +1230,6 @@
       __publicField(this, "viewport");
       __publicField(this, "measureCtx");
       // pan / zoom
-      __publicField(this, "bottomPad", 0);
       __publicField(this, "legendKeys", null);
       __publicField(this, "k", 1);
       __publicField(this, "tx", 0);
@@ -1352,7 +1626,7 @@
       const h = rect.height || Math.max(0, this.height - 44);
       const pad = 24;
       const lw = this.layout.width + 40;
-      const lh = this.layout.height + this.bottomPad;
+      const lh = this.layout.height;
       this.k = Math.max(0.1, Math.min(1, (w - pad * 2) / lw, (h - pad * 2) / lh));
       this.tx = (w - this.layout.width * this.k) / 2;
       this.ty = Math.max(pad, (h - lh * this.k) / 2);
@@ -1406,58 +1680,14 @@
       this.viewport.appendChild(g);
     }
     drawEdges() {
-      const s = this.settings;
       const L = this.layout;
       const g = svg("g", { class: "dl-edges" });
       const labels = svg("g", { class: "dl-elabels" });
-      let bottomLane = 0;
-      const visibleEdges = [];
-      L.nodes.forEach((_, id) => {
-        this.graph.nodes.get(id).children.forEach((c) => {
-          if (L.nodes.has(c)) visibleEdges.push(this.graph.edges.get(edgeKey(id, c)));
-        });
-      });
-      visibleEdges.forEach((e) => {
-        const a = L.nodes.get(e.source);
-        const b = L.nodes.get(e.target);
-        if (!a || !b) return;
-        const y1 = a.y + s.nodeHeight / 2, y2 = b.y + s.nodeHeight / 2;
-        let p0, p1, p2, p3;
-        if (b.x > a.x) {
-          const x1 = a.x + s.nodeWidth, x2 = b.x - 2;
-          const mx = (x1 + x2) / 2;
-          p0 = [x1, y1];
-          p1 = [mx, y1];
-          p2 = [mx, y2];
-          p3 = [x2, y2];
-        } else if (b.x === a.x) {
-          const x = a.x + s.nodeWidth;
-          const bulge = 22 + Math.min(40, Math.abs(y2 - y1) * 0.15);
-          p0 = [x, y1];
-          p1 = [x + bulge, y1];
-          p2 = [x + bulge, y2];
-          p3 = [x + 2, y2];
-        } else if (a.x - (b.x + s.nodeWidth) <= s.columnGap + 1) {
-          const x1 = a.x, x2 = b.x + s.nodeWidth + 2;
-          const gx = (x1 + x2) / 2;
-          p0 = [x1, y1];
-          p1 = [gx, y1];
-          p2 = [gx, y2];
-          p3 = [x2, y2];
-        } else {
-          const x1 = a.x, x2 = b.x + s.nodeWidth + 2;
-          const gx1 = x1 - s.columnGap / 2, gx2 = x2 + s.columnGap / 2;
-          const yb = L.height + 18 + bottomLane++ % 8 * 8;
-          const r = 16;
-          const d2 = `M${x1},${y1} C${gx1},${y1} ${gx1},${y1} ${gx1},${Math.min(y1 + r, yb - r)} L${gx1},${yb - r} Q${gx1},${yb} ${gx1 - r},${yb} L${gx2 + r},${yb} Q${gx2},${yb} ${gx2},${yb - r} L${gx2},${Math.min(y2 + r, yb - r)} C${gx2},${y2} ${gx2},${y2} ${x2},${y2}`;
-          this.drawEdgePath(g, labels, e, d2, [(gx1 + gx2) / 2, yb]);
-          return;
-        }
-        const d = `M${p0[0]},${p0[1]} C${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}`;
-        const mid = [(p0[0] + 3 * p1[0] + 3 * p2[0] + p3[0]) / 8, (p0[1] + 3 * p1[1] + 3 * p2[1] + p3[1]) / 8];
-        this.drawEdgePath(g, labels, e, d, mid);
-      });
-      this.bottomPad = bottomLane ? 18 + Math.min(bottomLane, 8) * 8 + 10 : 0;
+      for (const r of L.routes) {
+        const e = this.graph.edges.get(r.key);
+        if (!e) continue;
+        this.drawEdgePath(g, labels, e, routePath(r), r.label);
+      }
       this.viewport.appendChild(g);
       this.viewport.appendChild(labels);
     }
@@ -1895,67 +2125,7 @@
   };
 
   // demo/demo.ts
-  var E = [
-    ["stg.Customers", "etl.usp_Load_DimCustomer", "TP", "s"],
-    ["dw.DimCustomer", "etl.usp_Load_DimCustomer", "TP", "iu"],
-    ["stg.Products", "etl.usp_Load_DimProduct", "TP", "s"],
-    ["dw.DimProduct", "etl.usp_Load_DimProduct", "TP", "ti"],
-    ["stg.Stores", "etl.usp_Load_DimStore", "TP", "s"],
-    ["dw.DimStore", "etl.usp_Load_DimStore", "TP", "ti"],
-    ["stg.Calendar", "etl.usp_Load_DimDate", "TP", "s"],
-    ["dw.DimDate", "etl.usp_Load_DimDate", "TP", "i"],
-    ["stg.Orders", "etl.usp_Load_FactSales", "TP", "s"],
-    ["stg.OrderLines", "etl.usp_Load_FactSales", "TP", "s"],
-    ["stg.Currency", "etl.usp_Load_FactSales", "TP", "s"],
-    ["dw.DimCustomer", "etl.usp_Load_FactSales", "TP", "s"],
-    ["dw.DimProduct", "etl.usp_Load_FactSales", "TP", "s"],
-    ["dw.DimStore", "etl.usp_Load_FactSales", "TP", "s"],
-    // видаляє останній місяць і вставляє заново
-    ["dw.FactSales", "etl.usp_Load_FactSales", "TP", "id"],
-    ["stg.Returns", "etl.usp_Load_FactReturns", "TP", "s"],
-    ["dw.FactSales", "etl.usp_Load_FactReturns", "TP", "s"],
-    ["dw.FactReturns", "etl.usp_Load_FactReturns", "TP", "ti"],
-    // SCD2: читає й оновлює ту саму таблицю
-    ["dw.FactSales", "etl.usp_Update_DimCustomer_Scd", "TP", "s"],
-    ["dw.DimCustomer", "etl.usp_Update_DimCustomer_Scd", "TP", "siu"],
-    ["etl.usp_Load_All", "etl.usp_Load_FactSales", "PP", "c"],
-    ["etl.usp_Load_All", "etl.usp_Load_DimCustomer", "PP", "c"],
-    ["etl.usp_Load_All", "etl.usp_Load_DimProduct", "PP", "c"],
-    ["dw.FactSales", "dw.vw_FactSales_Enriched", "TV", "s"],
-    ["dw.DimCustomer", "dw.vw_FactSales_Enriched", "TV", "s"],
-    ["dw.DimProduct", "dw.vw_FactSales_Enriched", "TV", "s"],
-    ["dw.FactReturns", "dw.vw_NetSales", "TV", "s"],
-    ["dw.vw_FactSales_Enriched", "dw.vw_NetSales", "VV", "s"],
-    ["dw.vw_FactSales_Enriched", "dw.vw_Sales_Daily", "VV", "s"],
-    ["dw.DimStore", "mart.vw_Sales_ByRegion", "TV", "s"],
-    ["dw.vw_Sales_Daily", "mart.vw_Sales_ByRegion", "VV", "s"],
-    ["dw.vw_NetSales", "mart.usp_Build_SalesAgg", "VP", "s"],
-    ["dw.DimDate", "mart.usp_Build_SalesAgg", "TP", "s"],
-    ["mart.SalesAgg", "mart.usp_Build_SalesAgg", "TP", "ti"],
-    ["dw.FactSales", "mart.usp_Build_CustomerLTV", "TP", "s"],
-    ["dw.DimCustomer", "mart.usp_Build_CustomerLTV", "TP", "s"],
-    ["mart.CustomerLTV", "mart.usp_Build_CustomerLTV", "TP", "du"],
-    ["mart.usp_Build_All", "mart.usp_Build_SalesAgg", "PP", "c"],
-    ["mart.usp_Build_All", "mart.usp_Build_CustomerLTV", "PP", "c"],
-    ["mart.SalesAgg", "rpt.vw_Sales_KPI", "TV", "s"],
-    ["mart.SalesAgg", "rpt.vw_Sales_Trend", "TV", "s"],
-    ["mart.CustomerLTV", "rpt.vw_Customer_Segments", "TV", "s"],
-    ["rpt.vw_Sales_KPI", "rpt.vw_Exec_Dashboard", "VV", "s"],
-    ["rpt.vw_Customer_Segments", "rpt.vw_Exec_Dashboard", "VV", "s"],
-    ["rpt.vw_Exec_Dashboard", "rpt.usp_Export_Exec", "VP", "s"],
-    ["rpt.ExecSnapshot", "rpt.usp_Export_Exec", "TP", "i"]
-  ];
-  for (let i = 1; i <= 18; i++) {
-    E.push(["mart.SalesAgg", `rpt.vw_Region_${String(i).padStart(2, "0")}`, "TV", "s"]);
-  }
-  var BIT = { s: OP.S, i: OP.I, u: OP.U, d: OP.D, t: OP.TR, c: OP.C };
-  var rows = E.map(([source, target, lineageType, f], rowIndex) => ({
-    source,
-    target,
-    lineageType,
-    rowIndex,
-    ops: f.split("").reduce((m, ch) => m | BIT[ch], 0)
-  }));
+  var rows = demoRows;
   var root = document.getElementById("app");
   var renderer = new LineageRenderer(root, {
     colors: {
