@@ -1087,6 +1087,18 @@
 .dwh-lineage .dl-etip-pair .dl-type-badge {
   margin-top: 1px;
 }
+.dwh-lineage .dl-mtable td.dl-mcell.dl-mfill {
+  background: var(--dl-cell-bg);
+}
+.dwh-lineage .dl-mtable tr.dl-mhover td.dl-mcell.dl-mfill {
+  background: linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.04)), var(--dl-cell-bg);
+}
+.dwh-lineage .dl-mtable td.dl-mcell.dl-mfill:hover {
+  background: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08)), var(--dl-cell-bg) !important;
+}
+.dwh-lineage .dl-mcell.dl-mwrite {
+  font-weight: 700;
+}
 .dlh {
   --dlh-accent: #6E56CF;
   --dlh-side: 230px;
@@ -1174,6 +1186,16 @@
   padding: 10px;
   color: #8A8886;
 }
+.dlh-side-note {
+  flex: 0 0 auto;
+  margin: 0 12px 12px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #F3F2F1;
+  color: #605E5C;
+  font-size: 0.85em;
+  line-height: 1.35;
+}
 .dlh-body {
   flex: 1 1 auto;
   display: flex;
@@ -1205,7 +1227,7 @@
 .dlh-main {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 20px 24px 28px;
+  padding: 14px 20px 14px;
   min-height: 0;
 }
 .dlh-card {
@@ -1218,21 +1240,21 @@
   margin-bottom: 2px;
 }
 .dlh-title {
-  margin: 0 0 6px;
-  font-size: 1.55em;
+  margin: 0 0 4px;
+  font-size: 1.4em;
   font-weight: 600;
   line-height: 1.25;
   color: #201F1E;
 }
 .dlh-intro {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   font-size: 1.05em;
-  line-height: 1.5;
+  line-height: 1.45;
   color: #484644;
   max-width: 800px;
 }
 .dlh-steps {
-  margin: 0 0 16px;
+  margin: 0 0 10px;
   padding: 0;
   list-style: none;
   counter-reset: dlh;
@@ -1241,7 +1263,7 @@
 .dlh-steps li {
   position: relative;
   counter-increment: dlh;
-  padding: 3px 0 7px 34px;
+  padding: 2px 0 4px 32px;
   line-height: 1.5;
 }
 .dlh-steps li::before {
@@ -1259,8 +1281,20 @@
   line-height: 22px;
   text-align: center;
 }
+.dlh-bullets {
+  margin: 0 0 10px;
+  padding: 0 0 0 18px;
+  max-width: 860px;
+}
+.dlh-bullets li {
+  padding: 2px 0 4px;
+  line-height: 1.45;
+}
+.dlh-bullets li::marker {
+  color: var(--dlh-accent);
+}
 .dlh-figure {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
 }
 .dlh-frame {
   position: relative;
@@ -1269,17 +1303,6 @@
   overflow: hidden;
   background: #FFFFFF;
 }
-.dlh-frame-img {
-  background: #FAF9F8;
-  text-align: center;
-}
-.dlh-img {
-  max-width: 100%;
-  max-height: 640px;
-  display: block;
-  margin: 0 auto;
-  cursor: zoom-in;
-}
 .dlh-livebar {
   display: flex;
   align-items: center;
@@ -1287,14 +1310,13 @@
   margin-bottom: 6px;
 }
 .dlh-livebadge {
-  font-size: 0.8em;
+  font-size: 0.85em;
   font-weight: 600;
-  color: #107C10;
-  letter-spacing: 0.02em;
-}
-.dlh-livekey {
   color: #605E5C;
+}
+.dlh-livenote {
   font-weight: 400;
+  color: #8A8886;
 }
 .dlh-reset {
   height: 24px;
@@ -1328,33 +1350,6 @@
   line-height: 1.5;
   max-width: 860px;
 }
-.dlh-keytag {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  z-index: 8;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: #201F1E;
-  color: #FFFFFF;
-  font-size: 11px;
-  opacity: 0.85;
-  pointer-events: none;
-}
-.dlh-frame-live .dlh-keytag {
-  top: auto;
-  bottom: 8px;
-}
-.dlh-frame:not(.dlh-frame-live) .dlh-keytag {
-  left: auto;
-  right: 8px;
-}
-.dlh-keyline {
-  margin: -6px 0 14px;
-  font-size: 0.8em;
-  color: #8A8886;
-  font-family: Consolas, monospace;
-}
 .dlh-warn {
   margin: 10px;
   padding: 10px 12px;
@@ -1368,8 +1363,8 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 8px;
-  padding-top: 14px;
+  margin-top: 4px;
+  padding-top: 8px;
   border-top: 1px solid #EDEBE9;
 }
 .dlh-page {
@@ -1378,7 +1373,7 @@
   gap: 2px;
   min-width: 0;
   max-width: 48%;
-  padding: 8px 12px;
+  padding: 4px 12px;
   border: 1px solid #E1DFDD;
   border-radius: 6px;
   background: #FFFFFF;
@@ -1395,6 +1390,7 @@
 .dlh-page-dir {
   font-size: 0.8em;
   color: #8A8886;
+  line-height: 1.2;
 }
 .dlh-page-name {
   color: var(--dlh-accent);
@@ -1402,23 +1398,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.dlh-lightbox {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(32, 31, 30, 0.82);
-  cursor: zoom-out;
-}
-.dlh-lightbox img {
-  max-width: 100%;
-  max-height: 100%;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  background: #FFFFFF;
 }
 @keyframes dlh-pulse {
   0% {
@@ -1438,15 +1417,16 @@
   animation: dlh-pulse 1.6s ease-out 3;
 }
 .dlh-schem {
-  padding: 16px;
+  padding: 10px 12px;
 }
 .dlh-schem-title {
   font-weight: 600;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   color: #323130;
 }
 .dlh-svg {
   width: 100%;
+  max-width: 760px;
   height: auto;
   display: block;
   font-family: "Segoe UI", helvetica, arial, sans-serif;
@@ -1480,37 +1460,46 @@
 }
 .dlh-fields {
   display: flex;
-  gap: 20px;
+  gap: 14px;
   align-items: flex-start;
   flex-wrap: wrap;
 }
 .dlh-pane {
-  flex: 0 0 300px;
-  width: 300px;
+  flex: 0 0 340px;
+  width: 340px;
   border: 1px solid #E1DFDD;
   border-radius: 6px;
   background: #FAF9F8;
   padding: 0 0 8px;
 }
 .dlh-pane-head {
-  padding: 8px 12px;
+  padding: 5px 10px;
   font-weight: 600;
   border-bottom: 1px solid #E1DFDD;
   margin-bottom: 6px;
 }
 .dlh-well {
-  padding: 4px 12px;
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+}
+.dlh-pane-foot {
+  padding: 4px 10px 0;
+  font-size: 0.8em;
+  color: #8A8886;
 }
 .dlh-well-label {
   font-size: 0.82em;
   color: #605E5C;
-  margin-bottom: 2px;
+  line-height: 1.2;
 }
 .dlh-req {
   color: #D9480F;
 }
 .dlh-well-chip {
-  padding: 4px 8px;
+  padding: 2px 6px;
   border: 1px solid #C8C6C4;
   border-radius: 3px;
   background: #FFFFFF;
@@ -1531,7 +1520,7 @@
 }
 .dlh-table th,
 .dlh-table td {
-  padding: 5px 8px;
+  padding: 3px 8px;
   border-bottom: 1px solid #EDEBE9;
   text-align: left;
   vertical-align: top;
@@ -1559,16 +1548,16 @@
   font-weight: 700;
 }
 .dlh-notes {
-  margin: 10px 0 0;
-  padding-left: 18px;
+  margin: 6px 0 0;
+  padding-left: 16px;
   color: #605E5C;
-  font-size: 0.88em;
-  line-height: 1.5;
+  font-size: 0.85em;
+  line-height: 1.4;
 }
 .dlh-format {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
 }
 .dlh-fcard {
   border: 1px solid #E1DFDD;
@@ -1577,7 +1566,7 @@
   padding-bottom: 6px;
 }
 .dlh-fcard-head {
-  padding: 8px 10px;
+  padding: 5px 10px;
   font-weight: 600;
   border-bottom: 1px solid #E1DFDD;
   margin-bottom: 4px;
@@ -1586,7 +1575,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 3px 10px;
+  padding: 1px 10px;
   font-size: 0.86em;
 }
 .dlh-fkey {
@@ -1607,18 +1596,18 @@
 }
 .dlh-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
 }
 .dlh-tile {
   border: 1px solid #E1DFDD;
   border-radius: 6px;
-  padding: 10px 12px;
+  padding: 6px 10px;
   background: #FAF9F8;
 }
 .dlh-tile-val {
-  font-size: 1.45em;
+  font-size: 1.25em;
   font-weight: 600;
   color: var(--dlh-accent);
 }
@@ -1628,27 +1617,58 @@
   margin-top: 2px;
   line-height: 1.35;
 }
-.dlh-keys {
-  overflow-x: auto;
+.dlh-limits {
+  margin-top: 10px;
 }
-.dlh-keys .dlh-table td {
+.dlh-limits .dlh-tiles {
+  margin-bottom: 0;
+}
+.dlh-overview .dlh-schem-title:not(:first-child) {
+  margin-top: 10px;
+}
+.dlh-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.dlh-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dlh-badge {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.dlh-codes td {
   white-space: normal;
+  vertical-align: middle;
 }
-.dlh-keys-texts {
-  font-family: Consolas, monospace;
-  font-size: 0.92em;
-  color: #605E5C;
+.dlh-how {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
 }
-.dlh-state {
-  font-size: 0.92em;
+.dlh-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.dlh-line {
+  flex: 0 0 auto;
+}
+.dlh-or {
   color: #8A8886;
-}
-.dlh-state-own {
-  color: #107C10;
-  font-weight: 600;
-}
-.dlh-state-none {
-  color: #B3B0AD;
+  font-size: 0.9em;
 }
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
@@ -1658,24 +1678,38 @@
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
   // src/content.ts
-  var LIVE_CAPTION = "\u0416\u0438\u0432\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434 \u043D\u0430 \u0434\u0435\u043C\u043E-\u0434\u0430\u043D\u0438\u0445: \u043D\u0430\u0432\u043E\u0434\u044C\u0442\u0435 \u043A\u0443\u0440\u0441\u043E\u0440, \u043A\u043B\u0430\u0446\u0430\u0439\u0442\u0435, \u0437\u043C\u0456\u043D\u044E\u0439\u0442\u0435 \u0433\u043B\u0438\u0431\u0438\u043D\u0443. \xAB\u0421\u043A\u0438\u043D\u0443\u0442\u0438\xBB \u043F\u043E\u0432\u0435\u0440\u0442\u0430\u0454 \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u0438\u0439 \u0432\u0438\u0433\u043B\u044F\u0434.";
   var SCENARIOS = [
+    {
+      id: "about",
+      group: "\u041F\u043E\u0447\u0430\u0442\u043E\u043A",
+      title: "\u041F\u0440\u043E \u0432\u0456\u0437\u0443\u0430\u043B",
+      intro: "DWH Lineage \u043F\u043E\u043A\u0430\u0437\u0443\u0454, \u044F\u043A \u043F\u043E\u0432'\u044F\u0437\u0430\u043D\u0456 \u0442\u0430\u0431\u043B\u0438\u0446\u0456, views \u0456 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 DWH: \u0445\u0442\u043E \u0437 \u0447\u043E\u0433\u043E \u0447\u0438\u0442\u0430\u0454, \u0445\u0442\u043E \u0449\u043E \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 \u0456 \u0445\u0442\u043E \u043A\u043E\u0433\u043E \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454. \u0414\u043B\u044F \u043E\u0431\u0440\u0430\u043D\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430 \u0431\u0443\u0434\u0443\u0454 \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A \u0432\u0433\u043E\u0440\u0443 (\u0434\u0436\u0435\u0440\u0435\u043B\u0430) \u0456 \u0432\u043D\u0438\u0437 (\u0437\u0430\u043B\u0435\u0436\u043D\u0456) \u043D\u0430 \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u0443 \u0433\u043B\u0438\u0431\u0438\u043D\u0443.",
+      bullets: true,
+      steps: [
+        "**\u0413\u0440\u0430\u0444 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0430** \u0434\u043E 10 \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A, \u0437 \u0440\u043E\u0437\u0433\u043E\u0440\u0442\u0430\u043D\u043D\u044F\u043C \u043E\u043A\u0440\u0435\u043C\u0438\u0445 \u0432\u0443\u0437\u043B\u0456\u0432 \xAB+N\xBB.",
+        "**\u041E\u043F\u0435\u0440\u0430\u0446\u0456\u0457** select, insert, update, delete, truncate, call \u2014 \u043D\u0430 \u0441\u0442\u0440\u0456\u043B\u043A\u0430\u0445 \u0456 \u0432 \u043F\u0456\u0434\u043A\u0430\u0437\u043A\u0430\u0445; \u0440\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB.",
+        "**\u0422\u0440\u0438 \u0432\u0438\u0433\u043B\u044F\u0434\u0438:** \u0433\u0440\u0430\u0444, \u0441\u043F\u0438\u0441\u043E\u043A \u0432\u043F\u043B\u0438\u0432\u0443, \u043C\u0430\u0442\u0440\u0438\u0446\u044F \xAB\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \xD7 \u043E\u0431'\u0454\u043A\u0442\xBB.",
+        "**\u0424\u0456\u043B\u044C\u0442\u0440\u0438:** \u0442\u0438\u043F\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u0441\u0445\u0435\u043C\u0438, \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438.",
+        "**\u041C\u0435\u0442\u0430\u0434\u0430\u043D\u0456:** \u0440\u043E\u0437\u043C\u0456\u0440 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0456 \u0434\u0430\u0442\u0430 \u0437\u043C\u0456\u043D\u0438 \u0437\u0432'\u044F\u0437\u043A\u0443 (\u043D\u0435\u043E\u0431\u043E\u0432'\u044F\u0437\u043A\u043E\u0432\u043E).",
+        "**\xAB\u0412\u0438\u0431\u0440\u0430\u0442\u0438 \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A\xBB** \u0444\u0456\u043B\u044C\u0442\u0440\u0443\u0454 \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u0441\u0442\u043E\u0440\u0456\u043D\u043A\u0438.",
+        "**\u0411\u0435\u0437 \u043C\u0435\u0440\u0435\u0436\u0456:** \u0434\u0430\u043D\u0456 \u0431\u0435\u0440\u0443\u0442\u044C\u0441\u044F \u043B\u0438\u0448\u0435 \u0437 \u043C\u043E\u0434\u0435\u043B\u0456 \u0437\u0432\u0456\u0442\u0443."
+      ],
+      frame: { kind: "schema", draw: "overview" }
+    },
     {
       id: "data",
       group: "\u041F\u043E\u0447\u0430\u0442\u043E\u043A",
       title: "\u041F\u0456\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u0434\u0430\u043D\u0438\u0445",
-      intro: "\u0412\u0456\u0437\u0443\u0430\u043B\u0443 \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u0430 \u043E\u0434\u043D\u0430 \u0442\u0430\u0431\u043B\u0438\u0446\u044F, \u0434\u0435 \u043A\u043E\u0436\u0435\u043D \u0440\u044F\u0434\u043E\u043A \u2014 \u0437\u0432'\u044F\u0437\u043E\u043A \u043C\u0456\u0436 \u0434\u0432\u043E\u043C\u0430 \u043E\u0431'\u0454\u043A\u0442\u0430\u043C\u0438 DWH. \u041E\u0431\u043E\u0432'\u044F\u0437\u043A\u043E\u0432\u0456 \u043B\u0438\u0448\u0435 \u0442\u0440\u0438 \u043F\u043E\u043B\u044F, \u0440\u0435\u0448\u0442\u0430 \u0434\u043E\u0434\u0430\u0454 \u0434\u0435\u0442\u0430\u043B\u0456.",
+      intro: "\u0412\u0456\u0437\u0443\u0430\u043B\u0443 \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u0430 \u043E\u0434\u043D\u0430 \u0442\u0430\u0431\u043B\u0438\u0446\u044F, \u0434\u0435 \u043A\u043E\u0436\u0435\u043D \u0440\u044F\u0434\u043E\u043A \u2014 \u0437\u0432'\u044F\u0437\u043E\u043A \u043C\u0456\u0436 \u0434\u0432\u043E\u043C\u0430 \u043E\u0431'\u0454\u043A\u0442\u0430\u043C\u0438 DWH.",
       steps: [
-        "\u041F\u0435\u0440\u0435\u0442\u044F\u0433\u043D\u0456\u0442\u044C \u0443 \u043F\u043E\u043B\u044F \u0432\u0456\u0437\u0443\u0430\u043B\u0443 **Source**, **Target** \u0456 **LineageType**. \u041D\u0430\u0437\u0432\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u2014 \u043F\u043E\u0432\u043D\u0456, \u0437\u0456 \u0441\u0445\u0435\u043C\u043E\u044E: `dw.FactSales`.",
-        "**LineageType** \u2014 \u0434\u0432\u0456 \u043B\u0456\u0442\u0435\u0440\u0438: \u0442\u0438\u043F Source \u0456 \u0442\u0438\u043F Target. `T` \u2014 \u0442\u0430\u0431\u043B\u0438\u0446\u044F, `V` \u2014 view, `P` \u2014 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430. \u041D\u0430\u043F\u0440\u0438\u043A\u043B\u0430\u0434, `TP`, `TV`, `PP`.",
-        "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456 **flagselect \u2026 flagcall** (0 \u0430\u0431\u043E 1). \u0420\u044F\u0434\u043E\u043A `TP` \u0437 flaginsert, flagupdate, flagdelete \u0447\u0438 flagtruncate \u043E\u0437\u043D\u0430\u0447\u0430\u0454, \u0449\u043E \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 **\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454** \u0442\u0430\u0431\u043B\u0438\u0446\u044E, \u0456 \u0441\u0442\u0440\u0456\u043B\u043A\u0430 \u0439\u0434\u0435 \u0432\u0456\u0434 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0434\u043E \u0442\u0430\u0431\u043B\u0438\u0446\u0456.",
-        "\u0417\u0430 \u0431\u0430\u0436\u0430\u043D\u043D\u044F\u043C \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0456\u0442\u044C \u043C\u0435\u0442\u0430\u0434\u0430\u043D\u0456: **\u0420\u043E\u0437\u043C\u0456\u0440 Source / Target, \u041C\u0411** \u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0446\u0456\u0454\u044E \xAB\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C\xBB \u0456 **\u0414\u0430\u0442\u0443 \u0437\u043C\u0456\u043D\u0438 \u0437\u0432'\u044F\u0437\u043A\u0443** \u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0446\u0456\u0454\u044E \xAB\u041E\u0441\u0442\u0430\u043D\u043D\u0454\xBB.",
-        "\u041F\u043E\u043B\u044F **Source \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E** \u0456 **Target \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E** (1 \u0430\u0431\u043E 0) \u043F\u043E\u0437\u043D\u0430\u0447\u0430\u044E\u0442\u044C \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438. \u042F\u043A\u0449\u043E \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E \u0445\u043E\u0447\u0430 \u0431 \u043E\u0434\u0438\u043D \u043E\u0431'\u0454\u043A\u0442 \u043F\u0430\u0440\u0438, \u0437\u0432'\u044F\u0437\u043A\u0443 \u0432\u0436\u0435 \u043D\u0435\u043C\u0430\u0454. \u0417\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u0432\u0456\u0437\u0443\u0430\u043B \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043F\u0440\u0438\u0445\u043E\u0432\u0443\u0454.",
-        "\u041D\u0435 \u0444\u0456\u043B\u044C\u0442\u0440\u0443\u0439\u0442\u0435 \u0432\u0456\u0437\u0443\u0430\u043B \u0441\u043B\u0430\u0439\u0441\u0435\u0440\u0430\u043C\u0438 \u0437\u0430 Source \u0447\u0438 Target: \u0456\u043D\u0430\u043A\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043E\u0431\u0456\u0440\u0432\u0443\u0442\u044C\u0441\u044F \u043D\u0430 \u043F\u0435\u0440\u0448\u043E\u043C\u0443 \u0440\u0456\u0432\u043D\u0456."
+        "\u041E\u0431\u043E\u0432'\u044F\u0437\u043A\u043E\u0432\u0456 \u043F\u043E\u043B\u044F: **Source**, **Target**, **LineageType**. \u041D\u0430\u0437\u0432\u0438 \u2014 \u0437\u0456 \u0441\u0445\u0435\u043C\u043E\u044E: `dw.FactSales`.",
+        "**LineageType** \u2014 \u0442\u0438\u043F Source \u0456 Target: `T` \u0442\u0430\u0431\u043B\u0438\u0446\u044F, `V` view, `P` \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430.",
+        "\u041F\u0440\u0430\u043F\u043E\u0440\u0446\u0456 **flagselect \u2026 flagcall** (0/1) \u2014 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457. `TP` \u0437 insert, update, delete \u0447\u0438 truncate \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F: \u0441\u0442\u0440\u0456\u043B\u043A\u0430 \u0432\u0456\u0434 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0434\u043E \u0442\u0430\u0431\u043B\u0438\u0446\u0456.",
+        "\u041D\u0435\u043E\u0431\u043E\u0432'\u044F\u0437\u043A\u043E\u0432\u043E: **\u0420\u043E\u0437\u043C\u0456\u0440 Source / Target, \u041C\u0411** (\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C), **\u0414\u0430\u0442\u0430 \u0437\u043C\u0456\u043D\u0438 \u0437\u0432'\u044F\u0437\u043A\u0443** (\u041E\u0441\u0442\u0430\u043D\u043D\u0454), **Source / Target \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E** (1/0).",
+        "\u041D\u0435 \u0444\u0456\u043B\u044C\u0442\u0440\u0443\u0439\u0442\u0435 \u0432\u0456\u0437\u0443\u0430\u043B \u0437\u0430 Source \u0447\u0438 Target \u2014 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043E\u0431\u0456\u0440\u0432\u0443\u0442\u044C\u0441\u044F."
       ],
-      tip: "\u042F\u043A\u0449\u043E \u0440\u044F\u0434\u043A\u0456\u0432 \u0431\u0456\u043B\u044C\u0448\u0435 30 000, \u0432\u0456\u0437\u0443\u0430\u043B \u0434\u043E\u0432\u0430\u043D\u0442\u0430\u0436\u0443\u0454 \u0457\u0445 \u0447\u0430\u0441\u0442\u0438\u043D\u0430\u043C\u0438. \u0414\u043B\u044F \u0441\u043E\u0442\u0435\u043D\u044C \u0442\u0438\u0441\u044F\u0447 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 \u043A\u0440\u0430\u0449\u0435 \u0430\u0433\u0440\u0435\u0433\u0443\u0432\u0430\u0442\u0438 \u0434\u0430\u043D\u0456 \u0449\u0435 \u0432 SQL: \u043E\u0434\u0438\u043D \u0440\u044F\u0434\u043E\u043A \u043D\u0430 \u043F\u0430\u0440\u0443 Source, Target \u0456 LineageType.",
-      frame: { kind: "schema", draw: "fields" },
-      caption: "\u041F\u043E\u043B\u044F \u0432\u0456\u0437\u0443\u0430\u043B\u0443 DWH Lineage \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 Visualizations \u0456 \u043F\u0440\u0438\u043A\u043B\u0430\u0434 \u0440\u044F\u0434\u043A\u0456\u0432 \u0442\u0430\u0431\u043B\u0438\u0446\u0456 lineage."
+      tip: "\u041F\u043E\u043D\u0430\u0434 30 000 \u0440\u044F\u0434\u043A\u0456\u0432 \u0432\u0456\u0437\u0443\u0430\u043B \u0434\u043E\u0432\u0430\u043D\u0442\u0430\u0436\u0443\u0454 \u0447\u0430\u0441\u0442\u0438\u043D\u0430\u043C\u0438. \u041D\u0430\u0439\u043A\u0440\u0430\u0449\u0435 \u2014 \u043E\u0434\u0438\u043D \u0440\u044F\u0434\u043E\u043A \u043D\u0430 \u043F\u0430\u0440\u0443 Source, Target, LineageType.",
+      frame: { kind: "schema", draw: "fields" }
     },
     {
       id: "start",
@@ -1694,14 +1728,14 @@
     {
       id: "impact",
       group: "\u0410\u043D\u0430\u043B\u0456\u0437 \u0432\u043F\u043B\u0438\u0432\u0443",
-      title: "\u0429\u043E \u0437\u0430\u0447\u0435\u043F\u0438\u0442\u044C \u0437\u043C\u0456\u043D\u0430 \u0442\u0430\u0431\u043B\u0438\u0446\u0456",
-      intro: "\u041F\u0435\u0440\u0435\u0434 \u0437\u043C\u0456\u043D\u043E\u044E \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0438 \u0442\u0430\u0431\u043B\u0438\u0446\u0456 \u0447\u0438 \u043B\u043E\u0433\u0456\u043A\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u043F\u043E\u0434\u0438\u0432\u0456\u0442\u044C\u0441\u044F, \u0449\u043E \u0432\u0456\u0434 \u043D\u0435\u0457 \u0437\u0430\u043B\u0435\u0436\u0438\u0442\u044C: views, \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438, \u0432\u0456\u0442\u0440\u0438\u043D\u0438.",
+      title: "\u0429\u043E \u0437\u0430\u0447\u0435\u043F\u0438\u0442\u044C \u0437\u043C\u0456\u043D\u0430 \u043E\u0431'\u0454\u043A\u0442\u0430",
+      intro: "\u041F\u043E\u043A\u0430\u0437\u0443\u0454 \u0432\u0441\u0435, \u0449\u043E \u0437\u0430\u043B\u0435\u0436\u0438\u0442\u044C \u0432\u0456\u0434 \u043E\u0431\u0440\u0430\u043D\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430 \u2014 \u0442\u0430\u0431\u043B\u0438\u0446\u0456, view \u0447\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438: \u043E\u0431'\u0454\u043A\u0442\u0438, \u0449\u043E \u0439\u043E\u0433\u043E \u0447\u0438\u0442\u0430\u044E\u0442\u044C, \u0456 \u0442\u0435, \u0449\u043E \u0437 \u043D\u044C\u043E\u0433\u043E \u043D\u0430\u043F\u043E\u0432\u043D\u044E\u0454\u0442\u044C\u0441\u044F, \u043F\u0440\u044F\u043C\u043E \u0430\u0431\u043E \u0447\u0435\u0440\u0435\u0437 \u0456\u043D\u0448\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438.",
       steps: [
-        "\u0417\u0440\u043E\u0431\u0456\u0442\u044C \u0442\u0430\u0431\u043B\u0438\u0446\u044E \u0444\u043E\u043A\u0443\u0441\u043E\u043C.",
-        "\u041A\u043D\u043E\u043F\u043A\u0430\u043C\u0438 **\u0412\u043D\u0438\u0437 \u2212 / +** \u0437\u0430\u0434\u0430\u0439\u0442\u0435 \u0433\u043B\u0438\u0431\u0438\u043D\u0443 \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445, \u0430 **\u0412\u0433\u043E\u0440\u0443** \u0437\u043C\u0435\u043D\u0448\u0442\u0435 \u0434\u043E 0, \u0449\u043E\u0431 \u0431\u0430\u0447\u0438\u0442\u0438 \u043B\u0438\u0448\u0435 \u0432\u043F\u043B\u0438\u0432.",
-        "\u041D\u0430\u0432\u0435\u0434\u0456\u0442\u044C \u043A\u0443\u0440\u0441\u043E\u0440 \u043D\u0430 \u0444\u043E\u043A\u0443\u0441: \u043F\u0456\u0434\u043A\u0430\u0437\u043A\u0430 \u043F\u043E\u043A\u0430\u0436\u0435, \u0441\u043A\u0456\u043B\u044C\u043A\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0437\u0430\u043B\u0435\u0436\u0430\u0442\u044C \u0432\u0456\u0434 \u043D\u044C\u043E\u0433\u043E \u043F\u0440\u044F\u043C\u043E \u0456 \u043D\u0430 \u0432\u0441\u0456\u0445 \u0440\u0456\u0432\u043D\u044F\u0445, \u0437 \u0440\u043E\u0437\u0431\u0438\u0432\u043A\u043E\u044E \u0437\u0430 \u0442\u0438\u043F\u0430\u043C\u0438.",
-        "\u041D\u0430\u0432\u0435\u0434\u0456\u0442\u044C \u043D\u0430 \u0431\u0443\u0434\u044C-\u044F\u043A\u0438\u0439 \u0432\u0443\u0437\u043E\u043B \u2014 \u043F\u0456\u0434\u0441\u0432\u0456\u0442\u0438\u0442\u044C\u0441\u044F \u0439\u043E\u0433\u043E \u0448\u043B\u044F\u0445 \u0434\u043E \u0444\u043E\u043A\u0443\u0441\u0430.",
-        "\u0414\u043B\u044F \u043F\u043E\u0432\u043D\u043E\u0433\u043E \u043F\u0435\u0440\u0435\u043B\u0456\u043A\u0443 \u043F\u0435\u0440\u0435\u043C\u043A\u043D\u0456\u0442\u044C\u0441\u044F \u043D\u0430 **\u0421\u043F\u0438\u0441\u043E\u043A**: \u0442\u0430\u043C \u0443\u0441\u0456 \u0437\u0430\u043B\u0435\u0436\u043D\u0456 \u0437 \u0440\u0456\u0432\u043D\u044F\u043C\u0438, \u0431\u0435\u0437 \u043E\u0431\u0440\u0456\u0437\u0430\u043D\u043D\u044F."
+        "\u0417\u0440\u043E\u0431\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C: \u0442\u0430\u0431\u043B\u0438\u0446\u044E, view \u0430\u0431\u043E \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0443.",
+        "**\u0412\u043D\u0438\u0437 \u2212 / +** \u0437\u0430\u0434\u0430\u0454 \u0433\u043B\u0438\u0431\u0438\u043D\u0443 \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445; **\u0412\u0433\u043E\u0440\u0443** \u0437\u043C\u0435\u043D\u0448\u0442\u0435 \u0434\u043E 0, \u0449\u043E\u0431 \u0431\u0430\u0447\u0438\u0442\u0438 \u043B\u0438\u0448\u0435 \u0432\u043F\u043B\u0438\u0432.",
+        "\u0414\u043B\u044F \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0437\u0430\u043B\u0435\u0436\u043D\u0456 \u2014 \u0446\u0435 \u043E\u0431'\u0454\u043A\u0442\u0438, \u044F\u043A\u0456 \u0432\u043E\u043D\u0430 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 \u0430\u0431\u043E \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454, \u0456 \u0432\u0441\u0435, \u0449\u043E \u0437 \u043D\u0438\u0445 \u0447\u0438\u0442\u0430\u0454 \u0434\u0430\u043B\u0456.",
+        "\u041D\u0430\u0432\u0435\u0434\u0456\u0442\u044C \u043A\u0443\u0440\u0441\u043E\u0440 \u043D\u0430 \u0444\u043E\u043A\u0443\u0441: \u043F\u0456\u0434\u043A\u0430\u0437\u043A\u0430 \u043F\u043E\u043A\u0430\u0436\u0435 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445 \u043F\u0440\u044F\u043C\u043E \u0456 \u043D\u0430 \u0432\u0441\u0456\u0445 \u0440\u0456\u0432\u043D\u044F\u0445, \u0437\u0430 \u0442\u0438\u043F\u0430\u043C\u0438.",
+        "\u041F\u043E\u0432\u043D\u0438\u0439 \u043F\u0435\u0440\u0435\u043B\u0456\u043A \u0431\u0435\u0437 \u043E\u0431\u0440\u0456\u0437\u0430\u043D\u043D\u044F \u2014 \u0443 \u0432\u0438\u0433\u043B\u044F\u0434\u0456 **\u0421\u043F\u0438\u0441\u043E\u043A**."
       ],
       frame: { kind: "live", sample: "dwh", state: { focus: "dw.DimCustomer", up: 0, down: 3 }, spot: ["\u0412\u043D\u0438\u0437"] }
     },
@@ -1709,14 +1743,13 @@
       id: "sources",
       group: "\u0410\u043D\u0430\u043B\u0456\u0437 \u0432\u043F\u043B\u0438\u0432\u0443",
       title: "\u0417\u0432\u0456\u0434\u043A\u0438 \u0431\u0435\u0440\u0443\u0442\u044C\u0441\u044F \u0434\u0430\u043D\u0456",
-      intro: "\u041A\u043E\u043B\u0438 \u0446\u0438\u0444\u0440\u0430 \u0443 \u0437\u0432\u0456\u0442\u0456 \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454 \u043F\u0438\u0442\u0430\u043D\u043D\u044F, \u043F\u0440\u043E\u0439\u0434\u0456\u0442\u044C \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A \u0443 \u0437\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u0439 \u0431\u0456\u043A: \u0432\u0456\u0434 \u0437\u0432\u0456\u0442\u043D\u043E\u0457 view \u0434\u043E \u0441\u0438\u0440\u0438\u0445 \u0442\u0430\u0431\u043B\u0438\u0446\u044C stg.",
+      intro: "\u041F\u043E\u043A\u0430\u0437\u0443\u0454 \u0432\u0441\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438, \u0437 \u044F\u043A\u0438\u0445 \u0431\u0443\u0434\u0443\u0454\u0442\u044C\u0441\u044F \u043E\u0431\u0440\u0430\u043D\u0438\u0439: \u0449\u043E \u0432\u0456\u043D \u0447\u0438\u0442\u0430\u0454, \u0445\u0442\u043E \u0439\u043E\u0433\u043E \u043D\u0430\u043F\u043E\u0432\u043D\u044E\u0454, \u0456 \u0442\u0430\u043A \u0434\u0430\u043B\u0456 \u0432\u0433\u043E\u0440\u0443 \u043F\u043E \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443.",
       steps: [
-        "\u0417\u0440\u043E\u0431\u0456\u0442\u044C \u0444\u043E\u043A\u0443\u0441\u043E\u043C view \u0430\u0431\u043E \u0442\u0430\u0431\u043B\u0438\u0446\u044E, \u044F\u043A\u0443 \u0447\u0438\u0442\u0430\u0454 \u0437\u0432\u0456\u0442.",
+        "\u0417\u0440\u043E\u0431\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C.",
         "\u0417\u0431\u0456\u043B\u044C\u0448\u0442\u0435 \u0433\u043B\u0438\u0431\u0438\u043D\u0443 **\u0412\u0433\u043E\u0440\u0443**, \u0430 **\u0412\u043D\u0438\u0437** \u0437\u043C\u0435\u043D\u0448\u0442\u0435 \u0434\u043E 0.",
-        "\u041A\u043E\u043B\u044C\u043E\u0440\u0438 \u0441\u0442\u0440\u0456\u043B\u043E\u043A: \u0444\u0456\u043E\u043B\u0435\u0442\u043E\u0432\u0430 \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F (\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u043F\u0438\u0448\u0435 \u0432 \u0442\u0430\u0431\u043B\u0438\u0446\u044E), \u0441\u0456\u0440\u0430 \u043F\u0443\u043D\u043A\u0442\u0438\u0440\u043D\u0430 \u2014 \u0447\u0438\u0442\u0430\u043D\u043D\u044F, \u0441\u0456\u0440\u0430 \u0441\u0443\u0446\u0456\u043B\u044C\u043D\u0430 \u2014 \u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view, \u043F\u043E\u043C\u0430\u0440\u0430\u043D\u0447\u0435\u0432\u0430 \u2014 \u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438.",
-        "\u041F\u0456\u0434\u043F\u0438\u0441 \u043D\u0430 \u0441\u0442\u0440\u0456\u043B\u0446\u0456, \u043D\u0430\u043F\u0440\u0438\u043A\u043B\u0430\u0434 `I\xB7D`, \u2014 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457: insert, update, delete, truncate.",
-        "\u041D\u0430\u0432\u0435\u0434\u0456\u0442\u044C \u043A\u0443\u0440\u0441\u043E\u0440 \u043D\u0430 \u0441\u0442\u0440\u0456\u043B\u043A\u0443: \u043F\u0456\u0434\u043A\u0430\u0437\u043A\u0430 \u043F\u043E\u044F\u0441\u043D\u0438\u0442\u044C \u0437\u0432'\u044F\u0437\u043E\u043A \u043F\u0440\u043E\u0441\u0442\u0438\u043C\u0438 \u0441\u043B\u043E\u0432\u0430\u043C\u0438 (\xABusp_Load_FactSales \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 FactSales\xBB), \u043F\u043E\u043A\u0430\u0436\u0435 \u043F\u043E\u0432\u043D\u0456 \u043D\u0430\u0437\u0432\u0438 \u043E\u0431\u043E\u0445 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u043A\u043E\u0436\u043D\u0443 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u044E \u0437 \u0440\u043E\u0437\u0448\u0438\u0444\u0440\u043E\u0432\u043A\u043E\u044E, \u0434\u0430\u0442\u0443 \u0437\u043C\u0456\u043D\u0438 \u0439 LineageType.",
-        "**\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456** \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u0432\u0435\u0441\u044C \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A, \u0434\u043E 10 \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A."
+        "\u041A\u043E\u043B\u0456\u0440 \u0441\u0442\u0440\u0456\u043B\u043A\u0438 \u2014 \u0442\u0438\u043F \u0437\u0432'\u044F\u0437\u043A\u0443: \u0444\u0456\u043E\u043B\u0435\u0442\u043E\u0432\u0430 \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F, \u0441\u0456\u0440\u0430 \u043F\u0443\u043D\u043A\u0442\u0438\u0440\u043D\u0430 \u2014 \u0447\u0438\u0442\u0430\u043D\u043D\u044F, \u0441\u0456\u0440\u0430 \u0441\u0443\u0446\u0456\u043B\u044C\u043D\u0430 \u2014 \u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view, \u043F\u043E\u043C\u0430\u0440\u0430\u043D\u0447\u0435\u0432\u0430 \u2014 \u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438. \u041F\u0456\u0434\u043F\u0438\u0441 `I\xB7D` \u2014 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457.",
+        "\u041D\u0430\u0432\u0435\u0434\u0456\u0442\u044C \u043A\u0443\u0440\u0441\u043E\u0440 \u043D\u0430 \u0441\u0442\u0440\u0456\u043B\u043A\u0443: \u043F\u0456\u0434\u043A\u0430\u0437\u043A\u0430 \u043E\u043F\u0438\u0448\u0435 \u0437\u0432'\u044F\u0437\u043E\u043A, \u043F\u043E\u043A\u0430\u0436\u0435 \u043F\u043E\u0432\u043D\u0456 \u043D\u0430\u0437\u0432\u0438, \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457, \u0434\u0430\u0442\u0443 \u0437\u043C\u0456\u043D\u0438 \u0439 LineageType.",
+        "**\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456** \u2014 \u0432\u0435\u0441\u044C \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A, \u0434\u043E 10 \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A."
       ],
       frame: { kind: "live", sample: "dwh", state: { focus: "rpt.vw_Exec_Dashboard", up: 4, down: 0 } }
     },
@@ -1782,7 +1815,7 @@
         "\u0429\u043E\u0431 \u043F\u0440\u0438\u0431\u0440\u0430\u0442\u0438 \u043F\u043B\u0430\u0448\u043A\u0443, \u0437\u043C\u0435\u043D\u0448\u0442\u0435 \u0433\u043B\u0438\u0431\u0438\u043D\u0443, \u0443\u0432\u0456\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB \u0430\u0431\u043E \u0444\u0456\u043B\u044C\u0442\u0440 \u0441\u0445\u0435\u043C."
       ],
       frame: { kind: "live", sample: "hub", state: { focus: "dw.DimDate", up: 0, down: 2 }, settings: { maxPerColumn: 50, maxVisible: 24 }, spot: [".dl-notice"] },
-      caption: "\u0416\u0438\u0432\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434: \u0445\u0430\u0431 dw.DimDate, \u044F\u043A\u0438\u0439 \u0447\u0438\u0442\u0430\u044E\u0442\u044C 70 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440. \u0414\u043B\u044F \u043D\u0430\u043E\u0447\u043D\u043E\u0441\u0442\u0456 \u043B\u0456\u043C\u0456\u0442 \u0442\u0443\u0442 \u2014 24 \u0432\u0443\u0437\u043B\u0438 \u043D\u0430 \u0435\u043A\u0440\u0430\u043D\u0456; \u0443 \u0432\u0456\u0437\u0443\u0430\u043B\u0456 \u0432\u0456\u043D \u0432\u0456\u0434 100 \u0434\u043E 1 000."
+      caption: "\u0425\u0430\u0431 dw.DimDate \u0447\u0438\u0442\u0430\u044E\u0442\u044C 70 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440. \u0414\u043B\u044F \u043D\u0430\u043E\u0447\u043D\u043E\u0441\u0442\u0456 \u043B\u0456\u043C\u0456\u0442 \u0442\u0443\u0442 \u2014 24 \u0432\u0443\u0437\u043B\u0438; \u0443 \u0432\u0456\u0437\u0443\u0430\u043B\u0456 \u0432\u0456\u043D \u0432\u0456\u0434 100 \u0434\u043E 1 000."
     },
     {
       id: "filters",
@@ -1798,7 +1831,7 @@
       ],
       tip: "\u041E\u0431\u0440\u0430\u043D\u0456 \u0441\u0445\u0435\u043C\u0438 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u044E\u0442\u044C\u0441\u044F \u0443 \u0437\u0432\u0456\u0442\u0456; \u0457\u0445 \u043C\u043E\u0436\u043D\u0430 \u0442\u0430\u043A\u043E\u0436 \u0432\u043F\u0438\u0441\u0430\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 \u043A\u043E\u043C\u0443 \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F.",
       frame: { kind: "live", sample: "dwh", state: { focus: "dw.FactSales", up: 2, down: 2, schemas: ["dw"], showDeleted: true }, spot: [".dl-schema > .dl-btn", ".dl-del-btn"] },
-      caption: "\u0416\u0438\u0432\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434: \u043E\u0431\u0440\u0430\u043D\u043E \u0441\u0445\u0435\u043C\u0443 dw \u0456 \u0432\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E \xAB\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456\xBB \u2014 dw.vw_Sales_Legacy \u0456 rpt.vw_Exec_Old \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u044F\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456."
+      caption: "\u041E\u0431\u0440\u0430\u043D\u043E \u0441\u0445\u0435\u043C\u0443 dw \u0456 \u0432\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E \xAB\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456\xBB: dw.vw_Sales_Legacy \u0456 rpt.vw_Exec_Old \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E."
     },
     {
       id: "list",
@@ -1820,7 +1853,7 @@
       intro: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0430 \u0432 \u0440\u044F\u0434\u043A\u0430\u0445, \u0442\u0430\u0431\u043B\u0438\u0446\u0456 \u0439 views \u0443 \u043A\u043E\u043B\u043E\u043D\u043A\u0430\u0445: \u043E\u0434\u0440\u0430\u0437\u0443 \u0432\u0438\u0434\u043D\u043E, \u0445\u0442\u043E \u0449\u043E \u0447\u0438\u0442\u0430\u0454 \u0456 \u0449\u043E \u0437\u043C\u0456\u043D\u044E\u0454.",
       steps: [
         "\u041F\u0435\u0440\u0435\u043C\u043A\u043D\u0456\u0442\u044C \u0432\u0438\u0433\u043B\u044F\u0434 \u043D\u0430 **\u041C\u0430\u0442\u0440\u0438\u0446\u044F**.",
-        "\u0423 \u043A\u043B\u0456\u0442\u0438\u043D\u0446\u0456 \u2014 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457: `S` \u2014 \u0447\u0438\u0442\u0430\u043D\u043D\u044F (\u0441\u0456\u0440\u0438\u043C); `I`, `U`, `D`, `TR` \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457 (\u043A\u043E\u043B\u044C\u043E\u0440\u043E\u043C \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457); `M` \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F \u0431\u0435\u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456\u0432.",
+        "\u0423 \u043A\u043B\u0456\u0442\u0438\u043D\u0446\u0456 \u2014 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457: `S` \u0447\u0438\u0442\u0430\u043D\u043D\u044F; `I`, `U`, `D`, `TR` \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457; `M` \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F \u0431\u0435\u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456\u0432. \u0417\u0430\u043B\u0438\u0432\u043A\u0430: \u043A\u043E\u043B\u044C\u043E\u0440\u043E\u0432\u0430 \u2014 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 \u043E\u0431'\u0454\u043A\u0442, \u0441\u0456\u0440\u0430 \u2014 \u043B\u0438\u0448\u0435 \u0447\u0438\u0442\u0430\u0454.",
         "\u041D\u0430\u0437\u0432\u0438 \u043A\u043E\u043B\u043E\u043D\u043E\u043A \u043D\u0430\u043F\u0438\u0441\u0430\u043D\u043E \u043F\u0456\u0434 \u043A\u0443\u0442\u043E\u043C 45\xB0: \u0447\u0438\u0442\u0430\u044E\u0442\u044C\u0441\u044F \u0437\u043B\u0456\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043E, \u0437 \u0442\u0438\u043F\u043E\u043C \u0456 \u0441\u0445\u0435\u043C\u043E\u044E. \u041F\u043E\u0432\u043D\u0430 \u043D\u0430\u0437\u0432\u0430 \u2014 \u0443 \u043F\u0456\u0434\u043A\u0430\u0437\u0446\u0456.",
         "\u041D\u0430\u0432\u0435\u0434\u0435\u043D\u043D\u044F \u043F\u0456\u0434\u0441\u0432\u0456\u0447\u0443\u0454 \u0440\u044F\u0434\u043E\u043A \u0456 \u043A\u043E\u043B\u043E\u043D\u043A\u0443 \u0439 \u043F\u043E\u044F\u0441\u043D\u044E\u0454 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457; \u044F\u043A\u0449\u043E \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u0434\u0430\u0442\u0443, \u0432\u0438\u0434\u043D\u043E \u0439 \u043A\u043E\u043B\u0438 \u0437\u0432'\u044F\u0437\u043E\u043A \u0437\u043C\u0456\u043D\u044E\u0432\u0430\u0432\u0441\u044F.",
         "\u041C\u0430\u0442\u0440\u0438\u0446\u044F \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u0434\u043E 100 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0456 50 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u2014 \u043D\u0430\u0439\u0431\u0456\u043B\u044C\u0448 \u0437\u0430\u0434\u0456\u044F\u043D\u0438\u0445. \u0417\u0432\u0443\u0437\u044C\u0442\u0435 \u0457\u0457 \u0444\u0456\u043B\u044C\u0442\u0440\u0430\u043C\u0438 \u0430\u0431\u043E \u0440\u0435\u0436\u0438\u043C\u043E\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB."
@@ -1844,45 +1877,16 @@
     {
       id: "settings",
       group: "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F",
-      title: "\u041F\u0430\u043D\u0435\u043B\u044C \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F",
-      intro: "\u0423\u0441\u0435, \u0449\u043E \u0437\u043C\u0456\u043D\u044E\u0454\u0442\u044C\u0441\u044F \u043A\u043D\u043E\u043F\u043A\u0430\u043C\u0438 \u0443 \u0432\u0456\u0437\u0443\u0430\u043B\u0456, \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044C\u0441\u044F \u0443 \u0437\u0432\u0456\u0442\u0456. \u0417\u043D\u0430\u0447\u0435\u043D\u043D\u044F \u0437\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u0434\u043B\u044F \u0441\u0442\u043E\u0440\u0456\u043D\u043A\u0438 \u0437\u0430\u0434\u0430\u044E\u0442\u044C\u0441\u044F \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F.",
+      title: "\u041F\u0430\u043D\u0435\u043B\u044C \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F \u0456 \u043C\u0435\u0436\u0456",
+      intro: "\u0423\u0441\u0435, \u0449\u043E \u0437\u043C\u0456\u043D\u044E\u0454\u0442\u044C\u0441\u044F \u043A\u043D\u043E\u043F\u043A\u0430\u043C\u0438 \u0443 \u0432\u0456\u0437\u0443\u0430\u043B\u0456, \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044C\u0441\u044F \u0443 \u0437\u0432\u0456\u0442\u0456. \u0417\u043D\u0430\u0447\u0435\u043D\u043D\u044F \u0437\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u0437\u0430\u0434\u0430\u044E\u0442\u044C\u0441\u044F \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F.",
       steps: [
-        "**\u0413\u043B\u0438\u0431\u0438\u043D\u0430 \u0442\u0430 \u0444\u043E\u043A\u0443\u0441**: \u0432\u0438\u0433\u043B\u044F\u0434, \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0433\u043E\u0440\u0443 \u0456 \u0432\u043D\u0438\u0437, \xAB\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456\xBB, \u043B\u0456\u043C\u0456\u0442 \u043A\u043E\u043B\u043E\u043D\u043A\u0438, \u0437\u0430\u043F\u043E\u0431\u0456\u0436\u043D\u0438\u043A, \u0441\u0445\u0435\u043C\u0438, \u043E\u0431'\u0454\u043A\u0442 \u0443 \u0444\u043E\u043A\u0443\u0441\u0456.",
-        "**\u041E\u043F\u0435\u0440\u0430\u0446\u0456\u0457**: \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u043F\u043E\u043A\u0430\u0437 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0445 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u043F\u0456\u0434\u043F\u0438\u0441\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439, \u0440\u043E\u0437\u0432\u043E\u0440\u043E\u0442 \u0437\u0430\u043F\u0438\u0441\u0443 \u0432 \u0440\u044F\u0434\u043A\u0430\u0445 TP, \u0432\u0438\u043A\u043B\u0438\u043A\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0442\u0430 \u0457\u0445\u043D\u0456\u0439 \u043D\u0430\u043F\u0440\u044F\u043C\u043E\u043A.",
-        "**\u041A\u043E\u043B\u044C\u043E\u0440\u0438**: \u0442\u0438\u043F\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u0440\u0430\u043C\u043A\u0430 \u0444\u043E\u043A\u0443\u0441\u0430 \u0456 \u0447\u043E\u0442\u0438\u0440\u0438 \u0432\u0438\u0434\u0438 \u0441\u0442\u0440\u0456\u043B\u043E\u043A.",
-        "**\u0420\u043E\u0437\u043A\u043B\u0430\u0434\u043A\u0430**: \u0440\u043E\u0437\u043C\u0456\u0440\u0438 \u0432\u0443\u0437\u043B\u0456\u0432 \u0456 \u0432\u0456\u0434\u0441\u0442\u0430\u043D\u0456, \u0448\u0440\u0438\u0444\u0442, \u0441\u0445\u0435\u043C\u0430 \u0439 \u0440\u043E\u0437\u043C\u0456\u0440 \u043D\u0430 \u0432\u0443\u0437\u043B\u0430\u0445, \u043B\u0435\u0433\u0435\u043D\u0434\u0430, \u0448\u0432\u0438\u0434\u043A\u0456\u0441\u0442\u044C \u043C\u0430\u0441\u0448\u0442\u0430\u0431\u0443\u0432\u0430\u043D\u043D\u044F."
+        "**\u0413\u043B\u0438\u0431\u0438\u043D\u0430 \u0442\u0430 \u0444\u043E\u043A\u0443\u0441:** \u0432\u0438\u0433\u043B\u044F\u0434, \u0440\u0456\u0432\u043D\u0456 \u0432\u0433\u043E\u0440\u0443 \u0456 \u0432\u043D\u0438\u0437, \xAB\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456\xBB, \u043B\u0456\u043C\u0456\u0442 \u043A\u043E\u043B\u043E\u043D\u043A\u0438, \u0437\u0430\u043F\u043E\u0431\u0456\u0436\u043D\u0438\u043A, \u0441\u0445\u0435\u043C\u0438, \u0444\u043E\u043A\u0443\u0441.",
+        "**\u041E\u043F\u0435\u0440\u0430\u0446\u0456\u0457:** \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438, \u043F\u0456\u0434\u043F\u0438\u0441\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439, \u0440\u043E\u0437\u0432\u043E\u0440\u043E\u0442 \u0437\u0430\u043F\u0438\u0441\u0443 \u0432 \u0440\u044F\u0434\u043A\u0430\u0445 TP, \u0432\u0438\u043A\u043B\u0438\u043A\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440.",
+        "**\u041A\u043E\u043B\u044C\u043E\u0440\u0438:** \u0442\u0438\u043F\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u0440\u0430\u043C\u043A\u0430 \u0444\u043E\u043A\u0443\u0441\u0430, \u0447\u043E\u0442\u0438\u0440\u0438 \u0432\u0438\u0434\u0438 \u0441\u0442\u0440\u0456\u043B\u043E\u043A.",
+        "**\u0420\u043E\u0437\u043A\u043B\u0430\u0434\u043A\u0430:** \u0440\u043E\u0437\u043C\u0456\u0440\u0438 \u0432\u0443\u0437\u043B\u0456\u0432 \u0456 \u0432\u0456\u0434\u0441\u0442\u0430\u043D\u0456, \u0448\u0440\u0438\u0444\u0442, \u0441\u0445\u0435\u043C\u0430 \u0439 \u0440\u043E\u0437\u043C\u0456\u0440 \u043D\u0430 \u0432\u0443\u0437\u043B\u0430\u0445, \u043B\u0435\u0433\u0435\u043D\u0434\u0430, \u0448\u0432\u0438\u0434\u043A\u0456\u0441\u0442\u044C \u043C\u0430\u0441\u0448\u0442\u0430\u0431\u0443\u0432\u0430\u043D\u043D\u044F.",
+        "**\u041C\u0435\u0436\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0443** \u043D\u0435 \u0437\u043C\u0456\u043D\u044E\u044E\u0442\u044C\u0441\u044F: 10 \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A, 100\u20131 000 \u0432\u0443\u0437\u043B\u0456\u0432 \u043D\u0430 \u0435\u043A\u0440\u0430\u043D\u0456, 1\u201350 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0443 \u043A\u043E\u043B\u043E\u043D\u0446\u0456, \u043C\u0430\u0442\u0440\u0438\u0446\u044F \u0434\u043E 100 \xD7 50."
       ],
-      frame: { kind: "schema", draw: "format" },
-      caption: "\u041A\u0430\u0440\u0442\u043A\u0438 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F \u0432\u0456\u0437\u0443\u0430\u043B\u0443 DWH Lineage."
-    },
-    {
-      id: "perf",
-      group: "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F",
-      title: "\u0428\u0432\u0438\u0434\u043A\u0456\u0441\u0442\u044C \u043D\u0430 \u0432\u0435\u043B\u0438\u043A\u043E\u043C\u0443 DWH",
-      intro: "\u0412\u0456\u0437\u0443\u0430\u043B \u0440\u043E\u0437\u0440\u0430\u0445\u043E\u0432\u0430\u043D\u0438\u0439 \u043D\u0430 \u0434\u0435\u0441\u044F\u0442\u043A\u0438 \u0442\u0438\u0441\u044F\u0447 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432, \u0430\u043B\u0435 \u043A\u0456\u043B\u044C\u043A\u0430 \u043F\u0440\u043E\u0441\u0442\u0438\u0445 \u043F\u0440\u0430\u0432\u0438\u043B \u0440\u043E\u0431\u043B\u044F\u0442\u044C \u0437\u0432\u0456\u0442 \u043F\u043E\u043C\u0456\u0442\u043D\u043E \u0448\u0432\u0438\u0434\u0448\u0438\u043C.",
-      steps: [
-        "\u0422\u0440\u0438\u043C\u0430\u0439\u0442\u0435 \u0432\u0456\u0437\u0443\u0430\u043B \u043D\u0430 \u043E\u043A\u0440\u0435\u043C\u0456\u0439 \u0441\u0442\u043E\u0440\u0456\u043D\u0446\u0456 \u0439 \u0432\u0438\u043C\u043A\u043D\u0456\u0442\u044C \u0432\u043F\u043B\u0438\u0432 \u043D\u0430 \u043D\u044C\u043E\u0433\u043E \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432 (*Format \u2192 Edit interactions \u2192 None*).",
-        "\u0410\u0433\u0440\u0435\u0433\u0443\u0439\u0442\u0435 \u0434\u0430\u043D\u0456 \u0432 SQL: \u043E\u0434\u0438\u043D \u0440\u044F\u0434\u043E\u043A \u043D\u0430 \u043F\u0430\u0440\u0443 Source, Target \u0456 LineageType.",
-        "\u0412\u0435\u043B\u0438\u043A\u0456 \u0445\u0430\u0431\u0438 \u0434\u0438\u0432\u0456\u0442\u044C\u0441\u044F \u0437 \u043D\u0435\u0432\u0435\u043B\u0438\u043A\u043E\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u043E\u044E \u0430\u0431\u043E \u0432 \u0440\u0435\u0436\u0438\u043C\u0456 \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB.",
-        "\u0414\u043B\u044F \u043F\u043E\u0432\u043D\u0438\u0445 \u043F\u0435\u0440\u0435\u043B\u0456\u043A\u0456\u0432 \u0432\u0438\u043A\u043E\u0440\u0438\u0441\u0442\u043E\u0432\u0443\u0439\u0442\u0435 \u0421\u043F\u0438\u0441\u043E\u043A \u0456 \u041C\u0430\u0442\u0440\u0438\u0446\u044E: \u0432\u043E\u043D\u0438 \u043D\u0435 \u043C\u0430\u043B\u044E\u044E\u0442\u044C \u0442\u0438\u0441\u044F\u0447\u0456 \u0432\u0443\u0437\u043B\u0456\u0432.",
-        "\u041C\u0430\u0441\u0448\u0442\u0430\u0431\u0443\u0439\u0442\u0435 \u043A\u043E\u043B\u0456\u0449\u0430\u0442\u043A\u043E\u043C \u0430\u0431\u043E \u043A\u043D\u043E\u043F\u043A\u0430\u043C\u0438 \u2212 / +; \u0448\u0432\u0438\u0434\u043A\u0456\u0441\u0442\u044C \u043A\u043E\u043B\u0456\u0449\u0430\u0442\u043A\u0430 \u043D\u0430\u043B\u0430\u0448\u0442\u043E\u0432\u0443\u0454\u0442\u044C\u0441\u044F."
-      ],
-      frame: { kind: "schema", draw: "perf" },
-      caption: "\u0417\u0430\u043C\u0456\u0440\u0438 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0456 \u043D\u0430 \u0441\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u043D\u043E\u043C\u0443 DWH \u0431\u0435\u0437 \u0447\u0430\u0441\u0443 \u0437\u0430\u0432\u0430\u043D\u0442\u0430\u0436\u0435\u043D\u043D\u044F \u0434\u0430\u043D\u0438\u0445 \u0443 Power BI."
-    },
-    {
-      id: "howto",
-      group: "\u041D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F",
-      title: "\u042F\u043A \u043F\u0456\u0434\u0441\u0442\u0430\u0432\u0438\u0442\u0438 \u0441\u0432\u043E\u0457 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442\u0438",
-      intro: "\u0414\u043E\u0432\u0456\u0434\u043A\u0430 \u043F\u0440\u0430\u0446\u044E\u0454 \u043E\u0434\u0440\u0430\u0437\u0443: \u0443\u0441\u0456 \u0442\u0435\u043A\u0441\u0442\u0438 \u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434\u0438 \u0432\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u043E, \u043D\u0456\u0447\u043E\u0433\u043E \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0430\u0442\u0438 \u043D\u0435 \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u043E. \u0417\u0430 \u0431\u0430\u0436\u0430\u043D\u043D\u044F\u043C \u0431\u0443\u0434\u044C-\u044F\u043A\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434 \u043C\u043E\u0436\u043D\u0430 \u0437\u0430\u043C\u0456\u043D\u0438\u0442\u0438 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442\u043E\u043C \u0437 \u0432\u0430\u0448\u043E\u0433\u043E \u0437\u0432\u0456\u0442\u0443.",
-      steps: [
-        "\u041A\u043E\u0436\u0435\u043D \u0440\u043E\u0437\u0434\u0456\u043B \u043C\u0430\u0454 \u043A\u043B\u044E\u0447: `impact`, `writes`\u2026 \u0423\u0441\u0456 \u043A\u043B\u044E\u0447\u0456 \u2014 \u0432 \u0442\u0430\u0431\u043B\u0438\u0446\u0456 \u043D\u0438\u0436\u0447\u0435; \u043D\u0430 \u0440\u0430\u043C\u043A\u0430\u0445 \u0457\u0445 \u0432\u0438\u0434\u043D\u043E, \u044F\u043A\u0449\u043E \u0443\u0432\u0456\u043C\u043A\u043D\u0443\u0442\u0438 \xAB\u041F\u043E\u043A\u0430\u0437\u0443\u0432\u0430\u0442\u0438 \u043A\u043B\u044E\u0447\u0456\xBB \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F.",
-        "\u0423 \u043C\u043E\u0434\u0435\u043B\u0456 \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u0430 \u0442\u0430\u0431\u043B\u0438\u0446\u044F \u0437 \u043A\u043E\u043B\u043E\u043D\u043A\u0430\u043C\u0438 **\u041A\u043B\u044E\u0447**, **\u0427\u0430\u0441\u0442\u0438\u043D\u0430** \u0456 **\u0417\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u043D\u044F**: \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442 \u0443 base64 (PNG, JPEG, GIF \u0430\u0431\u043E SVG), \u0440\u043E\u0437\u0440\u0456\u0437\u0430\u043D\u0438\u0439 \u043D\u0430 \u0447\u0430\u0441\u0442\u0438\u043D\u0438 \u0434\u043E 30 000 \u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432, \u0431\u043E \u0434\u043E\u0432\u0448\u0456 \u0437\u043D\u0430\u0447\u0435\u043D\u043D\u044F Power BI \u043E\u0431\u0440\u0456\u0437\u0430\u0454. \u041D\u043E\u043C\u0435\u0440 \u0447\u0430\u0441\u0442\u0438\u043D\u0438 \u2014 0, 1, 2\u2026",
-        "\u041F\u0435\u0440\u0435\u0442\u044F\u0433\u043D\u0456\u0442\u044C \u0446\u0456 \u043A\u043E\u043B\u043E\u043D\u043A\u0438 \u0443 \u0432\u0456\u0434\u043F\u043E\u0432\u0456\u0434\u043D\u0456 \u043F\u043E\u043B\u044F \u0432\u0456\u0437\u0443\u0430\u043B\u0443. \u0412\u0456\u0437\u0443\u0430\u043B \u0441\u0430\u043C \u0441\u043A\u043B\u0435\u0457\u0442\u044C \u0447\u0430\u0441\u0442\u0438\u043D\u0438 \u0439 \u043F\u043E\u043A\u0430\u0436\u0435 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442 \u0437\u0430\u043C\u0456\u0441\u0442\u044C \u0432\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u043E\u0433\u043E \u043F\u0440\u0438\u043A\u043B\u0430\u0434\u0443 \u0440\u043E\u0437\u0434\u0456\u043B\u0443.",
-        "\u0429\u043E\u0431 \u043F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u0438 \u0432\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434, \u043F\u0440\u0438\u0431\u0435\u0440\u0456\u0442\u044C \u0456\u0437 \u0442\u0430\u0431\u043B\u0438\u0446\u0456 \u0440\u044F\u0434\u043A\u0438 \u0437 \u0446\u0438\u043C \u043A\u043B\u044E\u0447\u0435\u043C."
-      ],
-      frame: { kind: "schema", draw: "keys" },
-      caption: "\u041A\u043B\u044E\u0447\u0456 \u0456\u043B\u044E\u0441\u0442\u0440\u0430\u0446\u0456\u0439 \u0456 \u0449\u043E \u0437\u0430\u0440\u0430\u0437 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u0432 \u0446\u044C\u043E\u043C\u0443 \u0437\u0432\u0456\u0442\u0456."
+      frame: { kind: "schema", draw: "format" }
     }
   ];
 
@@ -1921,47 +1925,6 @@
   }
   function plain(text) {
     return text.replace(/\*\*|`|\*/g, "");
-  }
-
-  // src/overrides.ts
-  function normKey(k) {
-    return String(k || "").trim().toLowerCase().replace(/\.(png|jpe?g|gif|svg|webp|bmp)$/, "");
-  }
-  function sniffMime(b64) {
-    if (b64.startsWith("iVBOR")) return "image/png";
-    if (b64.startsWith("/9j/")) return "image/jpeg";
-    if (b64.startsWith("R0lG")) return "image/gif";
-    if (b64.startsWith("UklGR")) return "image/webp";
-    if (b64.startsWith("Qk")) return "image/bmp";
-    if (b64.startsWith("PHN2Zy") || b64.startsWith("PD94bW") || b64.startsWith("PCFET0NUWVBF")) return "image/svg+xml";
-    return "image/png";
-  }
-  function buildOverrides(rows) {
-    const img = /* @__PURE__ */ new Map();
-    rows.forEach((r, order) => {
-      const key = normKey(r.key);
-      if (!key || r.image === void 0 || r.image === null || !String(r.image).trim()) return;
-      const part = typeof r.part === "number" && isFinite(r.part) ? r.part : 0;
-      if (!img.has(key)) img.set(key, []);
-      img.get(key).push({ part, order, value: String(r.image).replace(/\s+/g, "") });
-    });
-    const images = /* @__PURE__ */ new Map();
-    img.forEach((parts, key) => {
-      const raw = parts.sort((a, b) => a.part - b.part || a.order - b.order).map((p) => p.value).join("");
-      images.set(key, raw.startsWith("data:") ? raw : `data:${sniffMime(raw)};base64,${raw}`);
-    });
-    return { images };
-  }
-  var EMPTY_OVERRIDES = { images: /* @__PURE__ */ new Map() };
-  function resolveScenarios(ov, base = SCENARIOS) {
-    return base.map((s2) => {
-      const image = ov.images.get(s2.id.toLowerCase());
-      return image ? { ...s2, image } : { ...s2 };
-    });
-  }
-  function unknownKeys(ov, base = SCENARIOS) {
-    const ids = new Set(base.map((s2) => s2.id.toLowerCase()));
-    return Array.from(ov.images.keys()).filter((k) => !ids.has(k)).sort();
   }
 
   // src/engine/graph.ts
@@ -2427,44 +2390,91 @@
   var C = { T: "#5C6B7A", V: "#0E8A7E", P: "#6E56CF", modify: "#6E56CF", read: "#8A8886", focus: "#D9480F" };
   function drawSchematic(id, ctx) {
     switch (id) {
+      case "overview":
+        return overview();
       case "fields":
         return fields();
       case "crossfilter":
         return crossfilter(ctx.accent);
       case "format":
         return formatPane();
-      case "perf":
-        return perf();
-      case "keys":
-        return keys(ctx);
     }
+  }
+  function overview() {
+    const badge = (t) => {
+      const b = h("span", "dlh-badge", t);
+      b.style.background = C[t];
+      return b;
+    };
+    const line = (color, dash, label) => {
+      const svg2 = s("svg", { width: 34, height: 10, class: "dlh-line" });
+      svg2.append(s("line", { x1: 1, y1: 5, x2: 26, y2: 5, stroke: color, "stroke-width": 2, "stroke-dasharray": dash }));
+      svg2.append(s("path", { d: "M26,1 L33,5 L26,9 z", fill: color }));
+      return h("span", "dlh-kind", svg2, label);
+    };
+    const READ = line(C.read, "4 3", "\u0447\u0438\u0442\u0430\u043D\u043D\u044F");
+    const rows = [
+      ["TV", "\u0442\u0430\u0431\u043B\u0438\u0446\u044F \u2192 view", [line("#A19F9D", "none", "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view")]],
+      ["VV", "view \u2192 view", [line("#A19F9D", "none", "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view")]],
+      ["TP", "\u0442\u0430\u0431\u043B\u0438\u0446\u044F \u2192 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430", [READ, h("span", "dlh-or", "\u0430\u0431\u043E \u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u044F\u043C\u0438 I, U, D, TR:"), line(C.modify, "none", "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F, \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F")]],
+      ["VP", "view \u2192 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430", [line(C.read, "4 3", "\u0447\u0438\u0442\u0430\u043D\u043D\u044F")]],
+      ["PT", "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F", [line(C.modify, "none", "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F")]],
+      ["PP", "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430", [line("#E07A10", "none", "\u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438")]]
+    ];
+    const types = h(
+      "div",
+      "dlh-types",
+      h("span", "dlh-type", badge("T"), "\u0442\u0430\u0431\u043B\u0438\u0446\u044F"),
+      h("span", "dlh-type", badge("V"), "view"),
+      h("span", "dlh-type", badge("P"), "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430")
+    );
+    const table = h(
+      "table",
+      "dlh-table dlh-codes",
+      h("thead", void 0, h("tr", void 0, h("th", void 0, "LineageType"), h("th", void 0, "\u0417\u0432'\u044F\u0437\u043E\u043A"), h("th", void 0, "\u042F\u043A \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E"))),
+      h("tbody", void 0, ...rows.map(([code, what, how]) => h(
+        "tr",
+        void 0,
+        h("td", void 0, h("code", void 0, code)),
+        h("td", void 0, what),
+        h("td", "dlh-how", ...how)
+      )))
+    );
+    return h(
+      "div",
+      "dlh-schem dlh-overview",
+      h("div", "dlh-schem-title", "\u0422\u0438\u043F\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432"),
+      types,
+      h("div", "dlh-schem-title", "\u0422\u0438\u043F\u0438 lineage"),
+      table
+    );
   }
   function fields() {
     const wells = [
       ["Source", "Source", true],
       ["Target", "Target", true],
       ["LineageType", "LineageType", true],
-      ["Source \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E / Target \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E", "source_deleted \xB7 target_deleted", false],
-      ["flagselect \u2026 flagcall", "Sum of flagselect, flaginsert, flagupdate, flagdelete, flagtruncate, flagcall", false],
-      ["\u0420\u043E\u0437\u043C\u0456\u0440 Source / Target, \u041C\u0411", "Max of SourceSizeMb \xB7 Max of TargetSizeMb", false],
-      ["\u0414\u0430\u0442\u0430 \u0437\u043C\u0456\u043D\u0438 \u0437\u0432'\u044F\u0437\u043A\u0443", "Latest LastModified", false]
+      ["flagselect \u2026 flagcall", "Sum of flagselect \u2026 flagcall", false],
+      ["\u0420\u043E\u0437\u043C\u0456\u0440 Source / Target, \u041C\u0411", "Max of SourceSizeMb \xB7 TargetSizeMb", false],
+      ["\u0414\u0430\u0442\u0430 \u0437\u043C\u0456\u043D\u0438 \u0437\u0432'\u044F\u0437\u043A\u0443", "Latest LastModified", false],
+      ["Source / Target \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E", "source_deleted \xB7 target_deleted", false]
     ];
     const pane = h(
       "div",
       "dlh-pane",
-      h("div", "dlh-pane-head", "\u0412\u0456\u0437\u0443\u0430\u043B\u0456\u0437\u0430\u0446\u0456\u0457 \xB7 DWH Lineage"),
+      h("div", "dlh-pane-head", "\u041F\u043E\u043B\u044F \u0432\u0456\u0437\u0443\u0430\u043B\u0443 DWH Lineage"),
       ...wells.map(([label, chip, req]) => h(
         "div",
         "dlh-well",
-        h("div", "dlh-well-label", label, req ? h("span", "dlh-req", " \u043E\u0431\u043E\u0432'\u044F\u0437\u043A\u043E\u0432\u043E") : null),
+        h("div", "dlh-well-label", label, req ? h("span", "dlh-req", " *") : null),
         h("div", "dlh-well-chip", chip)
-      ))
+      )),
+      h("div", "dlh-pane-foot", h("span", "dlh-req", "*"), " \u043E\u0431\u043E\u0432'\u044F\u0437\u043A\u043E\u0432\u0456 \u043F\u043E\u043B\u044F")
     );
     const head = ["Source", "Target", "LineageType", "S", "I", "U", "D", "TR", "C"];
     const rows = [
       ["stg.Orders", "etl.usp_Load_FactSales", "TP", "1", "0", "0", "0", "0", "0"],
       ["dw.FactSales", "etl.usp_Load_FactSales", "TP", "0", "1", "0", "1", "0", "0"],
-      ["dw.FactSales", "dw.vw_FactSales_Enriched", "TV", "1", "0", "0", "0", "0", "0"],
       ["etl.usp_Load_All", "etl.usp_Load_FactSales", "PP", "0", "0", "0", "0", "0", "1"]
     ];
     const table = h(
@@ -2480,11 +2490,10 @@
     const notes = h(
       "ul",
       "dlh-notes",
-      h("li", void 0, "\u0420\u044F\u0434\u043E\u043A 2: \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u0432\u0438\u0434\u0430\u043B\u044F\u0454 \u0439 \u0432\u0441\u0442\u0430\u0432\u043B\u044F\u0454 \u0434\u0430\u043D\u0456 \u0432 dw.FactSales \u2014 \u0441\u0442\u0440\u0456\u043B\u043A\u0430 \u043F\u0456\u0434\u0435 \u0432\u0456\u0434 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0434\u043E \u0442\u0430\u0431\u043B\u0438\u0446\u0456 \u0437 \u043F\u0456\u0434\u043F\u0438\u0441\u043E\u043C I\xB7D."),
-      h("li", void 0, "\u0420\u044F\u0434\u043E\u043A 4: \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454 \u0456\u043D\u0448\u0443 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0443 \u2014 \u043F\u043E\u043C\u0430\u0440\u0430\u043D\u0447\u0435\u0432\u0430 \u0441\u0442\u0440\u0456\u043B\u043A\u0430."),
-      h("li", void 0, "S, I, U, D, TR, C \u2014 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456 flagselect, flaginsert, flagupdate, flagdelete, flagtruncate, flagcall.")
+      h("li", void 0, "\u0420\u044F\u0434\u043E\u043A 2: \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u0432\u0438\u0434\u0430\u043B\u044F\u0454 \u0439 \u0432\u0441\u0442\u0430\u0432\u043B\u044F\u0454 \u0434\u0430\u043D\u0456 \u0432 dw.FactSales \u2014 \u0441\u0442\u0440\u0456\u043B\u043A\u0430 \u0432\u0456\u0434 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0434\u043E \u0442\u0430\u0431\u043B\u0438\u0446\u0456, \u043F\u0456\u0434\u043F\u0438\u0441 I\xB7D."),
+      h("li", void 0, "\u0420\u044F\u0434\u043E\u043A 3: \u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u2014 \u043F\u043E\u043C\u0430\u0440\u0430\u043D\u0447\u0435\u0432\u0430 \u0441\u0442\u0440\u0456\u043B\u043A\u0430. S, I, U, D, TR, C \u2014 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456 flagselect \u2026 flagcall.")
     );
-    return h("div", "dlh-schem dlh-fields", pane, h("div", "dlh-fields-right", h("div", "dlh-schem-title", "\u0422\u0430\u0431\u043B\u0438\u0446\u044F lineage"), table, notes));
+    return h("div", "dlh-schem dlh-fields", pane, h("div", "dlh-fields-right", h("div", "dlh-schem-title", "\u041F\u0440\u0438\u043A\u043B\u0430\u0434 \u0440\u044F\u0434\u043A\u0456\u0432 (\u0456\u043B\u044E\u0441\u0442\u0440\u0430\u0442\u0438\u0432\u043D\u0438\u0439)"), table, notes));
   }
   function crossfilter(accent) {
     const W = 760, H = 250;
@@ -2590,9 +2599,23 @@
       if (label.startsWith("\u0417\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C")) return ["#A19F9D", "#E07A10"];
       return [];
     };
-    return h(
+    const tile = (value, label) => h("div", "dlh-tile", h("div", "dlh-tile-val", value), h("div", "dlh-tile-label", label));
+    const limits = h(
       "div",
-      "dlh-schem dlh-format",
+      "dlh-limits",
+      h("div", "dlh-schem-title", "\u041C\u0435\u0436\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0443"),
+      h(
+        "div",
+        "dlh-tiles",
+        tile("10", "\u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A"),
+        tile("100\u20131 000", "\u0432\u0443\u0437\u043B\u0456\u0432 \u043D\u0430 \u0435\u043A\u0440\u0430\u043D\u0456 (\u0437\u0430\u043F\u043E\u0431\u0456\u0436\u043D\u0438\u043A)"),
+        tile("1\u201350", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0443 \u043A\u043E\u043B\u043E\u043D\u0446\u0456 \u0434\u043E \xAB+N \u0449\u0435\xBB"),
+        tile("100 \xD7 50", "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \xD7 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0443 \u043C\u0430\u0442\u0440\u0438\u0446\u0456")
+      )
+    );
+    const grid = h(
+      "div",
+      "dlh-format",
       ...cards.map(([title, props]) => h(
         "div",
         "dlh-fcard",
@@ -2608,68 +2631,7 @@
         })
       ))
     );
-  }
-  function perf() {
-    const tile = (value, label) => h("div", "dlh-tile", h("div", "dlh-tile-val", value), h("div", "dlh-tile-label", label));
-    return h(
-      "div",
-      "dlh-schem dlh-perf",
-      h("div", "dlh-schem-title", "\u0421\u0438\u043D\u0442\u0435\u0442\u0438\u0447\u043D\u0438\u0439 DWH: 95 \u0442\u0438\u0441. \u0437\u0432'\u044F\u0437\u043A\u0456\u0432, 34 \u0442\u0438\u0441. \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u0445\u0430\u0431 \u0456\u0437 5 351 \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u043C"),
-      h(
-        "div",
-        "dlh-tiles",
-        tile("0,15 \u0441", "\u043F\u043E\u0431\u0443\u0434\u043E\u0432\u0430 \u0433\u0440\u0430\u0444\u0430, 500 \u0432\u0443\u0437\u043B\u0456\u0432"),
-        tile("0,43 \u0441", "\u043F\u043E\u0431\u0443\u0434\u043E\u0432\u0430 \u0433\u0440\u0430\u0444\u0430, 2 000 \u0432\u0443\u0437\u043B\u0456\u0432"),
-        tile("0,05 \u0441", "\u0441\u043F\u0438\u0441\u043E\u043A \u0432\u043F\u043B\u0438\u0432\u0443, 15 \u0442\u0438\u0441. \u0440\u044F\u0434\u043A\u0456\u0432"),
-        tile("0,07 \u0441", "\u043C\u0430\u0442\u0440\u0438\u0446\u044F \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439")
-      ),
-      h("div", "dlh-schem-title", "\u041C\u0435\u0436\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0443"),
-      h(
-        "div",
-        "dlh-tiles",
-        tile("10", "\u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A"),
-        tile("100\u20131 000", "\u0432\u0443\u0437\u043B\u0456\u0432 \u043D\u0430 \u0435\u043A\u0440\u0430\u043D\u0456 (\u0437\u0430\u043F\u043E\u0431\u0456\u0436\u043D\u0438\u043A)"),
-        tile("1\u201350", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0443 \u043A\u043E\u043B\u043E\u043D\u0446\u0456 \u0434\u043E \xAB+N \u0449\u0435\xBB"),
-        tile("100 \xD7 50", "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \xD7 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0443 \u043C\u0430\u0442\u0440\u0438\u0446\u0456")
-      )
-    );
-  }
-  function keys(ctx) {
-    const ov = ctx.overrides;
-    const body = h("tbody");
-    ctx.scenarios.forEach((sc) => {
-      const state = sc.image ? h("span", "dlh-state dlh-state-own", "\u0432\u0430\u0448 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442") : sc.frame ? h("span", "dlh-state", sc.frame.kind === "live" ? "\u0432\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u0438\u0439 \u0436\u0438\u0432\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434" : "\u0432\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u0430 \u0441\u0445\u0435\u043C\u0430") : h("span", "dlh-state dlh-state-none", "\u043D\u0435\u043C\u0430\u0454");
-      body.append(h(
-        "tr",
-        void 0,
-        h("td", void 0, h("strong", void 0, sc.title)),
-        h("td", void 0, h("code", void 0, sc.id + ".png")),
-        h("td", void 0, state)
-      ));
-    });
-    const bad = unknownKeys(ov);
-    const used = ov.images.size - bad.length;
-    const box = h(
-      "div",
-      "dlh-schem dlh-keys",
-      h("div", "dlh-schem-title", used ? `\u041F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u0432\u0430\u0448\u0438\u0445 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442\u0456\u0432: ${used}` : "\u0412\u0430\u0448\u0438\u0445 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442\u0456\u0432 \u043D\u0435 \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u0432\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u0456 \u043F\u0440\u0438\u043A\u043B\u0430\u0434\u0438"),
-      h(
-        "table",
-        "dlh-table",
-        h("thead", void 0, h(
-          "tr",
-          void 0,
-          h("th", void 0, "\u0420\u043E\u0437\u0434\u0456\u043B"),
-          h("th", void 0, "\u041D\u0430\u0437\u0432\u0430 \u0444\u0430\u0439\u043B\u0443 (\u043A\u043B\u044E\u0447)"),
-          h("th", void 0, "\u0417\u0430\u0440\u0430\u0437 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E")
-        )),
-        body
-      )
-    );
-    if (bad.length) {
-      box.append(h("div", "dlh-warn", "\u0424\u0430\u0439\u043B\u0438, \u043D\u0430\u0437\u0432\u0430 \u044F\u043A\u0438\u0445 \u043D\u0435 \u0432\u0456\u0434\u043F\u043E\u0432\u0456\u0434\u0430\u0454 \u0436\u043E\u0434\u043D\u043E\u043C\u0443 \u0440\u043E\u0437\u0434\u0456\u043B\u0443 (\u043F\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u043D\u0430\u0437\u0432\u0443): " + bad.join(", ")));
-    }
-    return box;
+    return h("div", "dlh-schem", grid, limits);
   }
 
   // src/engine/layout.ts
@@ -3236,7 +3198,7 @@
     matrixInfo: (p, o) => `\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440: ${p} \xB7 \u0442\u0430\u0431\u043B\u0438\u0446\u044C \u0456 views: ${o}`,
     matrixLimited: (p, tp, o, to) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${p} \u0437 ${tp} \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0456 ${o} \u0437 ${to} \u0442\u0430\u0431\u043B\u0438\u0446\u044C \u0456 views, \u043D\u0430\u0439\u0431\u0456\u043B\u044C\u0448 \u0437\u0430\u0434\u0456\u044F\u043D\u0456. \u0417\u043C\u0435\u043D\u0448\u0456\u0442\u044C \u0433\u043B\u0438\u0431\u0438\u043D\u0443 \u0430\u0431\u043E \u0441\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u0439\u0442\u0435\u0441\u044F \u0444\u0456\u043B\u044C\u0442\u0440\u043E\u043C \u0442\u0438\u043F\u0456\u0432`,
     matrixEmpty: "\u0423 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443 \u0444\u043E\u043A\u0443\u0441\u0430 \u043D\u0435\u043C\u0430\u0454 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0437 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u044F\u043C\u0438 \u043D\u0430\u0434 \u0442\u0430\u0431\u043B\u0438\u0446\u044F\u043C\u0438 \u0447\u0438 views",
-    matrixLegend: "S \u0447\u0438\u0442\u0430\u043D\u043D\u044F \xB7 I insert \xB7 U update \xB7 D delete \xB7 TR truncate \xB7 M \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F \u0431\u0435\u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456\u0432",
+    matrixLegend: "\u0417\u0430\u043B\u0438\u0432\u043A\u0430: \u043A\u043E\u043B\u044C\u043E\u0440\u043E\u0432\u0430 \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F, \u0441\u0456\u0440\u0430 \u2014 \u043B\u0438\u0448\u0435 \u0447\u0438\u0442\u0430\u043D\u043D\u044F \xB7 S \u0447\u0438\u0442\u0430\u043D\u043D\u044F \xB7 I insert \xB7 U update \xB7 D delete \xB7 TR truncate \xB7 M \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F \u0431\u0435\u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456\u0432",
     corner: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2193 \xB7 \u043E\u0431'\u0454\u043A\u0442 \u2192",
     cellReads: "\u0447\u0438\u0442\u0430\u0454",
     cellModifies: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454"
@@ -3494,10 +3456,13 @@
           const bits = m.cells.get(cellKey(p, o));
           if (bits && this.host.edgeDeleted(p, o)) td.classList.add("dl-mdeleted");
           if (bits) {
+            const writes = (bits & ~OP.S) !== 0;
+            td.classList.add("dl-mfill", writes ? "dl-mwrite" : "dl-mread");
+            td.style.setProperty("--dl-cell-bg", writes ? tint(this.host.color("modify"), 0.14) : MATRIX_READ_BG);
             cellLabel(bits).split("\xB7").forEach((part, i) => {
               if (i) td.appendChild(document.createTextNode("\xB7"));
               const s2 = el("span", void 0, part);
-              s2.style.color = part === "S" ? this.host.color("read") : this.host.color("modify");
+              s2.style.color = part === "S" ? MATRIX_READ_TEXT : this.host.color("modify");
               td.appendChild(s2);
             });
             this.host.bindTip(td, () => this.cellTip(p, o, bits));
@@ -3546,6 +3511,14 @@
       return box;
     }
   };
+  var MATRIX_READ_BG = "#F1F0EE";
+  var MATRIX_READ_TEXT = "#484644";
+  function tint(hex, alpha) {
+    const m = /^#?([0-9a-f]{6})$/i.exec((hex || "").trim());
+    if (!m) return `rgba(110, 86, 207, ${alpha})`;
+    const n = parseInt(m[1], 16);
+    return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${alpha})`;
+  }
   function shortName(id) {
     const clean = id.replace(/[[\]]/g, "");
     const i = clean.lastIndexOf(".");
@@ -4851,15 +4824,15 @@
      * одне на одному — тоді підказка перелічує всі ребра під курсором і підсвічує їх.
      */
     edgesTipAt(x, y, fallback) {
-      const keys2 = [];
+      const keys = [];
       for (const elx of document.elementsFromPoint(x, y)) {
         const k = elx.getAttribute && elx.getAttribute("data-k");
-        if (k && elx.classList.contains("dl-edge-hit") && keys2.indexOf(k) < 0) keys2.push(k);
+        if (k && elx.classList.contains("dl-edge-hit") && keys.indexOf(k) < 0) keys.push(k);
       }
-      const edges = keys2.map((k) => this.graph.edges.get(k)).filter(Boolean);
+      const edges = keys.map((k) => this.graph.edges.get(k)).filter(Boolean);
       if (edges.length <= 1) return this.edgeTip(edges[0] || fallback);
       this.clearEdgeHover();
-      keys2.forEach((k) => {
+      keys.forEach((k) => {
         const p = this.edgePaths.get(k);
         if (p) {
           p.classList.add("dl-edge-hover");
@@ -5174,11 +5147,11 @@
         this.legendKeys = /* @__PURE__ */ new Set();
         this.graph.edges.forEach((e) => this.legendKeys.add(this.edgeKey(e)));
       }
-      const keys2 = this.legendKeys;
-      if (keys2.has("modify")) line(s2.colors.modify, 2.2, "", UI_TEXT.legend.modify);
-      if (keys2.has("read")) line(s2.colors.read, 1.2, "5 4", UI_TEXT.legend.read);
-      if (keys2.has("dep")) line(s2.colors.dep, 1.2, "", UI_TEXT.legend.dep);
-      if (keys2.has("call")) line(s2.colors.call, 1.8, "", UI_TEXT.legend.call);
+      const keys = this.legendKeys;
+      if (keys.has("modify")) line(s2.colors.modify, 2.2, "", UI_TEXT.legend.modify);
+      if (keys.has("read")) line(s2.colors.read, 1.2, "5 4", UI_TEXT.legend.read);
+      if (keys.has("dep")) line(s2.colors.dep, 1.2, "", UI_TEXT.legend.dep);
+      if (keys.has("call")) line(s2.colors.call, 1.8, "", UI_TEXT.legend.call);
       let anyDeleted = false;
       if (this.state.showDeleted && this.layout) this.layout.nodes.forEach((_, id) => {
         if (this.graph.nodes.get(id).deleted) anyDeleted = true;
@@ -5271,11 +5244,9 @@
   // src/help.ts
   var DEFAULT_OPTIONS = {
     startSection: "",
-    showKeys: false,
     sidebarWidth: 230,
     fontSize: 13,
-    accent: "#6E56CF",
-    frameHeight: 400
+    accent: "#6E56CF"
   };
   var LIVE_SETTINGS = {
     colors: {
@@ -5289,10 +5260,10 @@
       call: "#E07A10",
       modify: "#6E56CF"
     },
-    nodeWidth: 176,
-    nodeHeight: 38,
-    columnGap: 56,
-    rowGap: 10,
+    nodeWidth: 170,
+    nodeHeight: 36,
+    columnGap: 50,
+    rowGap: 8,
     maxPerColumn: 6,
     maxVisible: 500,
     fontSize: 11,
@@ -5313,35 +5284,29 @@
     showDeleted: false
   };
   var NARROW = 640;
+  var MIN_FRAME = 210;
+  var MAX_FRAME = 900;
   var HELP_TEXT = {
     search: "\u041F\u043E\u0448\u0443\u043A \u0443 \u0434\u043E\u0432\u0456\u0434\u0446\u0456\u2026",
     nothing: "\u041D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E",
     prev: "\u2190 \u041D\u0430\u0437\u0430\u0434",
     next: "\u0414\u0430\u043B\u0456 \u2192",
     reset: "\u0421\u043A\u0438\u043D\u0443\u0442\u0438",
-    resetHint: "\u041F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u0438 \u043F\u0440\u0438\u043A\u043B\u0430\u0434 \u0434\u043E \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u043E\u0433\u043E \u0432\u0438\u0433\u043B\u044F\u0434\u0443",
-    key: "\u043A\u043B\u044E\u0447",
-    ownImage: "\u0432\u0430\u0448 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442",
-    builtIn: "\u0432\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u0430 \u0456\u043B\u044E\u0441\u0442\u0440\u0430\u0446\u0456\u044F",
-    live: "\u0436\u0438\u0432\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434",
-    liveBadge: "\u0416\u0438\u0432\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434",
-    imageError: (key) => `\u041D\u0435 \u0432\u0434\u0430\u043B\u043E\u0441\u044F \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u043D\u044F \u0437 \u043A\u043B\u044E\u0447\u0435\u043C \xAB${key}\xBB. \u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435, \u0449\u043E \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u0432\u0441\u0456 \u0447\u0430\u0441\u0442\u0438\u043D\u0438 (\u043F\u043E\u043B\u0435 \xAB\u0427\u0430\u0441\u0442\u0438\u043D\u0430\xBB) \u0456 \u0449\u043E \u0446\u0435 PNG, JPEG, GIF \u0430\u0431\u043E SVG \u0443 base64.`,
-    zoomHint: "\u041A\u043B\u0456\u043A \u2014 \u0432\u0456\u0434\u043A\u0440\u0438\u0442\u0438 \u043D\u0430 \u0432\u0435\u0441\u044C \u0432\u0456\u0437\u0443\u0430\u043B",
-    tipTitle: "\u041F\u043E\u0440\u0430\u0434\u0430"
+    resetHint: "\u041F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u0438 \u0434\u0435\u043C\u043E\u043D\u0441\u0442\u0440\u0430\u0446\u0456\u044E \u0434\u043E \u043F\u043E\u0447\u0430\u0442\u043A\u043E\u0432\u043E\u0433\u043E \u0432\u0438\u0433\u043B\u044F\u0434\u0443",
+    demoBadge: "\u0406\u043D\u0442\u0435\u0440\u0430\u043A\u0442\u0438\u0432\u043D\u0435 \u0434\u0435\u043C\u043E",
+    demoNote: "\u0456\u043B\u044E\u0441\u0442\u0440\u0430\u0442\u0438\u0432\u043D\u0456 \u0434\u0430\u043D\u0456, \u043D\u0435 \u0437 \u0432\u0430\u0448\u043E\u0433\u043E DWH",
+    tipTitle: "\u041F\u043E\u0440\u0430\u0434\u0430",
+    sideNote: "\u0423\u0441\u0456 \u0442\u0430\u0431\u043B\u0438\u0446\u0456, views \u0456 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0432 \u043F\u0440\u0438\u043A\u043B\u0430\u0434\u0430\u0445 \u0434\u043E\u0432\u0456\u0434\u043A\u0438 \u2014 \u0456\u043B\u044E\u0441\u0442\u0440\u0430\u0442\u0438\u0432\u043D\u0456, \u0430 \u043D\u0435 \u0440\u0435\u0430\u043B\u044C\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0432\u0430\u0448\u043E\u0433\u043E DWH."
   };
   var HelpView = class {
     constructor(host) {
       __publicField(this, "root");
-      __publicField(this, "side");
       __publicField(this, "nav");
       __publicField(this, "searchInput");
-      __publicField(this, "top");
       __publicField(this, "select");
       __publicField(this, "main");
-      __publicField(this, "lightbox");
       __publicField(this, "opt", DEFAULT_OPTIONS);
-      __publicField(this, "overrides", EMPTY_OVERRIDES);
-      __publicField(this, "scenarios", resolveScenarios(EMPTY_OVERRIDES));
+      __publicField(this, "scenarios", SCENARIOS);
       __publicField(this, "current", "");
       __publicField(this, "appliedStart", "");
       __publicField(this, "width", 0);
@@ -5350,27 +5315,23 @@
       __publicField(this, "liveBox", null);
       __publicField(this, "liveFrame", null);
       __publicField(this, "timers", []);
-      /** Підпис того, що впливає на вміст картки: без змін перемальовуємо лише розмір живого прикладу. */
+      /** Що впливає на вміст картки: без змін лише підганяємо розмір демонстрації. */
       __publicField(this, "cardSig", "");
       this.root = h("div", "dlh");
       host.appendChild(this.root);
-      this.side = h("div", "dlh-side");
+      const side = h("div", "dlh-side");
       this.searchInput = h("input", "dlh-search");
       this.searchInput.type = "search";
       this.searchInput.placeholder = HELP_TEXT.search;
       this.searchInput.addEventListener("input", () => this.renderNav());
       this.nav = h("div", "dlh-nav");
-      this.side.append(this.searchInput, this.nav);
-      this.top = h("div", "dlh-top");
+      side.append(this.searchInput, this.nav, h("div", "dlh-side-note", HELP_TEXT.sideNote));
+      const top = h("div", "dlh-top");
       this.select = h("select", "dlh-select");
       this.select.addEventListener("change", () => this.show(this.select.value));
-      this.top.append(this.select);
+      top.append(this.select);
       this.main = h("div", "dlh-main");
-      this.lightbox = h("div", "dlh-lightbox");
-      this.lightbox.addEventListener("click", () => {
-        this.lightbox.style.display = "none";
-      });
-      this.root.append(this.side, h("div", "dlh-body", this.top, this.main), this.lightbox);
+      this.root.append(side, h("div", "dlh-body", top, this.main));
     }
     setOptions(opt) {
       this.opt = opt;
@@ -5383,10 +5344,6 @@
         if (id) this.current = id;
       }
     }
-    setOverrides(ov) {
-      this.overrides = ov;
-      this.scenarios = resolveScenarios(ov);
-    }
     resize(width, height) {
       this.width = width;
       this.height = height;
@@ -5395,41 +5352,19 @@
       this.root.classList.toggle("dlh-narrow", width < NARROW);
     }
     render() {
-      if (!this.scenarios.some((s2) => s2.id === this.current)) this.current = this.scenarios.length ? this.scenarios[0].id : "";
+      if (!this.scenarios.some((s2) => s2.id === this.current)) this.current = this.scenarios[0].id;
       const o = this.opt;
-      const sig = [
-        this.current,
-        o.showKeys,
-        o.accent,
-        o.frameHeight,
-        o.sidebarWidth,
-        o.fontSize,
-        this.width < NARROW,
-        this.overrides.images.size,
-        this.overridesSig()
-      ].join("|");
-      if (sig === this.cardSig && this.renderer && this.liveBox) {
-        this.renderer.resize(Math.max(320, this.liveBox.clientWidth), this.liveFrame.height || o.frameHeight);
-        this.renderer.render(false);
-        return;
-      }
+      const sig = [this.current, o.accent, o.sidebarWidth, o.fontSize, this.width, this.height].join("|");
+      if (sig === this.cardSig) return;
       this.cardSig = sig;
       this.renderNav();
       this.renderCard();
-    }
-    overridesSig() {
-      let n = 0;
-      this.overrides.images.forEach((v, k) => {
-        n += v.length + k.length;
-      });
-      return String(n);
     }
     show(id) {
       if (id === this.current) return;
       this.current = id;
       this.cardSig = "";
-      this.renderNav();
-      this.renderCard();
+      this.render();
       this.main.scrollTop = 0;
     }
     // ---------- навігація ----------
@@ -5481,15 +5416,15 @@
       card.append(h("div", "dlh-crumb", sc.group));
       card.append(h("h2", "dlh-title", rich(sc.title)));
       if (sc.intro) card.append(h("p", "dlh-intro", rich(sc.intro)));
-      const hasFrame = !!sc.image || !!sc.frame;
       const cols = h("div", "dlh-cols");
       if (sc.steps.length) {
-        const ol = h("ol", "dlh-steps");
-        sc.steps.forEach((st) => ol.append(h("li", void 0, rich(st))));
-        cols.append(ol);
+        const list = h(sc.bullets ? "ul" : "ol", sc.bullets ? "dlh-bullets" : "dlh-steps");
+        sc.steps.forEach((st) => list.append(h("li", void 0, rich(st))));
+        cols.append(list);
       }
       card.append(cols);
-      if (hasFrame) card.append(this.frameEl(sc));
+      const fig = sc.frame ? this.frameEl(sc) : null;
+      if (fig) card.append(fig);
       if (sc.tip) card.append(h("div", "dlh-tip", h("strong", void 0, HELP_TEXT.tipTitle + ". "), rich(sc.tip)));
       const pager = h("div", "dlh-pager");
       const prev = this.scenarios[idx - 1], next = this.scenarios[idx + 1];
@@ -5505,67 +5440,53 @@
       }
       card.append(pager);
       this.main.append(card);
-      if (this.liveFrame) this.startLive();
+      if (this.liveFrame && fig) this.startLive(this.frameHeight(card, fig));
+    }
+    /** Висота демонстрації: усе, що лишилося у видимій частині картки, у межах MIN_FRAME…MAX_FRAME. */
+    frameHeight(card, fig) {
+      const cs = window.getComputedStyle(this.main);
+      const avail = this.main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const rest = card.offsetHeight;
+      return Math.max(MIN_FRAME, Math.min(MAX_FRAME, Math.floor(avail - rest - 2)));
     }
     frameEl(sc) {
       const wrap = h("figure", "dlh-figure");
       const box = h("div", "dlh-frame");
-      let kindLabel = "";
-      if (sc.image) {
-        kindLabel = HELP_TEXT.ownImage;
-        const img = h("img", "dlh-img");
-        img.alt = sc.title;
-        img.title = HELP_TEXT.zoomHint;
-        img.addEventListener("error", () => {
-          clear(box);
-          box.append(h("div", "dlh-warn", HELP_TEXT.imageError(sc.id)));
-        });
-        img.addEventListener("click", () => this.openLightbox(img.src));
-        img.src = sc.image;
-        box.append(img);
-        box.classList.add("dlh-frame-img");
-      } else if (sc.frame.kind === "live") {
-        kindLabel = HELP_TEXT.live;
+      if (sc.frame.kind === "live") {
         const live = h("div", "dlh-live");
         const reset = h("button", "dlh-reset", "\u21BA " + HELP_TEXT.reset);
         reset.title = HELP_TEXT.resetHint;
+        const frame = sc.frame;
         reset.addEventListener("click", () => {
+          const hgt = this.renderer ? live.clientHeight : MIN_FRAME;
           this.disposeLive();
-          this.liveFrame = sc.frame;
+          this.liveFrame = frame;
           this.liveBox = live;
-          this.startLive();
+          this.startLive(hgt);
         });
-        const badge = h("span", "dlh-livebadge", "\u25CF " + HELP_TEXT.liveBadge);
-        if (this.opt.showKeys) badge.append(h("span", "dlh-livekey", ` \xB7 ${HELP_TEXT.key}: `, h("strong", void 0, sc.id)));
-        wrap.append(h("div", "dlh-livebar", badge, reset));
+        wrap.append(h(
+          "div",
+          "dlh-livebar",
+          h("span", "dlh-livebadge", HELP_TEXT.demoBadge, h("span", "dlh-livenote", " \xB7 " + HELP_TEXT.demoNote)),
+          reset
+        ));
         box.append(live);
         box.classList.add("dlh-frame-live");
         this.liveBox = live;
         this.liveFrame = sc.frame;
       } else {
-        kindLabel = HELP_TEXT.builtIn;
-        box.append(drawSchematic(sc.frame.draw, { overrides: this.overrides, scenarios: this.scenarios, accent: this.opt.accent }));
+        box.append(drawSchematic(sc.frame.draw, { accent: this.opt.accent }));
       }
-      if (this.opt.showKeys && kindLabel !== HELP_TEXT.live) box.append(h("div", "dlh-keytag", `${HELP_TEXT.key}: `, h("strong", void 0, sc.id), ` \xB7 ${kindLabel}`));
       wrap.append(box);
-      const caption = sc.image ? "" : sc.frame && sc.frame.kind === "live" ? sc.caption || LIVE_CAPTION : sc.caption;
-      if (caption) wrap.append(h("figcaption", "dlh-caption", rich(caption)));
+      if (sc.caption) wrap.append(h("figcaption", "dlh-caption", rich(sc.caption)));
       return wrap;
     }
-    openLightbox(src) {
-      clear(this.lightbox);
-      const img = h("img");
-      img.src = src;
-      this.lightbox.append(img);
-      this.lightbox.style.display = "flex";
-    }
-    // ---------- живий приклад ----------
-    startLive() {
+    // ---------- демонстрація ----------
+    startLive(height) {
       const f = this.liveFrame, box = this.liveBox;
       if (!f || !box) return;
       clear(box);
-      const hgt = f.height || this.opt.frameHeight;
-      const w = Math.max(320, box.clientWidth || this.mainWidth() - 2);
+      const w = Math.max(300, box.clientWidth);
       const r = new LineageRenderer(box, { ...LIVE_SETTINGS, ...f.settings || {} }, {
         onStateChange: () => void 0,
         onSelect: () => void 0,
@@ -5573,7 +5494,7 @@
       });
       r.setGraph(sampleGraph(f.sample));
       r.setState({ ...BASE_STATE, ...f.state, schemas: (f.state.schemas || []).slice() });
-      r.resize(w, hgt);
+      r.resize(w, height);
       r.render(true);
       this.renderer = r;
       const after = (ms, fn) => {
@@ -5619,29 +5540,18 @@
       this.liveBox = null;
       this.liveFrame = null;
     }
-    mainWidth() {
-      const side = this.width < NARROW ? 0 : this.opt.sidebarWidth;
-      return Math.min(1e3, this.width - side - 48);
-    }
   };
 
   // demo/demo.ts
   var params = new URLSearchParams(location.search);
   var root = document.getElementById("app");
   var view = new HelpView(root);
-  view.setOptions({ ...DEFAULT_OPTIONS, showKeys: params.get("keys") === "1", startSection: params.get("s") || "" });
-  if (params.get("own") === "1") {
-    const svg2 = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360"><rect width="900" height="360" fill="#EEF2F7"/><text x="450" y="170" font-family="Segoe UI,Arial" font-size="28" text-anchor="middle" fill="#5C6B7A">\u0412\u0430\u0448 \u0441\u043A\u0440\u0456\u043D\u0448\u043E\u0442 \u0437 \u0440\u0435\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u0437\u0432\u0456\u0442\u0443</text><text x="450" y="210" font-family="Segoe UI,Arial" font-size="18" text-anchor="middle" fill="#8A8886">\u043A\u043B\u044E\u0447: impact</text></svg>`;
-    const b64 = btoa(unescape(encodeURIComponent(svg2)));
-    const half = Math.ceil(b64.length / 2);
-    const rows = [
-      { key: "impact", part: 1, image: b64.slice(half) },
-      { key: "impact", part: 0, image: b64.slice(0, half) },
-      { key: "impactt.png", image: b64 }
-    ];
-    view.setOverrides(buildOverrides(rows));
-  }
-  var size = () => view.resize(root.parentElement.clientWidth, window.innerHeight - 34);
+  view.setOptions({ ...DEFAULT_OPTIONS, startSection: params.get("s") || "" });
+  var size = () => {
+    const w = Number(params.get("w")) || root.parentElement.clientWidth;
+    const h2 = Number(params.get("h")) || window.innerHeight - 34;
+    view.resize(w, h2);
+  };
   size();
   view.render();
   window.addEventListener("resize", () => {
