@@ -986,7 +986,7 @@
   margin: 6px 0 8px;
   font-size: 12px;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .dwh-lineage .dl-etip-end {
   padding: 6px 8px;
@@ -1028,8 +1028,7 @@
 .dwh-lineage .dl-etip-id {
   font-weight: 600;
   font-size: 12px;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
   min-width: 0;
 }
 .dwh-lineage .dl-etip-meta {
@@ -1087,6 +1086,18 @@
 }
 .dwh-lineage .dl-etip-pair .dl-type-badge {
   margin-top: 1px;
+}
+.dwh-lineage .dl-mtable td.dl-mcell.dl-mfill {
+  background: var(--dl-cell-bg);
+}
+.dwh-lineage .dl-mtable tr.dl-mhover td.dl-mcell.dl-mfill {
+  background: linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.04)), var(--dl-cell-bg);
+}
+.dwh-lineage .dl-mtable td.dl-mcell.dl-mfill:hover {
+  background: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08)), var(--dl-cell-bg) !important;
+}
+.dwh-lineage .dl-mcell.dl-mwrite {
+  font-weight: 700;
 }
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
@@ -2094,7 +2105,7 @@
     matrixInfo: (p, o) => `\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440: ${p} \xB7 \u0442\u0430\u0431\u043B\u0438\u0446\u044C \u0456 views: ${o}`,
     matrixLimited: (p, tp, o, to) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${p} \u0437 ${tp} \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0456 ${o} \u0437 ${to} \u0442\u0430\u0431\u043B\u0438\u0446\u044C \u0456 views, \u043D\u0430\u0439\u0431\u0456\u043B\u044C\u0448 \u0437\u0430\u0434\u0456\u044F\u043D\u0456. \u0417\u043C\u0435\u043D\u0448\u0456\u0442\u044C \u0433\u043B\u0438\u0431\u0438\u043D\u0443 \u0430\u0431\u043E \u0441\u043A\u043E\u0440\u0438\u0441\u0442\u0430\u0439\u0442\u0435\u0441\u044F \u0444\u0456\u043B\u044C\u0442\u0440\u043E\u043C \u0442\u0438\u043F\u0456\u0432`,
     matrixEmpty: "\u0423 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443 \u0444\u043E\u043A\u0443\u0441\u0430 \u043D\u0435\u043C\u0430\u0454 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0437 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u044F\u043C\u0438 \u043D\u0430\u0434 \u0442\u0430\u0431\u043B\u0438\u0446\u044F\u043C\u0438 \u0447\u0438 views",
-    matrixLegend: "S \u0447\u0438\u0442\u0430\u043D\u043D\u044F \xB7 I insert \xB7 U update \xB7 D delete \xB7 TR truncate \xB7 M \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F \u0431\u0435\u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456\u0432",
+    matrixLegend: "\u0417\u0430\u043B\u0438\u0432\u043A\u0430: \u043A\u043E\u043B\u044C\u043E\u0440\u043E\u0432\u0430 \u2014 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F, \u0441\u0456\u0440\u0430 \u2014 \u043B\u0438\u0448\u0435 \u0447\u0438\u0442\u0430\u043D\u043D\u044F \xB7 S \u0447\u0438\u0442\u0430\u043D\u043D\u044F \xB7 I insert \xB7 U update \xB7 D delete \xB7 TR truncate \xB7 M \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F \u0431\u0435\u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456\u0432",
     corner: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2193 \xB7 \u043E\u0431'\u0454\u043A\u0442 \u2192",
     cellReads: "\u0447\u0438\u0442\u0430\u0454",
     cellModifies: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454"
@@ -2352,10 +2363,13 @@
           const bits = m.cells.get(cellKey(p, o));
           if (bits && this.host.edgeDeleted(p, o)) td.classList.add("dl-mdeleted");
           if (bits) {
+            const writes = (bits & ~OP.S) !== 0;
+            td.classList.add("dl-mfill", writes ? "dl-mwrite" : "dl-mread");
+            td.style.setProperty("--dl-cell-bg", writes ? tint(this.host.color("modify"), 0.14) : MATRIX_READ_BG);
             cellLabel(bits).split("\xB7").forEach((part, i) => {
               if (i) td.appendChild(document.createTextNode("\xB7"));
               const s = el("span", void 0, part);
-              s.style.color = part === "S" ? this.host.color("read") : this.host.color("modify");
+              s.style.color = part === "S" ? MATRIX_READ_TEXT : this.host.color("modify");
               td.appendChild(s);
             });
             this.host.bindTip(td, () => this.cellTip(p, o, bits));
@@ -2404,6 +2418,14 @@
       return box;
     }
   };
+  var MATRIX_READ_BG = "#F1F0EE";
+  var MATRIX_READ_TEXT = "#484644";
+  function tint(hex, alpha) {
+    const m = /^#?([0-9a-f]{6})$/i.exec((hex || "").trim());
+    if (!m) return `rgba(110, 86, 207, ${alpha})`;
+    const n = parseInt(m[1], 16);
+    return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${alpha})`;
+  }
   function shortName(id) {
     const clean = id.replace(/[[\]]/g, "");
     const i = clean.lastIndexOf(".");
@@ -3732,10 +3754,10 @@
         pair.classList.add("dl-etip-pair");
         pair.append(
           this.badge(src.type, "dl-type-badge dl-badge-sm"),
-          el2("span", "dl-etip-id", src.id),
+          this.breakable(src.id, "dl-etip-id"),
           el2("span", "dl-tip-muted", "\u2192"),
           this.badge(tgt.type, "dl-type-badge dl-badge-sm"),
-          el2("span", "dl-etip-id", tgt.id)
+          this.breakable(tgt.id, "dl-etip-id")
         );
         const kind = el2("span", "dl-tip-kind", UI_TEXT.kindName[e.kind] + (e.ops & WRITE_OPS ? " " + opsLabel(e.ops & ~OP.C) : "") + (e.deleted ? " \xB7 " + UI_TEXT.tipDeleted : ""));
         kind.style.borderColor = this.keyColor(this.edgeKey(e));
@@ -3755,7 +3777,7 @@
       const lv = this.lin ? this.lin.level.get(id) : void 0;
       if (lv !== void 0) top.appendChild(el2("span", lv === 0 ? "dl-etip-level dl-etip-focus" : "dl-etip-level", UI_TEXT.eLevel(lv)));
       const name = el2("div", "dl-etip-name");
-      name.append(this.badge(n.type, "dl-type-badge dl-badge-sm"), el2("span", "dl-etip-id", n.id));
+      name.append(this.badge(n.type, "dl-type-badge dl-badge-sm"), this.breakable(n.id, "dl-etip-id"));
       const meta = [UI_TEXT.typeName[n.type]];
       if (n.schema) meta.push(n.schema);
       if (n.sizeMb !== void 0) meta.push(fmtSize(n.sizeMb));
@@ -3763,6 +3785,15 @@
       if (n.deleted) sub.appendChild(el2("span", "dl-del-pill", UI_TEXT.tipDeleted));
       card.append(top, name, sub);
       return card;
+    }
+    /** Назва з місцями переносу після «.» і «_», щоб довгі імена ламались по частинах, а не посеред слова. */
+    breakable(text, cls, tag = "span") {
+      const e = el2(tag, cls);
+      text.split(/(?<=[._])/).forEach((part, i) => {
+        if (i) e.appendChild(document.createElement("wbr"));
+        e.appendChild(document.createTextNode(part));
+      });
+      return e;
     }
     /** Розшифровка LineageType: «TP — таблиця → процедура». */
     lineageText(code) {
@@ -3784,7 +3815,7 @@
       const alsoRead = e.kind === "write" && !!(e.ops & OP.S);
       const parts = e.kind === "write" ? UI_TEXT.eSentence.write(src.name, tgt.name, alsoRead) : e.kind === "read" ? UI_TEXT.eSentence.read(src.name, tgt.name) : e.kind === "dep" ? UI_TEXT.eSentence.dep(src.name, tgt.name) : UI_TEXT.eSentence.call(src.name, tgt.name, !!this.graph.callsReversed);
       const sentence = el2("div", "dl-etip-sentence");
-      sentence.append(el2("strong", void 0, parts[0]), document.createTextNode(parts[1]), el2("strong", void 0, parts[2]));
+      sentence.append(this.breakable(parts[0], "", "strong"), document.createTextNode(parts[1]), this.breakable(parts[2], "", "strong"));
       box.appendChild(sentence);
       const arrow = el2("div", "dl-etip-arrow");
       const line = el2("span", "dl-etip-line");
