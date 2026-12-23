@@ -874,6 +874,71 @@
   justify-content: flex-end;
   font-variant-numeric: tabular-nums;
 }
+.dwh-lineage .dl-node.dl-deleted {
+  opacity: 0.6;
+}
+.dwh-lineage .dl-node.dl-deleted .dl-node-border {
+  stroke-dasharray: 4 3;
+}
+.dwh-lineage .dl-node.dl-deleted text:not(.dl-type-letter) {
+  text-decoration: line-through;
+}
+.dwh-lineage .dl-hl .dl-node.dl-deleted.dl-lit {
+  opacity: 0.85;
+}
+.dwh-lineage .dl-edge.dl-edge-deleted {
+  stroke-opacity: 0.55;
+}
+.dwh-lineage .dl-del-btn.dl-on {
+  background: #A4262C;
+  border-color: #A4262C;
+  color: #FFFFFF;
+}
+.dwh-lineage .dl-del-pill {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #E8A9AC;
+  border-radius: 8px;
+  color: #A4262C;
+  background: #FDF3F4;
+  font-size: 10px;
+  line-height: 15px;
+  text-decoration: none;
+}
+.dwh-lineage .dl-tip-pill.dl-tip-pill-del {
+  color: #A4262C;
+  background: #FDF3F4;
+  border-color: #E8A9AC;
+}
+.dwh-lineage .dl-tip-deleted {
+  margin-top: 4px;
+  color: #A4262C;
+  font-size: 11px;
+}
+.dwh-lineage .dl-ldeleted .dl-lobj .dl-ltext {
+  text-decoration: line-through;
+  color: #8A8886;
+}
+.dwh-lineage .dl-llink-deleted .dl-lkind {
+  text-decoration: line-through;
+}
+.dwh-lineage .dl-mcell.dl-mdeleted {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.dwh-lineage .dl-search-deleted .dl-search-name {
+  text-decoration: line-through;
+  color: #8A8886;
+}
+.dwh-lineage .dl-legend-del {
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  border: 1.5px dashed #8A8886;
+  border-radius: 3px;
+  opacity: 0.8;
+}
 .dlh {
   --dlh-accent: #6E56CF;
   --dlh-side: 230px;
@@ -1458,6 +1523,7 @@
         "**LineageType** \u2014 \u0434\u0432\u0456 \u043B\u0456\u0442\u0435\u0440\u0438: \u0442\u0438\u043F Source \u0456 \u0442\u0438\u043F Target. `T` \u2014 \u0442\u0430\u0431\u043B\u0438\u0446\u044F, `V` \u2014 view, `P` \u2014 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430. \u041D\u0430\u043F\u0440\u0438\u043A\u043B\u0430\u0434, `TP`, `TV`, `PP`.",
         "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456 **flagselect \u2026 flagcall** (0 \u0430\u0431\u043E 1). \u0420\u044F\u0434\u043E\u043A `TP` \u0437 flaginsert, flagupdate, flagdelete \u0447\u0438 flagtruncate \u043E\u0437\u043D\u0430\u0447\u0430\u0454, \u0449\u043E \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 **\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454** \u0442\u0430\u0431\u043B\u0438\u0446\u044E, \u0456 \u0441\u0442\u0440\u0456\u043B\u043A\u0430 \u0439\u0434\u0435 \u0432\u0456\u0434 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0434\u043E \u0442\u0430\u0431\u043B\u0438\u0446\u0456.",
         "\u0417\u0430 \u0431\u0430\u0436\u0430\u043D\u043D\u044F\u043C \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0456\u0442\u044C \u043C\u0435\u0442\u0430\u0434\u0430\u043D\u0456: **\u0420\u044F\u0434\u043A\u0456\u0432 \u0443 Source / Target** \u0456 **\u0420\u043E\u0437\u043C\u0456\u0440 Source / Target, \u041C\u0411** \u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0446\u0456\u0454\u044E \xAB\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C\xBB, **\u0414\u0430\u0442\u0443 \u0437\u043C\u0456\u043D\u0438 \u0437\u0432'\u044F\u0437\u043A\u0443** \u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0446\u0456\u0454\u044E \xAB\u041E\u0441\u0442\u0430\u043D\u043D\u0454\xBB.",
+        "\u041F\u043E\u043B\u0435 **is deleted** (1 \u0430\u0431\u043E 0) \u043F\u043E\u0437\u043D\u0430\u0447\u0430\u0454 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0439 \u0437\u0432'\u044F\u0437\u043A\u0438. \u0412\u0456\u0437\u0443\u0430\u043B \u0437\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u0457\u0445 \u043F\u0440\u0438\u0445\u043E\u0432\u0443\u0454.",
         "\u041D\u0435 \u0444\u0456\u043B\u044C\u0442\u0440\u0443\u0439\u0442\u0435 \u0432\u0456\u0437\u0443\u0430\u043B \u0441\u043B\u0430\u0439\u0441\u0435\u0440\u0430\u043C\u0438 \u0437\u0430 Source \u0447\u0438 Target: \u0456\u043D\u0430\u043A\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043E\u0431\u0456\u0440\u0432\u0443\u0442\u044C\u0441\u044F \u043D\u0430 \u043F\u0435\u0440\u0448\u043E\u043C\u0443 \u0440\u0456\u0432\u043D\u0456."
       ],
       tip: "\u042F\u043A\u0449\u043E \u0440\u044F\u0434\u043A\u0456\u0432 \u0431\u0456\u043B\u044C\u0448\u0435 30 000, \u0432\u0456\u0437\u0443\u0430\u043B \u0434\u043E\u0432\u0430\u043D\u0442\u0430\u0436\u0443\u0454 \u0457\u0445 \u0447\u0430\u0441\u0442\u0438\u043D\u0430\u043C\u0438. \u0414\u043B\u044F \u0441\u043E\u0442\u0435\u043D\u044C \u0442\u0438\u0441\u044F\u0447 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 \u043A\u0440\u0430\u0449\u0435 \u0430\u0433\u0440\u0435\u0433\u0443\u0432\u0430\u0442\u0438 \u0434\u0430\u043D\u0456 \u0449\u0435 \u0432 SQL: \u043E\u0434\u0438\u043D \u0440\u044F\u0434\u043E\u043A \u043D\u0430 \u043F\u0430\u0440\u0443 Source, Target \u0456 LineageType.",
@@ -1573,16 +1639,18 @@
     {
       id: "filters",
       group: "\u0424\u0456\u043B\u044C\u0442\u0440\u0438 \u0439 \u0432\u0438\u0433\u043B\u044F\u0434\u0438",
-      title: "\u0424\u0456\u043B\u044C\u0442\u0440\u0438 \u0442\u0438\u043F\u0456\u0432 \u0456 \u0441\u0445\u0435\u043C",
+      title: "\u0424\u0456\u043B\u044C\u0442\u0440\u0438 \u0442\u0438\u043F\u0456\u0432, \u0441\u0445\u0435\u043C \u0456 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0445",
       intro: "\u0424\u0456\u043B\u044C\u0442\u0440\u0438 \u0434\u043E\u043F\u043E\u043C\u0430\u0433\u0430\u044E\u0442\u044C \u0437\u043E\u0441\u0435\u0440\u0435\u0434\u0438\u0442\u0438\u0441\u044F \u043D\u0430 \u043F\u043E\u0442\u0440\u0456\u0431\u043D\u0456\u0439 \u0447\u0430\u0441\u0442\u0438\u043D\u0456 DWH, \u043D\u0435 \u0437\u043C\u0456\u043D\u044E\u044E\u0447\u0438 \u0434\u0430\u043D\u0438\u0445 \u0437\u0432\u0456\u0442\u0443.",
       steps: [
         "**T \xB7 V \xB7 P** \u2014 \u0442\u0438\u043F\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432. \u0414\u0456\u044E\u0442\u044C \u043D\u0430 \u043F\u043E\u0448\u0443\u043A, \u0441\u043F\u0438\u0441\u043E\u043A \u0456 \u043C\u0430\u0442\u0440\u0438\u0446\u044E; \u0445\u043E\u0447\u0430 \u0431 \u043E\u0434\u0438\u043D \u0442\u0438\u043F \u043B\u0438\u0448\u0430\u0454\u0442\u044C\u0441\u044F \u0443\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u0438\u043C.",
         "**\u0421\u0445\u0435\u043C\u0438 \u25BE** \u2014 \u043C\u043D\u043E\u0436\u0438\u043D\u043D\u0438\u0439 \u0432\u0438\u0431\u0456\u0440 \u0441\u0445\u0435\u043C \u0437 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044E \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0443 \u043A\u043E\u0436\u043D\u0456\u0439. \u0404 \u043F\u043E\u0448\u0443\u043A \u0441\u0445\u0435\u043C\u0438, \xAB\u0423\u0441\u0456 \u0441\u0445\u0435\u043C\u0438\xBB \u0456 \xAB\u041E\u0431\u0440\u0430\u0442\u0438 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u0456\xBB.",
         "\u041D\u0430 \u0433\u0440\u0430\u0444\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0456\u043D\u0448\u0438\u0445 \u0441\u0445\u0435\u043C **\u043F\u0440\u0438\u0433\u043B\u0443\u0448\u0435\u043D\u043E**, \u0430 \u043D\u0435 \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E, \u0449\u043E\u0431 \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A \u043D\u0435 \u0440\u043E\u0437\u0440\u0438\u0432\u0430\u0432\u0441\u044F. \u0424\u043E\u043A\u0443\u0441 \u043D\u0435 \u043F\u0440\u0438\u0433\u043B\u0443\u0448\u0443\u0454\u0442\u044C\u0441\u044F \u043D\u0456\u043A\u043E\u043B\u0438.",
-        "\u041A\u043E\u043B\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0430 \u0437\u0433\u043E\u0440\u0442\u0430\u0454\u0442\u044C\u0441\u044F \u0432 \xAB+N \u0449\u0435\xBB, \u043F\u0435\u0440\u0448\u0438\u043C\u0438 \u043B\u0438\u0448\u0430\u044E\u0442\u044C\u0441\u044F \u043E\u0431'\u0454\u043A\u0442\u0438 \u043E\u0431\u0440\u0430\u043D\u0438\u0445 \u0441\u0445\u0435\u043C."
+        "\u041A\u043E\u043B\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0430 \u0437\u0433\u043E\u0440\u0442\u0430\u0454\u0442\u044C\u0441\u044F \u0432 \xAB+N \u0449\u0435\xBB, \u043F\u0435\u0440\u0448\u0438\u043C\u0438 \u043B\u0438\u0448\u0430\u044E\u0442\u044C\u0441\u044F \u043E\u0431'\u0454\u043A\u0442\u0438 \u043E\u0431\u0440\u0430\u043D\u0438\u0445 \u0441\u0445\u0435\u043C.",
+        "**\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456** \u2014 \u043A\u043D\u043E\u043F\u043A\u0430 \u0437'\u044F\u0432\u043B\u044F\u0454\u0442\u044C\u0441\u044F, \u044F\u043A\u0449\u043E \u043F\u0456\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u043F\u043E\u043B\u0435 is deleted. \u0417\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0445 \u043D\u0435\u043C\u0430\u0454 \u043D\u0456 \u043D\u0430 \u0433\u0440\u0430\u0444\u0456, \u043D\u0456 \u0432 \u043F\u043E\u0448\u0443\u043A\u0443. \u0423\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u0430 \u043A\u043D\u043E\u043F\u043A\u0430 \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u0457\u0445 \u043D\u0430\u043F\u0456\u0432\u043F\u0440\u043E\u0437\u043E\u0440\u0438\u043C\u0438, \u0437 \u043F\u0443\u043D\u043A\u0442\u0438\u0440\u043D\u043E\u044E \u0440\u0430\u043C\u043A\u043E\u044E \u0439 \u0437\u0430\u043A\u0440\u0435\u0441\u043B\u0435\u043D\u043E\u044E \u043D\u0430\u0437\u0432\u043E\u044E."
       ],
       tip: "\u041E\u0431\u0440\u0430\u043D\u0456 \u0441\u0445\u0435\u043C\u0438 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u044E\u0442\u044C\u0441\u044F \u0443 \u0437\u0432\u0456\u0442\u0456; \u0457\u0445 \u043C\u043E\u0436\u043D\u0430 \u0442\u0430\u043A\u043E\u0436 \u0432\u043F\u0438\u0441\u0430\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 \u043A\u043E\u043C\u0443 \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F.",
-      frame: { kind: "live", sample: "dwh", state: { focus: "dw.FactSales", up: 2, down: 2, schemas: ["dw"] }, spot: [".dl-schema > .dl-btn", ".dl-type-filter"] }
+      frame: { kind: "live", sample: "dwh", state: { focus: "dw.FactSales", up: 2, down: 2, schemas: ["dw"], showDeleted: true }, spot: [".dl-schema > .dl-btn", ".dl-del-btn"] },
+      caption: "\u0416\u0438\u0432\u0438\u0439 \u043F\u0440\u0438\u043A\u043B\u0430\u0434: \u043E\u0431\u0440\u0430\u043D\u043E \u0441\u0445\u0435\u043C\u0443 dw \u0456 \u0432\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E \xAB\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456\xBB \u2014 dw.vw_Sales_Legacy \u0456 rpt.vw_Exec_Old \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u044F\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456."
     },
     {
       id: "list",
@@ -1631,7 +1699,7 @@
       intro: "\u0423\u0441\u0435, \u0449\u043E \u0437\u043C\u0456\u043D\u044E\u0454\u0442\u044C\u0441\u044F \u043A\u043D\u043E\u043F\u043A\u0430\u043C\u0438 \u0443 \u0432\u0456\u0437\u0443\u0430\u043B\u0456, \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044C\u0441\u044F \u0443 \u0437\u0432\u0456\u0442\u0456. \u0417\u043D\u0430\u0447\u0435\u043D\u043D\u044F \u0437\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u0434\u043B\u044F \u0441\u0442\u043E\u0440\u0456\u043D\u043A\u0438 \u0437\u0430\u0434\u0430\u044E\u0442\u044C\u0441\u044F \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F.",
       steps: [
         "**\u0413\u043B\u0438\u0431\u0438\u043D\u0430 \u0442\u0430 \u0444\u043E\u043A\u0443\u0441**: \u0432\u0438\u0433\u043B\u044F\u0434, \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0433\u043E\u0440\u0443 \u0456 \u0432\u043D\u0438\u0437, \xAB\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456\xBB, \u043B\u0456\u043C\u0456\u0442 \u043A\u043E\u043B\u043E\u043D\u043A\u0438, \u0437\u0430\u043F\u043E\u0431\u0456\u0436\u043D\u0438\u043A, \u0441\u0445\u0435\u043C\u0438, \u043E\u0431'\u0454\u043A\u0442 \u0443 \u0444\u043E\u043A\u0443\u0441\u0456.",
-        "**\u041E\u043F\u0435\u0440\u0430\u0446\u0456\u0457**: \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u043F\u0456\u0434\u043F\u0438\u0441\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439, \u0440\u043E\u0437\u0432\u043E\u0440\u043E\u0442 \u0437\u0430\u043F\u0438\u0441\u0443 \u0432 \u0440\u044F\u0434\u043A\u0430\u0445 TP, \u0432\u0438\u043A\u043B\u0438\u043A\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0442\u0430 \u0457\u0445\u043D\u0456\u0439 \u043D\u0430\u043F\u0440\u044F\u043C\u043E\u043A.",
+        "**\u041E\u043F\u0435\u0440\u0430\u0446\u0456\u0457**: \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u043F\u043E\u043A\u0430\u0437 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0445 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u043F\u0456\u0434\u043F\u0438\u0441\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439, \u0440\u043E\u0437\u0432\u043E\u0440\u043E\u0442 \u0437\u0430\u043F\u0438\u0441\u0443 \u0432 \u0440\u044F\u0434\u043A\u0430\u0445 TP, \u0432\u0438\u043A\u043B\u0438\u043A\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0442\u0430 \u0457\u0445\u043D\u0456\u0439 \u043D\u0430\u043F\u0440\u044F\u043C\u043E\u043A.",
         "**\u041A\u043E\u043B\u044C\u043E\u0440\u0438**: \u0442\u0438\u043F\u0438 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u0440\u0430\u043C\u043A\u0430 \u0444\u043E\u043A\u0443\u0441\u0430 \u0456 \u0447\u043E\u0442\u0438\u0440\u0438 \u0432\u0438\u0434\u0438 \u0441\u0442\u0440\u0456\u043B\u043E\u043A.",
         "**\u0420\u043E\u0437\u043A\u043B\u0430\u0434\u043A\u0430**: \u0440\u043E\u0437\u043C\u0456\u0440\u0438 \u0432\u0443\u0437\u043B\u0456\u0432 \u0456 \u0432\u0456\u0434\u0441\u0442\u0430\u043D\u0456, \u0448\u0440\u0438\u0444\u0442, \u0441\u0445\u0435\u043C\u0430, \u0440\u044F\u0434\u043A\u0438 \u0439 \u0440\u043E\u0437\u043C\u0456\u0440 \u043D\u0430 \u0432\u0443\u0437\u043B\u0430\u0445, \u043B\u0435\u0433\u0435\u043D\u0434\u0430, \u0448\u0432\u0438\u0434\u043A\u0456\u0441\u0442\u044C \u043C\u0430\u0441\u0448\u0442\u0430\u0431\u0443\u0432\u0430\u043D\u043D\u044F."
       ],
@@ -1887,6 +1955,9 @@
     let hasRowCounts = false;
     let hasSizes = false;
     let hasModified = false;
+    let hasDeleted = false;
+    const aliveNodes = /* @__PURE__ */ new Set();
+    let deletedNow = false;
     const ensure = (id, t) => {
       let n = nodes.get(id);
       if (!n) {
@@ -1909,8 +1980,10 @@
       if (!e) {
         const ne = { source: from.id, target: to.id, kind, ops, lineageType: code };
         if (mod !== void 0) ne.modified = mod;
+        if (deletedNow) ne.deleted = true;
         edges.set(key, ne);
       } else {
+        if (!deletedNow) delete e.deleted;
         e.ops |= ops;
         if (mod !== void 0 && (e.modified === void 0 || mod > e.modified)) e.modified = mod;
         if (KIND_PRIORITY[kind] > KIND_PRIORITY[e.kind]) e.kind = kind;
@@ -1938,6 +2011,12 @@
       };
       setSize(s2, r.sourceSizeMb);
       setSize(t, r.targetSizeMb);
+      deletedNow = !!r.deleted;
+      if (deletedNow) hasDeleted = true;
+      else {
+        aliveNodes.add(s2.id);
+        aliveNodes.add(t.id);
+      }
       modifiedNow = r.modified !== void 0 && isFinite(r.modified) ? r.modified : void 0;
       if (modifiedNow !== void 0) hasModified = true;
       s2.rows.push(r.rowIndex);
@@ -1963,7 +2042,22 @@
       }
     }
     mergeReadIntoWrite(nodes, edges);
-    return { nodes, edges, hasOps, hasRowCounts, hasSizes, hasModified };
+    const g = { nodes, edges, hasOps, hasRowCounts, hasSizes, hasModified };
+    if (hasDeleted) {
+      g.hasDeleted = true;
+      nodes.forEach((n) => {
+        if (!aliveNodes.has(n.id)) n.deleted = true;
+      });
+      let alive = null;
+      g.withoutDeleted = () => {
+        if (!alive) {
+          alive = buildGraph(rows.filter((r) => !r.deleted), opt);
+          alive.hasDeleted = true;
+        }
+        return alive;
+      };
+    }
+    return g;
   }
   function mergeReadIntoWrite(nodes, edges) {
     edges.forEach((w) => {
@@ -1973,6 +2067,7 @@
       if (!r || r.kind !== "read") return;
       w.ops |= r.ops | OP.S;
       if (r.modified !== void 0 && (w.modified === void 0 || r.modified > w.modified)) w.modified = r.modified;
+      if (!r.deleted) delete w.deleted;
       edges.delete(backKey);
       nodes.get(r.source).children.delete(r.target);
       nodes.get(r.target).parents.delete(r.source);
@@ -2082,7 +2177,15 @@
       nodes.get(e.source).children.add(e.target);
       nodes.get(e.target).parents.add(e.source);
     });
-    return { nodes, edges, hasOps: g.hasOps, hasRowCounts: g.hasRowCounts, hasSizes: g.hasSizes, hasModified: g.hasModified };
+    return {
+      nodes,
+      edges,
+      hasOps: g.hasOps,
+      hasRowCounts: g.hasRowCounts,
+      hasSizes: g.hasSizes,
+      hasModified: g.hasModified,
+      hasDeleted: g.hasDeleted
+    };
   }
   function inFillChain(fill, id) {
     const n = fill.nodes.get(id);
@@ -2226,7 +2329,17 @@
   }
   var DAY = 864e5;
   var NOW = new Date(2026, 11, 22, 6, 30).getTime();
-  var demoRows = DEMO_EDGES.map(([source, target, lineageType, f], rowIndex) => ({
+  var DELETED_EDGES = [
+    ["stg.Orders_Old", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.FactSales", "dw.vw_Sales_Legacy", "TV", "s"],
+    ["dw.vw_Sales_Legacy", "rpt.vw_Exec_Old", "VV", "s"],
+    ["stg.Currency", "mart.usp_Build_SalesAgg", "TP", "s"]
+  ];
+  var ALL_EDGES = [
+    ...DEMO_EDGES.map(([a, b, c, d]) => [a, b, c, d, false]),
+    ...DELETED_EDGES.map(([a, b, c, d]) => [a, b, c, d, true])
+  ];
+  var demoRows = ALL_EDGES.map(([source, target, lineageType, f, deleted], rowIndex) => ({
     source,
     target,
     lineageType,
@@ -2237,7 +2350,8 @@
     sourceSizeMb: demoSizeMb(source, lineageType[0]),
     targetSizeMb: demoSizeMb(target, lineageType[1]),
     // свіжі модифікації — нічне завантаження; читання й залежності — давніші зміни коду
-    modified: NOW - (/[iudt]/.test(f) ? hash(source + target) % 3 * DAY : (5 + hash(source + target) % 300) * DAY)
+    modified: NOW - (/[iudt]/.test(f) ? hash(source + target) % 3 * DAY : (5 + hash(source + target) % 300) * DAY),
+    deleted
   }));
 
   // src/samples.ts
@@ -2285,6 +2399,7 @@
       ["Source", "Source", true],
       ["Target", "Target", true],
       ["LineageType", "LineageType", true],
+      ["is deleted", "is_deleted", false],
       ["flagselect \u2026 flagcall", "Sum of flagselect, flaginsert, flagupdate, flagdelete, flagtruncate, flagcall", false],
       ["\u0420\u044F\u0434\u043A\u0456\u0432 \u0443 Source / Target", "Max of SourceRows \xB7 Max of TargetRows", false],
       ["\u0420\u043E\u0437\u043C\u0456\u0440 Source / Target, \u041C\u0411", "Max of SourceSizeMb \xB7 Max of TargetSizeMb", false],
@@ -2402,6 +2517,7 @@
       ]],
       ["\u041E\u043F\u0435\u0440\u0430\u0446\u0456\u0457", [
         ["\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457", "\u0432\u0438\u043C\u043A."],
+        ["\u041F\u043E\u043A\u0430\u0437\u0443\u0432\u0430\u0442\u0438 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438", "\u0432\u0438\u043C\u043A."],
         ["\u041F\u0456\u0434\u043F\u0438\u0441\u0438 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439", "\u0443\u0432\u0456\u043C\u043A."],
         ["\u0417\u0430\u043F\u0438\u0441 \u0443 \u0440\u044F\u0434\u043A\u0443 TP: \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F", "\u0443\u0432\u0456\u043C\u043A."],
         ["\u0412\u0440\u0430\u0445\u043E\u0432\u0443\u0432\u0430\u0442\u0438 \u0432\u0438\u043A\u043B\u0438\u043A\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440", "\u0443\u0432\u0456\u043C\u043A."],
@@ -2873,6 +2989,7 @@
         const e = level < 0 ? g.edges.get(edgeKey(id, via[0])) : g.edges.get(edgeKey(via[0], id));
         if (e) {
           link = { kind: e.kind, ops: e.ops };
+          if (e.deleted) link.deleted = true;
           modified = e.modified;
         }
       }
@@ -2889,6 +3006,7 @@
       };
       if (n.rowCount !== void 0) row.rowCount = n.rowCount;
       if (n.sizeMb !== void 0) row.sizeMb = n.sizeMb;
+      if (n.deleted) row.deleted = true;
       if (modified !== void 0) row.modified = modified;
       rows.push(row);
     });
@@ -3081,6 +3199,8 @@
     colSize: "\u0420\u043E\u0437\u043C\u0456\u0440",
     colModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
     cellModified: "\u0437\u043C\u0456\u043D\u0435\u043D\u043E",
+    deleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
+    deletedLink: "\u0437\u0432'\u044F\u0437\u043E\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
     focus: "\u0444\u043E\u043A\u0443\u0441",
     levelLabel: (lv) => lv === 0 ? "\u0444\u043E\u043A\u0443\u0441" : (lv > 0 ? "+" : "\u2212") + Math.abs(lv),
     groupLabel: (lv, n) => lv === 0 ? "\u0424\u043E\u043A\u0443\u0441" : `${lv < 0 ? "\u0414\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0417\u0430\u043B\u0435\u0436\u043D\u0456"} \xB7 ${lv > 0 ? "+" : "\u2212"}${Math.abs(lv)} \xB7 ${objects(n)}`,
@@ -3236,9 +3356,11 @@
       const row = el("div", "dl-lrow");
       if (r.level === 0) row.classList.add("dl-lfocus");
       if (this.host.isSelected(r.id)) row.classList.add("dl-lselected");
+      if (r.deleted) row.classList.add("dl-ldeleted");
       row.appendChild(el("div", "dl-lcell dl-lmuted", TABLE_TEXT.levelLabel(r.level)));
       const obj = el("div", "dl-lcell dl-lobj");
       obj.append(this.host.badge(r.type, "dl-type-badge dl-badge-sm"), el("span", "dl-ltext", r.id));
+      if (r.deleted) obj.appendChild(el("span", "dl-del-pill", TABLE_TEXT.deleted));
       this.host.bindTip(obj, () => this.host.nodeTip(r.id));
       row.appendChild(obj);
       const via = el("div", "dl-lcell dl-lvia");
@@ -3264,6 +3386,10 @@
         const k = el("span", "dl-lkind", TABLE_TEXT.kind[r.link.kind]);
         k.style.color = this.host.color(key);
         link.appendChild(k);
+        if (r.link.deleted && !r.deleted) {
+          link.classList.add("dl-llink-deleted");
+          k.title = TABLE_TEXT.deletedLink;
+        }
         const w = r.link.ops & WRITE_OPS;
         if (w || r.link.kind === "write" && r.link.ops & OP.S) {
           const pill = el("span", "dl-tip-ops", opsLabel(r.link.ops & ~OP.C));
@@ -3347,6 +3473,7 @@
         m.objects.forEach((o, ci) => {
           const td = el("td", "dl-mcell");
           const bits = m.cells.get(cellKey(p, o));
+          if (bits && this.host.edgeDeleted(p, o)) td.classList.add("dl-mdeleted");
           if (bits) {
             cellLabel(bits).split("\xB7").forEach((part, i) => {
               if (i) td.appendChild(document.createTextNode("\xB7"));
@@ -3396,6 +3523,7 @@
       box.append(line(o));
       const mod = this.host.edgeModified(p, o);
       if (mod !== void 0) box.appendChild(el("div", "dl-tip-muted", `${TABLE_TEXT.cellModified}: ${fmtDate(mod)} \xB7 ${fmtAgo(mod)}`));
+      if (this.host.edgeDeleted(p, o)) box.appendChild(el("div", "dl-tip-deleted", TABLE_TEXT.deletedLink));
       return box;
     }
   };
@@ -3448,6 +3576,13 @@
     promptBody: (n, e) => `\u041F\u043E\u0447\u043D\u0456\u0442\u044C \u0432\u0432\u043E\u0434\u0438\u0442\u0438 \u043D\u0430\u0437\u0432\u0443 \u0442\u0430\u0431\u043B\u0438\u0446\u0456, view \u0447\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0432 \u043F\u043E\u043B\u0456 \u043F\u043E\u0448\u0443\u043A\u0443 \u0432\u0433\u043E\u0440\u0456 \u043B\u0456\u0432\u043E\u0440\u0443\u0447 \u0456 \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044C \u0457\u0457 \u0437\u0456 \u0441\u043F\u0438\u0441\u043A\u0443. \u041A\u043D\u043E\u043F\u043A\u0438 T / V / P \u043F\u043E\u0440\u0443\u0447 \u0437\u0432\u0443\u0436\u0443\u044E\u0442\u044C \u043F\u043E\u0448\u0443\u043A \u0437\u0430 \u0442\u0438\u043F\u043E\u043C. \u0423 \u0434\u0430\u043D\u0438\u0445 ${n} ${plural3(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")} \u0456 ${e} ${plural3(e, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}.`,
     notFoundTitle: (id) => `\u041E\u0431'\u0454\u043A\u0442 \xAB${id}\xBB \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E \u0432 \u0434\u0430\u043D\u0438\u0445`,
     notFoundBody: "\u041C\u043E\u0436\u043B\u0438\u0432\u043E, \u0439\u043E\u0433\u043E \u043F\u0440\u0438\u0431\u0440\u0430\u043D\u043E \u0444\u0456\u043B\u044C\u0442\u0440\u043E\u043C \u0437\u0432\u0456\u0442\u0443 \u0430\u0431\u043E \u043F\u0435\u0440\u0435\u0439\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u043E. \u041E\u0431\u0435\u0440\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0443 \u043F\u043E\u043B\u0456 \u043F\u043E\u0448\u0443\u043A\u0443 \u0432\u0433\u043E\u0440\u0456 \u043B\u0456\u0432\u043E\u0440\u0443\u0447.",
+    deletedFocusTitle: (id) => `\u041E\u0431'\u0454\u043A\u0442 \xAB${id}\xBB \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u044F\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0439`,
+    deletedFocusBody: "\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0437\u0430\u0440\u0430\u0437 \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E. \u0423\u0432\u0456\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456\xBB \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0456 \u0456\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0456\u0432, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0439\u043E\u0433\u043E \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A, \u0430\u0431\u043E \u043E\u0431\u0435\u0440\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431'\u0454\u043A\u0442.",
+    deletedBtn: "\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456",
+    deletedHint: (n, e) => `\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0439 \u0437\u0432'\u044F\u0437\u043A\u0438 (\u043F\u043E\u043B\u0435 is deleted): ${n} \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0456 ${e} \u0437\u0432'\u044F\u0437\u043A\u0456\u0432. \u0417\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E`,
+    tipDeleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
+    tipDeletedEdge: "\u0417\u0432'\u044F\u0437\u043E\u043A \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u044F\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0439",
+    legendDeleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
     tipPillMore: "\u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0441\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0438",
     tipPillCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0443",
     kindName: { write: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F", read: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F", dep: "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view", call: "\u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438" },
@@ -3541,10 +3676,13 @@
       __publicField(this, "cb");
       __publicField(this, "graph", null);
       __publicField(this, "settings");
-      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false, modificationsOnly: false, view: "graph", schemas: [] });
+      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false, modificationsOnly: false, view: "graph", schemas: [], showDeleted: false });
       /** Повний граф із даних. this.graph — активний: повний або підграф наповнення. */
       __publicField(this, "baseGraph", null);
       __publicField(this, "fillGraph", null);
+      /** Граф, з якого порахований fillGraph (з видаленими або без них). */
+      __publicField(this, "fillFrom", null);
+      __publicField(this, "delBtn");
       __publicField(this, "history", []);
       __publicField(this, "expandedLevels", /* @__PURE__ */ new Set());
       /** Точково розгорнуті об'єкти (кнопка «+N» біля об'єкта). */
@@ -3623,14 +3761,29 @@
       if (graph !== this.baseGraph) {
         this.baseGraph = graph;
         this.fillGraph = null;
+        this.fillFrom = null;
+        if (this.delBtn) this.delBtn.title = "";
         this.updateSchemaButton();
       }
       this.applyMode();
       this.searchInput.disabled = graph.nodes.size === 0;
-      if (this.state.focus && !graph.nodes.has(this.state.focus)) {
+      if (this.state.focus && !this.activeBase().nodes.has(this.state.focus)) {
         this.missingFocus = this.state.focus;
         this.state.focus = null;
       }
+    }
+    /** Після ввімкнення «Видалені» повертає фокус, який зник, бо об'єкт видалено. */
+    restoreFocus() {
+      const m = this.missingFocus;
+      if (!this.state.focus && m && this.baseGraph && this.activeBase().nodes.has(m)) {
+        this.state.focus = m;
+        this.missingFocus = null;
+      }
+    }
+    /** Повний граф або граф без видалених — за перемикачем «Видалені». */
+    activeBase() {
+      const g = this.baseGraph;
+      return !g.hasDeleted || this.state.showDeleted || !g.withoutDeleted ? g : g.withoutDeleted();
     }
     setSettings(s2) {
       this.settings = s2;
@@ -3644,9 +3797,12 @@
     /** Обирає активний граф за режимом. Підграф наповнення рахується один раз на набір даних. */
     applyMode() {
       if (!this.baseGraph) return;
-      let g = this.baseGraph;
+      let g = this.activeBase();
       if (this.state.modificationsOnly) {
-        if (!this.fillGraph) this.fillGraph = fillChainGraph(this.baseGraph);
+        if (!this.fillGraph || this.fillFrom !== g) {
+          this.fillGraph = fillChainGraph(g);
+          this.fillFrom = g;
+        }
         g = this.fillGraph;
       }
       if (g !== this.graph) {
@@ -3659,14 +3815,17 @@
     setState(s2) {
       const prevFocus = this.state.focus;
       const prevMode = this.state.modificationsOnly;
+      const prevDel = this.state.showDeleted;
       if (s2.focus) this.missingFocus = null;
       this.state = { ...this.state, ...s2 };
       if (s2.schemas && this.schemaBtn) this.updateSchemaButton();
-      if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode) {
+      if (this.state.showDeleted !== prevDel && this.schemaBtn && this.baseGraph) this.updateSchemaButton();
+      if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode || this.state.showDeleted !== prevDel) {
         this.expandedLevels.clear();
         this.expandedNodes.clear();
       }
       this.applyMode();
+      if (this.state.showDeleted !== prevDel) this.restoreFocus();
     }
     getState() {
       return { ...this.state };
@@ -3705,7 +3864,10 @@
         this.matrixView.root.style.display = "none";
         this.legend.style.display = "none";
         this.notice.style.display = "none";
-        if (this.missingFocus) {
+        const delNode = this.missingFocus && this.baseGraph.nodes.get(this.missingFocus);
+        if (delNode && delNode.deleted && !this.state.showDeleted) {
+          this.showMessage(UI_TEXT.deletedFocusTitle(this.missingFocus), UI_TEXT.deletedFocusBody, true);
+        } else if (this.missingFocus) {
           this.showMessage(UI_TEXT.notFoundTitle(this.missingFocus), UI_TEXT.notFoundBody, true);
         } else {
           this.showMessage(UI_TEXT.promptTitle, UI_TEXT.promptBody(g.nodes.size, g.edges.size), true);
@@ -3853,6 +4015,17 @@
         this.applyMode();
         this.commit();
       });
+      this.delBtn = el2("button", "dl-btn dl-toggle dl-del-btn", UI_TEXT.deletedBtn);
+      this.delBtn.style.display = "none";
+      this.delBtn.addEventListener("click", () => {
+        this.state.showDeleted = !this.state.showDeleted;
+        this.expandedLevels.clear();
+        this.expandedNodes.clear();
+        this.applyMode();
+        this.restoreFocus();
+        this.updateSchemaButton();
+        this.commit();
+      });
       this.fitBtn = el2("button", "dl-btn", UI_TEXT.fit);
       this.fitBtn.addEventListener("click", () => this.fit());
       this.selLinBtn = el2("button", "dl-btn dl-toggle", UI_TEXT.selectLineage);
@@ -3902,7 +4075,7 @@
       foundBtn.addEventListener("click", () => {
         const q = this.schemaSearch.value.trim().toLowerCase();
         if (!q || !this.baseGraph) return;
-        const found = schemaCounts(this.baseGraph).map(([n]) => n).filter((n) => (n || UI_TEXT.schemaNone).toLowerCase().indexOf(q) >= 0);
+        const found = schemaCounts(this.activeBase()).map(([n]) => n).filter((n) => (n || UI_TEXT.schemaNone).toLowerCase().indexOf(q) >= 0);
         this.setSchemas(Array.from(/* @__PURE__ */ new Set([...this.state.schemas, ...found])));
       });
       actions.append(clearBtn, foundBtn);
@@ -3912,7 +4085,7 @@
       document.addEventListener("mousedown", (e) => {
         if (this.schemaPanel.style.display === "block" && !schemaWrap.contains(e.target)) this.toggleSchemaPanel(false);
       });
-      this.toolbar.append(seg, searchWrap, typeWrap, schemaWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.selLinBtn, this.fitBtn, this.stats);
+      this.toolbar.append(seg, searchWrap, typeWrap, schemaWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.delBtn, this.selLinBtn, this.fitBtn, this.stats);
       const canvasWrap = el2("div", "dl-canvas");
       this.canvasEl = canvasWrap;
       this.svgEl = svg("svg", { width: "100%", height: "100%" });
@@ -3939,6 +4112,10 @@
         },
         hasRowCounts: () => !!(this.graph && this.graph.hasRowCounts),
         hasSizes: () => !!(this.graph && this.graph.hasSizes),
+        edgeDeleted: (a, b) => {
+          const list = [this.graph.edges.get(edgeKey(a, b)), this.graph.edges.get(edgeKey(b, a))].filter(Boolean);
+          return list.length > 0 && list.every((e) => e.deleted);
+        },
         hasModified: () => !!(this.graph && this.graph.hasModified)
       };
       this.listView = new ListView(host);
@@ -4018,6 +4195,20 @@
       this.selLinBtn.setAttribute("aria-pressed", String(this.lineageSelected));
       this.selLinBtn.style.display = this.cb.onSelectLineage ? "" : "none";
       this.modBtn.classList.toggle("dl-on", st.modificationsOnly);
+      const bg = this.baseGraph;
+      this.delBtn.style.display = bg && bg.hasDeleted ? "" : "none";
+      this.delBtn.classList.toggle("dl-on", st.showDeleted);
+      this.delBtn.setAttribute("aria-pressed", String(st.showDeleted));
+      if (bg && bg.hasDeleted && !this.delBtn.title) {
+        let dn = 0, de = 0;
+        bg.nodes.forEach((n) => {
+          if (n.deleted) dn++;
+        });
+        bg.edges.forEach((e) => {
+          if (e.deleted) de++;
+        });
+        this.delBtn.title = UI_TEXT.deletedHint(dn, de);
+      }
       this.modBtn.setAttribute("aria-pressed", String(st.modificationsOnly));
       this.backBtn.disabled = this.history.length === 0;
       this.stats.textContent = lin ? `\u2191 ${lin.totalUp} \xB7 \u2193 ${lin.totalDown}` : "";
@@ -4082,17 +4273,17 @@
     syncLineageSelection() {
       if (!this.lineageSelected || !this.lin || !this.cb.onSelectLineage) return;
       const ids = Array.from(this.lin.level.keys());
-      const sig = this.state.focus + "|" + ids.length + "|" + this.state.modificationsOnly + "|" + this.state.up + "|" + this.state.down + "|" + this.state.allLevels;
+      const sig = this.state.focus + "|" + ids.length + "|" + this.state.modificationsOnly + "|" + this.state.up + "|" + this.state.down + "|" + this.state.allLevels + "|" + this.state.showDeleted;
       if (sig === this.lineageSig) return;
       this.lineageSig = sig;
-      this.cb.onSelectLineage(ids);
+      this.cb.onSelectLineage(ids, this.state.showDeleted);
     }
     /** Обрані схеми як набір, або null — усі. */
     schemaSet() {
       return this.state.schemas.length ? new Set(this.state.schemas) : null;
     }
     updateSchemaButton() {
-      const total = this.baseGraph ? schemaCounts(this.baseGraph).length : 0;
+      const total = this.baseGraph ? schemaCounts(this.activeBase()).length : 0;
       const sel = this.state.schemas;
       this.schemaBtn.textContent = (sel.length ? UI_TEXT.schemaSome(sel, total) : UI_TEXT.schemaAll) + " \u25BE";
       this.schemaBtn.classList.toggle("dl-on", sel.length > 0);
@@ -4109,7 +4300,7 @@
       if (!this.baseGraph) return;
       const q = this.schemaSearch.value.trim().toLowerCase();
       const sel = new Set(this.state.schemas);
-      schemaCounts(this.baseGraph).filter(([name]) => !q || (name || UI_TEXT.schemaNone).toLowerCase().indexOf(q) >= 0).forEach(([name, count]) => {
+      schemaCounts(this.activeBase()).filter(([name]) => !q || (name || UI_TEXT.schemaNone).toLowerCase().indexOf(q) >= 0).forEach(([name, count]) => {
         const row = el2("label", "dl-schema-row");
         const cb = el2("input");
         cb.type = "checkbox";
@@ -4193,7 +4384,12 @@
         const name = el2("span", "dl-search-name", n.id);
         name.title = n.id;
         const deg = el2("span", "dl-search-deg", `\u2191${n.parents.size} \u2193${n.children.size}`);
-        item.append(badge, name, deg);
+        item.append(badge, name);
+        if (n.deleted) {
+          item.classList.add("dl-search-deleted");
+          item.appendChild(el2("span", "dl-del-pill", UI_TEXT.tipDeleted));
+        }
+        item.append(deg);
         if (n.id === this.state.focus) item.classList.add("dl-current");
         item.addEventListener("mousedown", (e) => e.preventDefault());
         item.addEventListener("click", () => {
@@ -4390,11 +4586,12 @@
         stroke: this.keyColor(key),
         "stroke-width": e.kind === "write" ? 2.2 : e.kind === "call" ? 1.8 : 1.2,
         "marker-end": `url(#${this.markerId(key)})`,
-        class: "dl-edge",
+        class: e.deleted ? "dl-edge dl-edge-deleted" : "dl-edge",
         "data-s": e.source,
         "data-t": e.target
       });
-      if (e.kind === "read") p.setAttribute("stroke-dasharray", "5 4");
+      if (e.deleted) p.setAttribute("stroke-dasharray", "2 4");
+      else if (e.kind === "read") p.setAttribute("stroke-dasharray", "5 4");
       g.appendChild(p);
       const hit = svg("path", {
         d,
@@ -4545,6 +4742,7 @@
       ));
       head.append(this.badge(n.type, "dl-type-badge dl-badge-lg"), titles);
       if (n.id === this.state.focus) head.appendChild(el2("span", "dl-tip-pill", UI_TEXT.tipFocus));
+      if (n.deleted) head.appendChild(el2("span", "dl-tip-pill dl-tip-pill-del", UI_TEXT.tipDeleted));
       box.appendChild(head);
       let st = this.statsCache.get(n.id);
       if (!st) {
@@ -4650,7 +4848,7 @@
           this.badge(tgt.type, "dl-type-badge dl-badge-sm"),
           el2("span", "dl-tip-itemname", tgt.name)
         );
-        const kind = el2("span", "dl-tip-kind", UI_TEXT.kindName[e.kind] + (e.ops & WRITE_OPS ? " " + opsLabel(e.ops & ~OP.C) : ""));
+        const kind = el2("span", "dl-tip-kind", UI_TEXT.kindName[e.kind] + (e.ops & WRITE_OPS ? " " + opsLabel(e.ops & ~OP.C) : "") + (e.deleted ? " \xB7 " + UI_TEXT.tipDeleted : ""));
         kind.style.borderColor = this.keyColor(this.edgeKey(e));
         kind.style.color = this.keyColor(this.edgeKey(e));
         sec.append(pair, kind);
@@ -4687,6 +4885,7 @@
         sec.appendChild(m);
       }
       if (e.lineageType) sec.appendChild(el2("div", "dl-tip-muted", `LineageType: ${e.lineageType}`));
+      if (e.deleted) sec.appendChild(el2("div", "dl-tip-deleted", UI_TEXT.tipDeletedEdge));
       box.appendChild(sec);
       return box;
     }
@@ -4720,6 +4919,7 @@
         const rx = n.type === "V" ? 10 : 3;
         const ng = svg("g", { class: "dl-node", transform: `translate(${p.x},${p.y})`, "data-id": n.id });
         this.nodeEls.set(n.id, ng);
+        if (n.deleted) ng.classList.add("dl-deleted");
         if (schemasSelected.size && p.level !== 0 && !schemasSelected.has(n.schema)) ng.classList.add("dl-out");
         ng.appendChild(svg("rect", { width: W, height: H, rx, fill: "#FFFFFF" }));
         ng.appendChild(svg("rect", { width: W, height: H, rx, fill: color, "fill-opacity": isFocus ? 0.2 : 0.1 }));
@@ -4734,6 +4934,7 @@
         }));
         ng.appendChild(svg("rect", { x: 4, y: (H - 18) / 2, width: badgeW - 4, height: 18, rx: 3, fill: color }));
         const bt = svg("text", {
+          class: "dl-type-letter",
           x: 4 + (badgeW - 4) / 2,
           y: H / 2 + 4,
           "text-anchor": "middle",
@@ -4874,6 +5075,18 @@
       if (keys2.has("read")) line(s2.colors.read, 1.2, "5 4", UI_TEXT.legend.read);
       if (keys2.has("dep")) line(s2.colors.dep, 1.2, "", UI_TEXT.legend.dep);
       if (keys2.has("call")) line(s2.colors.call, 1.8, "", UI_TEXT.legend.call);
+      let anyDeleted = false;
+      if (this.state.showDeleted && this.layout) this.layout.nodes.forEach((_, id) => {
+        if (this.graph.nodes.get(id).deleted) anyDeleted = true;
+      });
+      if (this.state.showDeleted && !anyDeleted) this.graph.edges.forEach((e) => {
+        if (e.deleted) anyDeleted = true;
+      });
+      if (anyDeleted) {
+        const item = el2("span", "dl-legend-item");
+        item.append(el2("span", "dl-legend-del"), el2("span", void 0, UI_TEXT.legendDeleted));
+        lg.appendChild(item);
+      }
       if (this.state.schemas.length) {
         const item = el2("span", "dl-legend-item");
         const sw = el2("span", "dl-legend-out");
@@ -4992,7 +5205,8 @@
     allLevels: false,
     modificationsOnly: false,
     view: "graph",
-    schemas: []
+    schemas: [],
+    showDeleted: false
   };
   var NARROW = 640;
   var HELP_TEXT = {
