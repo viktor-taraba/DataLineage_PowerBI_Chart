@@ -928,6 +928,7 @@
     const edges = /* @__PURE__ */ new Map();
     let hasOps = false;
     let hasRowCounts = false;
+    let hasSizes = false;
     let hasModified = false;
     const ensure = (id, t) => {
       let n = nodes.get(id);
@@ -973,6 +974,13 @@
       };
       setRows(s, r.sourceRows);
       setRows(t, r.targetRows);
+      const setSize = (n, v) => {
+        if (v === void 0 || !isFinite(v)) return;
+        hasSizes = true;
+        if (n.sizeMb === void 0 || v > n.sizeMb) n.sizeMb = v;
+      };
+      setSize(s, r.sourceSizeMb);
+      setSize(t, r.targetSizeMb);
       modifiedNow = r.modified !== void 0 && isFinite(r.modified) ? r.modified : void 0;
       if (modifiedNow !== void 0) hasModified = true;
       s.rows.push(r.rowIndex);
@@ -998,7 +1006,7 @@
       }
     }
     mergeReadIntoWrite(nodes, edges);
-    return { nodes, edges, hasOps, hasRowCounts, hasModified };
+    return { nodes, edges, hasOps, hasRowCounts, hasSizes, hasModified };
   }
   function mergeReadIntoWrite(nodes, edges) {
     edges.forEach((w) => {
@@ -1117,7 +1125,7 @@
       nodes.get(e.source).children.add(e.target);
       nodes.get(e.target).parents.add(e.source);
     });
-    return { nodes, edges, hasOps: g.hasOps, hasRowCounts: g.hasRowCounts, hasModified: g.hasModified };
+    return { nodes, edges, hasOps: g.hasOps, hasRowCounts: g.hasRowCounts, hasSizes: g.hasSizes, hasModified: g.hasModified };
   }
   function inFillChain(fill, id) {
     const n = fill.nodes.get(id);
@@ -1253,6 +1261,12 @@
     const base = id.indexOf("Fact") >= 0 ? 5e6 : id.indexOf("Dim") >= 0 ? 4e4 : 2e5;
     return Math.round(base * (0.3 + h % 1e3 / 400));
   }
+  function demoSizeMb(id, type) {
+    const rows2 = demoRowCount(id, type);
+    if (rows2 === void 0) return void 0;
+    const width = id.indexOf("Fact") >= 0 ? 140 : id.indexOf("Dim") >= 0 ? 320 : 90;
+    return Math.round(rows2 * width / 1048576 * 10) / 10;
+  }
   var DAY = 864e5;
   var NOW = new Date(2026, 11, 22, 6, 30).getTime();
   var demoRows = DEMO_EDGES.map(([source, target, lineageType, f], rowIndex) => ({
@@ -1263,6 +1277,8 @@
     ops: f.split("").reduce((m, ch) => m | BIT[ch], 0),
     sourceRows: demoRowCount(source, lineageType[0]),
     targetRows: demoRowCount(target, lineageType[1]),
+    sourceSizeMb: demoSizeMb(source, lineageType[0]),
+    targetSizeMb: demoSizeMb(target, lineageType[1]),
     // свіжі модифікації — нічне завантаження; читання й залежності — давніші зміни коду
     modified: NOW - (/[iudt]/.test(f) ? hash(source + target) % 3 * DAY : (5 + hash(source + target) % 300) * DAY)
   }));
@@ -1636,6 +1652,7 @@
         directDown: n.children.size
       };
       if (n.rowCount !== void 0) row.rowCount = n.rowCount;
+      if (n.sizeMb !== void 0) row.sizeMb = n.sizeMb;
       if (modified !== void 0) row.modified = modified;
       rows2.push(row);
     });
@@ -1665,6 +1682,8 @@
         // без значення — завжди в кінці, незалежно від напрямку
         case "rows":
           return cmpOptional(a.rowCount, b.rowCount, dir);
+        case "size":
+          return cmpOptional(a.sizeMb, b.sizeMb, dir);
         case "modified":
           return cmpOptional(a.modified, b.modified, dir);
       }
@@ -1766,6 +1785,14 @@
     if (a >= 1e4) return one(n / 1e3) + " \u0442\u0438\u0441.";
     return fmtInt(n);
   }
+  function fmtSize(mb) {
+    const one = (v) => v >= 100 ? fmtInt(v) : v.toFixed(1).replace(".", ",").replace(/,0$/, "");
+    const a = Math.abs(mb);
+    if (a >= 1024 * 1024) return one(mb / (1024 * 1024)) + " \u0422\u0411";
+    if (a >= 1024) return one(mb / 1024) + " \u0413\u0411";
+    if (a > 0 && a < 0.1) return "< 0,1 \u041C\u0411";
+    return one(mb) + " \u041C\u0411";
+  }
   var pad = (v) => v < 10 ? "0" + v : String(v);
   function fmtDate(ms) {
     const d = new Date(ms);
@@ -1815,6 +1842,7 @@
     colLink: "\u0417\u0432'\u044F\u0437\u043E\u043A",
     colDegree: "\u2191 \u2193",
     colRows: "\u0420\u044F\u0434\u043A\u0456\u0432",
+    colSize: "\u0420\u043E\u0437\u043C\u0456\u0440",
     colModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
     cellModified: "\u0437\u043C\u0456\u043D\u0435\u043D\u043E",
     focus: "\u0444\u043E\u043A\u0443\u0441",
@@ -1850,6 +1878,7 @@
       __publicField(this, "frame", 0);
       /** Колонки «Рядків» і «Змінено» з'являються, лише якщо відповідні поля підключено. */
       __publicField(this, "showRows", false);
+      __publicField(this, "showSize", false);
       __publicField(this, "showModified", false);
       this.host = host;
       this.root = el("div", "dl-list");
@@ -1880,10 +1909,13 @@
     buildHead() {
       this.showRows = this.host.hasRowCounts();
       this.showModified = this.host.hasModified();
+      this.showSize = this.host.hasSizes();
+      if (!this.showSize && this.sortKey === "size") this.sortKey = "level";
       if (!this.showRows && this.sortKey === "rows") this.sortKey = "level";
       if (!this.showModified && this.sortKey === "modified") this.sortKey = "level";
       const tpl = ["64px", "minmax(0, 1.3fr)", "minmax(0, 1fr)", "170px"];
       if (this.showRows) tpl.push("90px");
+      if (this.showSize) tpl.push("90px");
       if (this.showModified) tpl.push("150px");
       tpl.push("76px");
       this.root.style.setProperty("--dl-cols", tpl.join(" "));
@@ -1895,10 +1927,12 @@
         ["link", TABLE_TEXT.colLink]
       ];
       if (this.showRows) cols.push(["rows", TABLE_TEXT.colRows]);
+      if (this.showSize) cols.push(["size", TABLE_TEXT.colSize]);
       if (this.showModified) cols.push(["modified", TABLE_TEXT.colModified]);
       cols.push([null, TABLE_TEXT.colDegree]);
       cols.forEach(([key, label]) => {
         const c = el("div", "dl-lcell", label);
+        if (key === "rows" || key === "size") c.classList.add("dl-lnum");
         if (key) {
           c.classList.add("dl-sortable");
           c.setAttribute("data-key", key);
@@ -1906,7 +1940,7 @@
             if (this.sortKey === key) this.sortDir = this.sortDir === 1 ? -1 : 1;
             else {
               this.sortKey = key;
-              this.sortDir = key === "rows" || key === "modified" ? -1 : 1;
+              this.sortDir = key === "rows" || key === "size" || key === "modified" ? -1 : 1;
             }
             this.refresh();
           });
@@ -2006,6 +2040,11 @@
       if (this.showRows) {
         const c = el("div", "dl-lcell dl-lnum", r.rowCount !== void 0 ? fmtCompact(r.rowCount) : "");
         if (r.rowCount !== void 0) c.title = fmtInt(r.rowCount);
+        row.appendChild(c);
+      }
+      if (this.showSize) {
+        const c = el("div", "dl-lcell dl-lnum", r.sizeMb !== void 0 ? fmtSize(r.sizeMb) : "");
+        if (r.sizeMb !== void 0) c.title = `${fmtInt(r.sizeMb)} \u041C\u0411`;
         row.appendChild(c);
       }
       if (this.showModified) {
@@ -2185,6 +2224,7 @@
     schemaNone: "\u0431\u0435\u0437 \u0441\u0445\u0435\u043C\u0438",
     legendOut: "\u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438 (\u043F\u0440\u0438\u0433\u043B\u0443\u0448\u0435\u043D\u043E)",
     tipRows: "\u0420\u044F\u0434\u043A\u0456\u0432",
+    tipSize: "\u0420\u043E\u0437\u043C\u0456\u0440",
     tipModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
     tipData: "\u0414\u0430\u043D\u0456",
     tipLastWrite: "\u041E\u0441\u0442\u0430\u043D\u043D\u044F \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F",
@@ -2661,6 +2701,7 @@
           return vals.length ? Math.max(...vals) : void 0;
         },
         hasRowCounts: () => !!(this.graph && this.graph.hasRowCounts),
+        hasSizes: () => !!(this.graph && this.graph.hasSizes),
         hasModified: () => !!(this.graph && this.graph.hasModified)
       };
       this.listView = new ListView(host);
@@ -3273,11 +3314,19 @@
         st = nodeStats(this.graph, n.id);
         this.statsCache.set(n.id, st);
       }
-      if (n.rowCount !== void 0) {
+      if (n.rowCount !== void 0 || n.sizeMb !== void 0) {
         const sec = el2("div", "dl-tip-sec");
-        const row = el2("div", "dl-tip-row");
-        row.append(el2("span", "dl-tip-rowlabel", UI_TEXT.tipRows), el2("span", "dl-tip-total", fmtInt(n.rowCount)));
-        sec.appendChild(row);
+        if (n.rowCount !== void 0) {
+          const row = el2("div", "dl-tip-row");
+          row.append(el2("span", "dl-tip-rowlabel", UI_TEXT.tipRows), el2("span", "dl-tip-total", fmtInt(n.rowCount)));
+          sec.appendChild(row);
+        }
+        if (n.sizeMb !== void 0) {
+          const row = el2("div", "dl-tip-row");
+          row.append(el2("span", "dl-tip-rowlabel", UI_TEXT.tipSize), el2("span", "dl-tip-total", fmtSize(n.sizeMb)));
+          if (n.sizeMb >= 1024) row.appendChild(el2("span", "dl-tip-muted", `${fmtInt(n.sizeMb)} \u041C\u0411`));
+          sec.appendChild(row);
+        }
         box.appendChild(sec);
       }
       box.appendChild(this.countSection(UI_TEXT.tipUp, "\u2191", st.directUp, st.allUp, st.depthUp));
@@ -3460,7 +3509,8 @@
         const textX = badgeW + 8;
         const textW = W - textX - 8;
         const rowsLabel = s.showRowCount && n.rowCount !== void 0 ? fmtCompact(n.rowCount) : "";
-        const subLine = [s.showSchema ? n.schema : "", rowsLabel].filter(Boolean).join(" \xB7 ");
+        const sizeLabel = s.showRowCount && n.sizeMb !== void 0 ? fmtSize(n.sizeMb) : "";
+        const subLine = [s.showSchema ? n.schema : "", rowsLabel, sizeLabel].filter(Boolean).join(" \xB7 ");
         const twoLines = !!subLine && H >= s.fontSize * 2 + 10;
         const nameT = svg("text", {
           x: textX,
