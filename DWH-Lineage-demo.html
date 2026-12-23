@@ -603,7 +603,7 @@
   position: sticky;
   top: 0;
   left: 0;
-  z-index: 3;
+  z-index: 2000;
   min-width: 240px;
   padding: 6px 8px;
   vertical-align: bottom;
@@ -619,28 +619,56 @@
   z-index: 2;
   width: 30px;
   min-width: 30px;
-  height: 150px;
-  padding: 6px 0;
+  max-width: 30px;
+  height: 132px;
+  padding: 0;
   vertical-align: bottom;
   cursor: pointer;
+  overflow: visible;
   border-bottom: 1px solid #C8C6C4 !important;
 }
 .dwh-lineage .dl-mcol-label {
-  display: inline-flex;
+  position: absolute;
+  left: 13px;
+  bottom: 6px;
+  display: flex;
   align-items: center;
   gap: 5px;
-  max-height: 140px;
-  overflow: hidden;
+  width: max-content;
+  max-width: 170px;
+  transform-origin: 0 100%;
+  transform: rotate(-45deg);
   white-space: nowrap;
-  text-overflow: ellipsis;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-weight: 600;
   font-size: 11px;
+  line-height: 16px;
+  pointer-events: auto;
 }
 .dwh-lineage .dl-mcol-label .dl-type-badge {
-  writing-mode: horizontal-tb;
-  transform: rotate(180deg);
+  flex: 0 0 auto;
+}
+.dwh-lineage .dl-mcol-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.dwh-lineage .dl-mcol-schema {
+  flex: 0 0 auto;
+  color: #8A8886;
+  font-weight: 400;
+  font-size: 10px;
+}
+.dwh-lineage th.dl-mcol.dl-mhover .dl-mcol-name {
+  color: #D9480F;
+}
+.dwh-lineage .dl-mpad {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 130px;
+  min-width: 130px;
+  border-right: 0 !important;
+  border-bottom: 1px solid #C8C6C4 !important;
 }
 .dwh-lineage .dl-mrow {
   position: sticky;
@@ -992,11 +1020,15 @@
     const nodes = /* @__PURE__ */ new Map();
     const edges = /* @__PURE__ */ new Map();
     let hasOps = false;
-    let hasRowCounts = false;
     let hasSizes = false;
     let hasModified = false;
-    let hasDeleted = false;
-    const aliveNodes = /* @__PURE__ */ new Set();
+    const deletedIds = /* @__PURE__ */ new Set();
+    for (const r of rows2) {
+      if (!r.source || !r.target) continue;
+      if (r.sourceDeleted) deletedIds.add(r.source);
+      if (r.targetDeleted) deletedIds.add(r.target);
+    }
+    const hasDeleted = deletedIds.size > 0;
     let deletedNow = false;
     const ensure = (id, t) => {
       let n = nodes.get(id);
@@ -1023,7 +1055,6 @@
         if (deletedNow) ne.deleted = true;
         edges.set(key, ne);
       } else {
-        if (!deletedNow) delete e.deleted;
         e.ops |= ops;
         if (mod !== void 0 && (e.modified === void 0 || mod > e.modified)) e.modified = mod;
         if (KIND_PRIORITY[kind] > KIND_PRIORITY[e.kind]) e.kind = kind;
@@ -1037,13 +1068,6 @@
       const tT = letterType(code[1]);
       const s = ensure(r.source, sT);
       const t = ensure(r.target, tT);
-      const setRows = (n, v) => {
-        if (v === void 0 || !isFinite(v)) return;
-        hasRowCounts = true;
-        if (n.rowCount === void 0 || v > n.rowCount) n.rowCount = v;
-      };
-      setRows(s, r.sourceRows);
-      setRows(t, r.targetRows);
       const setSize = (n, v) => {
         if (v === void 0 || !isFinite(v)) return;
         hasSizes = true;
@@ -1051,12 +1075,7 @@
       };
       setSize(s, r.sourceSizeMb);
       setSize(t, r.targetSizeMb);
-      deletedNow = !!r.deleted;
-      if (deletedNow) hasDeleted = true;
-      else {
-        aliveNodes.add(s.id);
-        aliveNodes.add(t.id);
-      }
+      deletedNow = deletedIds.has(s.id) || deletedIds.has(t.id);
       modifiedNow = r.modified !== void 0 && isFinite(r.modified) ? r.modified : void 0;
       if (modifiedNow !== void 0) hasModified = true;
       s.rows.push(r.rowIndex);
@@ -1082,16 +1101,16 @@
       }
     }
     mergeReadIntoWrite(nodes, edges);
-    const g = { nodes, edges, hasOps, hasRowCounts, hasSizes, hasModified };
+    const g = { nodes, edges, hasOps, hasSizes, hasModified };
     if (hasDeleted) {
       g.hasDeleted = true;
       nodes.forEach((n) => {
-        if (!aliveNodes.has(n.id)) n.deleted = true;
+        if (deletedIds.has(n.id)) n.deleted = true;
       });
       let alive = null;
       g.withoutDeleted = () => {
         if (!alive) {
-          alive = buildGraph(rows2.filter((r) => !r.deleted), opt);
+          alive = buildGraph(rows2.filter((r) => !deletedIds.has(r.source) && !deletedIds.has(r.target)).map((r) => ({ ...r, sourceDeleted: false, targetDeleted: false })), opt);
           alive.hasDeleted = true;
         }
         return alive;
@@ -1107,7 +1126,6 @@
       if (!r || r.kind !== "read") return;
       w.ops |= r.ops | OP.S;
       if (r.modified !== void 0 && (w.modified === void 0 || r.modified > w.modified)) w.modified = r.modified;
-      if (!r.deleted) delete w.deleted;
       edges.delete(backKey);
       nodes.get(r.source).children.delete(r.target);
       nodes.get(r.target).parents.delete(r.source);
@@ -1221,7 +1239,6 @@
       nodes,
       edges,
       hasOps: g.hasOps,
-      hasRowCounts: g.hasRowCounts,
       hasSizes: g.hasSizes,
       hasModified: g.hasModified,
       hasDeleted: g.hasDeleted
@@ -1355,43 +1372,39 @@
     }
     return h >>> 0;
   }
-  function demoRowCount(id, type) {
+  function estimateRows(id, type) {
     if (type !== "T") return void 0;
     const h = hash(id);
     const base = id.indexOf("Fact") >= 0 ? 5e6 : id.indexOf("Dim") >= 0 ? 4e4 : 2e5;
     return Math.round(base * (0.3 + h % 1e3 / 400));
   }
   function demoSizeMb(id, type) {
-    const rows2 = demoRowCount(id, type);
+    const rows2 = estimateRows(id, type);
     if (rows2 === void 0) return void 0;
     const width = id.indexOf("Fact") >= 0 ? 140 : id.indexOf("Dim") >= 0 ? 320 : 90;
     return Math.round(rows2 * width / 1048576 * 10) / 10;
   }
   var DAY = 864e5;
   var NOW = new Date(2026, 11, 22, 6, 30).getTime();
-  var DELETED_EDGES = [
+  var DELETED_OBJECTS = /* @__PURE__ */ new Set(["stg.Orders_Old", "dw.vw_Sales_Legacy", "rpt.vw_Exec_Old"]);
+  var ALL_EDGES = [
+    ...DEMO_EDGES,
     ["stg.Orders_Old", "etl.usp_Load_FactSales", "TP", "s"],
     ["dw.FactSales", "dw.vw_Sales_Legacy", "TV", "s"],
-    ["dw.vw_Sales_Legacy", "rpt.vw_Exec_Old", "VV", "s"],
-    ["stg.Currency", "mart.usp_Build_SalesAgg", "TP", "s"]
+    ["dw.vw_Sales_Legacy", "rpt.vw_Exec_Old", "VV", "s"]
   ];
-  var ALL_EDGES = [
-    ...DEMO_EDGES.map(([a, b, c, d]) => [a, b, c, d, false]),
-    ...DELETED_EDGES.map(([a, b, c, d]) => [a, b, c, d, true])
-  ];
-  var demoRows = ALL_EDGES.map(([source, target, lineageType, f, deleted], rowIndex) => ({
+  var demoRows = ALL_EDGES.map(([source, target, lineageType, f], rowIndex) => ({
     source,
     target,
     lineageType,
     rowIndex,
     ops: f.split("").reduce((m, ch) => m | BIT[ch], 0),
-    sourceRows: demoRowCount(source, lineageType[0]),
-    targetRows: demoRowCount(target, lineageType[1]),
     sourceSizeMb: demoSizeMb(source, lineageType[0]),
     targetSizeMb: demoSizeMb(target, lineageType[1]),
     // свіжі модифікації — нічне завантаження; читання й залежності — давніші зміни коду
     modified: NOW - (/[iudt]/.test(f) ? hash(source + target) % 3 * DAY : (5 + hash(source + target) % 300) * DAY),
-    deleted
+    sourceDeleted: DELETED_OBJECTS.has(source),
+    targetDeleted: DELETED_OBJECTS.has(target)
   }));
 
   // src/layout.ts
@@ -1763,7 +1776,6 @@
         directUp: n.parents.size,
         directDown: n.children.size
       };
-      if (n.rowCount !== void 0) row.rowCount = n.rowCount;
       if (n.sizeMb !== void 0) row.sizeMb = n.sizeMb;
       if (n.deleted) row.deleted = true;
       if (modified !== void 0) row.modified = modified;
@@ -1793,8 +1805,6 @@
         case "link":
           return (a.link ? KIND_ORDER[a.link.kind] : 9) - (b.link ? KIND_ORDER[b.link.kind] : 9);
         // без значення — завжди в кінці, незалежно від напрямку
-        case "rows":
-          return cmpOptional(a.rowCount, b.rowCount, dir);
         case "size":
           return cmpOptional(a.sizeMb, b.sizeMb, dir);
         case "modified":
@@ -1890,14 +1900,6 @@
     for (let i = s.length; i > 0; i -= 3) parts.unshift(s.slice(Math.max(0, i - 3), i));
     return (n < 0 ? "\u2212" : "") + parts.join("\u202F");
   }
-  function fmtCompact(n) {
-    const a = Math.abs(n);
-    const one = (v) => v >= 100 ? String(Math.round(v)) : v.toFixed(1).replace(".", ",").replace(/,0$/, "");
-    if (a >= 1e9) return one(n / 1e9) + " \u043C\u043B\u0440\u0434";
-    if (a >= 1e6) return one(n / 1e6) + " \u043C\u043B\u043D";
-    if (a >= 1e4) return one(n / 1e3) + " \u0442\u0438\u0441.";
-    return fmtInt(n);
-  }
   function fmtSize(mb) {
     const one = (v) => v >= 100 ? fmtInt(v) : v.toFixed(1).replace(".", ",").replace(/,0$/, "");
     const a = Math.abs(mb);
@@ -1954,12 +1956,11 @@
     colVia: "\u0427\u0435\u0440\u0435\u0437",
     colLink: "\u0417\u0432'\u044F\u0437\u043E\u043A",
     colDegree: "\u2191 \u2193",
-    colRows: "\u0420\u044F\u0434\u043A\u0456\u0432",
     colSize: "\u0420\u043E\u0437\u043C\u0456\u0440",
     colModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
     cellModified: "\u0437\u043C\u0456\u043D\u0435\u043D\u043E",
     deleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
-    deletedLink: "\u0437\u0432'\u044F\u0437\u043E\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
+    deletedLink: "\u0437\u0432'\u044F\u0437\u043A\u0443 \u0432\u0436\u0435 \u043D\u0435\u043C\u0430\u0454: \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E Source \u0430\u0431\u043E Target",
     focus: "\u0444\u043E\u043A\u0443\u0441",
     levelLabel: (lv) => lv === 0 ? "\u0444\u043E\u043A\u0443\u0441" : (lv > 0 ? "+" : "\u2212") + Math.abs(lv),
     groupLabel: (lv, n) => lv === 0 ? "\u0424\u043E\u043A\u0443\u0441" : `${lv < 0 ? "\u0414\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0417\u0430\u043B\u0435\u0436\u043D\u0456"} \xB7 ${lv > 0 ? "+" : "\u2212"}${Math.abs(lv)} \xB7 ${objects(n)}`,
@@ -1992,7 +1993,6 @@
       __publicField(this, "sortDir", 1);
       __publicField(this, "frame", 0);
       /** Колонки «Рядків» і «Змінено» з'являються, лише якщо відповідні поля підключено. */
-      __publicField(this, "showRows", false);
       __publicField(this, "showSize", false);
       __publicField(this, "showModified", false);
       this.host = host;
@@ -2022,14 +2022,11 @@
       this.refresh();
     }
     buildHead() {
-      this.showRows = this.host.hasRowCounts();
       this.showModified = this.host.hasModified();
       this.showSize = this.host.hasSizes();
       if (!this.showSize && this.sortKey === "size") this.sortKey = "level";
-      if (!this.showRows && this.sortKey === "rows") this.sortKey = "level";
       if (!this.showModified && this.sortKey === "modified") this.sortKey = "level";
       const tpl = ["64px", "minmax(0, 1.3fr)", "minmax(0, 1fr)", "170px"];
-      if (this.showRows) tpl.push("90px");
       if (this.showSize) tpl.push("90px");
       if (this.showModified) tpl.push("150px");
       tpl.push("76px");
@@ -2041,13 +2038,12 @@
         ["via", TABLE_TEXT.colVia],
         ["link", TABLE_TEXT.colLink]
       ];
-      if (this.showRows) cols.push(["rows", TABLE_TEXT.colRows]);
       if (this.showSize) cols.push(["size", TABLE_TEXT.colSize]);
       if (this.showModified) cols.push(["modified", TABLE_TEXT.colModified]);
       cols.push([null, TABLE_TEXT.colDegree]);
       cols.forEach(([key, label]) => {
         const c = el("div", "dl-lcell", label);
-        if (key === "rows" || key === "size") c.classList.add("dl-lnum");
+        if (key === "size") c.classList.add("dl-lnum");
         if (key) {
           c.classList.add("dl-sortable");
           c.setAttribute("data-key", key);
@@ -2055,7 +2051,7 @@
             if (this.sortKey === key) this.sortDir = this.sortDir === 1 ? -1 : 1;
             else {
               this.sortKey = key;
-              this.sortDir = key === "rows" || key === "size" || key === "modified" ? -1 : 1;
+              this.sortDir = key === "size" || key === "modified" ? -1 : 1;
             }
             this.refresh();
           });
@@ -2158,11 +2154,6 @@
         }
       }
       row.appendChild(link);
-      if (this.showRows) {
-        const c = el("div", "dl-lcell dl-lnum", r.rowCount !== void 0 ? fmtCompact(r.rowCount) : "");
-        if (r.rowCount !== void 0) c.title = fmtInt(r.rowCount);
-        row.appendChild(c);
-      }
       if (this.showSize) {
         const c = el("div", "dl-lcell dl-lnum", r.sizeMb !== void 0 ? fmtSize(r.sizeMb) : "");
         if (r.sizeMb !== void 0) c.title = `${fmtInt(r.sizeMb)} \u041C\u0411`;
@@ -2210,15 +2201,19 @@
       const hr = el("tr");
       hr.appendChild(el("th", "dl-mcorner", TABLE_TEXT.corner));
       const colHeads = [];
-      m.objects.forEach((o) => {
+      m.objects.forEach((o, i) => {
         const th = el("th", "dl-mcol");
+        th.style.zIndex = String(1e3 - i);
         const lab = el("div", "dl-mcol-label");
-        lab.append(this.host.badge(this.host.typeOf(o), "dl-type-badge dl-badge-sm"), el("span", void 0, shortName(o)));
+        const dot = o.lastIndexOf(".");
+        lab.append(this.host.badge(this.host.typeOf(o), "dl-type-badge dl-badge-sm"), el("span", "dl-mcol-name", shortName(o)));
+        if (dot > 0) lab.appendChild(el("span", "dl-mcol-schema", o.slice(0, dot).replace(/[[\]]/g, "")));
         th.appendChild(lab);
         this.bindObject(th, o);
         colHeads.push(th);
         hr.appendChild(th);
       });
+      hr.appendChild(el("th", "dl-mpad"));
       thead.appendChild(hr);
       table.appendChild(thead);
       const tbody = el("tbody");
@@ -2337,9 +2332,9 @@
     deletedFocusTitle: (id) => `\u041E\u0431'\u0454\u043A\u0442 \xAB${id}\xBB \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u044F\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0439`,
     deletedFocusBody: "\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0437\u0430\u0440\u0430\u0437 \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E. \u0423\u0432\u0456\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456\xBB \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0456 \u0456\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0456\u0432, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0439\u043E\u0433\u043E \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A, \u0430\u0431\u043E \u043E\u0431\u0435\u0440\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431'\u0454\u043A\u0442.",
     deletedBtn: "\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456",
-    deletedHint: (n, e) => `\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0439 \u0437\u0432'\u044F\u0437\u043A\u0438 (\u043F\u043E\u043B\u0435 is deleted): ${n} \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 \u0456 ${e} \u0437\u0432'\u044F\u0437\u043A\u0456\u0432. \u0417\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E`,
+    deletedHint: (n, e) => `\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 (${n}) \u0456 \u0457\u0445\u043D\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 (${e}). \u0417\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E`,
     tipDeleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
-    tipDeletedEdge: "\u0417\u0432'\u044F\u0437\u043E\u043A \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u044F\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0439",
+    tipDeletedEdge: "\u0417\u0432'\u044F\u0437\u043A\u0443 \u0432\u0436\u0435 \u043D\u0435\u043C\u0430\u0454: \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E Source \u0430\u0431\u043E Target",
     legendDeleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
     tipPillMore: "\u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0441\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0438",
     tipPillCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0443",
@@ -2353,7 +2348,6 @@
     schemaOnlyFound: "\u041E\u0431\u0440\u0430\u0442\u0438 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u0456",
     schemaNone: "\u0431\u0435\u0437 \u0441\u0445\u0435\u043C\u0438",
     legendOut: "\u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438 (\u043F\u0440\u0438\u0433\u043B\u0443\u0448\u0435\u043D\u043E)",
-    tipRows: "\u0420\u044F\u0434\u043A\u0456\u0432",
     tipSize: "\u0420\u043E\u0437\u043C\u0456\u0440",
     tipModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
     tipData: "\u0414\u0430\u043D\u0456",
@@ -2868,7 +2862,6 @@
           const vals = [e1 && e1.modified, e2 && e2.modified].filter((v) => v !== void 0);
           return vals.length ? Math.max(...vals) : void 0;
         },
-        hasRowCounts: () => !!(this.graph && this.graph.hasRowCounts),
         hasSizes: () => !!(this.graph && this.graph.hasSizes),
         edgeDeleted: (a, b) => {
           const list = [this.graph.edges.get(edgeKey(a, b)), this.graph.edges.get(edgeKey(b, a))].filter(Boolean);
@@ -3507,19 +3500,12 @@
         st = nodeStats(this.graph, n.id);
         this.statsCache.set(n.id, st);
       }
-      if (n.rowCount !== void 0 || n.sizeMb !== void 0) {
+      if (n.sizeMb !== void 0) {
         const sec = el2("div", "dl-tip-sec");
-        if (n.rowCount !== void 0) {
-          const row = el2("div", "dl-tip-row");
-          row.append(el2("span", "dl-tip-rowlabel", UI_TEXT.tipRows), el2("span", "dl-tip-total", fmtInt(n.rowCount)));
-          sec.appendChild(row);
-        }
-        if (n.sizeMb !== void 0) {
-          const row = el2("div", "dl-tip-row");
-          row.append(el2("span", "dl-tip-rowlabel", UI_TEXT.tipSize), el2("span", "dl-tip-total", fmtSize(n.sizeMb)));
-          if (n.sizeMb >= 1024) row.appendChild(el2("span", "dl-tip-muted", `${fmtInt(n.sizeMb)} \u041C\u0411`));
-          sec.appendChild(row);
-        }
+        const row = el2("div", "dl-tip-row");
+        row.append(el2("span", "dl-tip-rowlabel", UI_TEXT.tipSize), el2("span", "dl-tip-total", fmtSize(n.sizeMb)));
+        if (n.sizeMb >= 1024) row.appendChild(el2("span", "dl-tip-muted", `${fmtInt(n.sizeMb)} \u041C\u0411`));
+        sec.appendChild(row);
         box.appendChild(sec);
       }
       box.appendChild(this.countSection(UI_TEXT.tipUp, "\u2191", st.directUp, st.allUp, st.depthUp));
@@ -3704,9 +3690,8 @@
         ng.appendChild(bt);
         const textX = badgeW + 8;
         const textW = W - textX - 8;
-        const rowsLabel = s.showRowCount && n.rowCount !== void 0 ? fmtCompact(n.rowCount) : "";
-        const sizeLabel = s.showRowCount && n.sizeMb !== void 0 ? fmtSize(n.sizeMb) : "";
-        const subLine = [s.showSchema ? n.schema : "", rowsLabel, sizeLabel].filter(Boolean).join(" \xB7 ");
+        const sizeLabel = s.showSize && n.sizeMb !== void 0 ? fmtSize(n.sizeMb) : "";
+        const subLine = [s.showSchema ? n.schema : "", sizeLabel].filter(Boolean).join(" \xB7 ");
         const twoLines = !!subLine && H >= s.fontSize * 2 + 10;
         const nameT = svg("text", {
           x: textX,
@@ -3948,7 +3933,7 @@
     showOpLabels: true,
     showLegend: true,
     zoomSpeed: 25e-4,
-    showRowCount: true
+    showSize: true
   }, {
     onStateChange: () => void 0,
     onSelect: () => void 0,
