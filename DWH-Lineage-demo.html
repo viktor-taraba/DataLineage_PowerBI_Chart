@@ -481,7 +481,7 @@
 }
 .dwh-lineage .dl-lrow {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1.3fr) minmax(0, 1fr) 170px 76px;
+  grid-template-columns: var(--dl-cols, 64px minmax(0, 1.3fr) minmax(0, 1fr) 170px 76px);
   align-items: center;
   height: 28px;
   box-sizing: border-box;
@@ -778,6 +778,102 @@
 .dwh-lineage .dl-beyond.dl-limit text {
   fill: #8A8886;
 }
+.dwh-lineage .dl-schema {
+  position: relative;
+  flex: 0 0 auto;
+}
+.dwh-lineage .dl-schema > .dl-btn {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dwh-lineage .dl-schema-panel {
+  display: none;
+  position: absolute;
+  z-index: 12;
+  top: 30px;
+  left: 0;
+  width: 260px;
+  padding: 8px;
+  background: #FFFFFF;
+  border: 1px solid #C8C6C4;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.dwh-lineage .dl-schema-panel input[type="search"] {
+  font: inherit;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid #C8C6C4;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+.dwh-lineage .dl-schema-actions {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+.dwh-lineage .dl-schema-actions .dl-btn {
+  font-size: 11px;
+  height: 24px;
+}
+.dwh-lineage .dl-schema-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+.dwh-lineage .dl-schema-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+.dwh-lineage .dl-schema-row:hover {
+  background: #F3F2F1;
+}
+.dwh-lineage .dl-schema-row input {
+  margin: 0;
+}
+.dwh-lineage .dl-schema-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dwh-lineage .dl-schema-count {
+  color: #8A8886;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.dwh-lineage .dl-node.dl-out {
+  opacity: 0.3;
+}
+.dwh-lineage .dl-hl .dl-node.dl-out.dl-lit {
+  opacity: 1;
+}
+.dwh-lineage .dl-legend-out {
+  display: inline-block;
+  width: 14px;
+  height: 12px;
+  border: 1px solid #C8C6C4;
+  border-radius: 3px;
+  background: #F3F2F1;
+  opacity: 0.6;
+}
+.dwh-lineage .dl-tip-date {
+  margin-left: 6px;
+  color: #8A8886;
+  font-size: 10px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.dwh-lineage .dl-lnum {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
 <script>(() => {
@@ -831,6 +927,8 @@
     const nodes = /* @__PURE__ */ new Map();
     const edges = /* @__PURE__ */ new Map();
     let hasOps = false;
+    let hasRowCounts = false;
+    let hasModified = false;
     const ensure = (id, t) => {
       let n = nodes.get(id);
       if (!n) {
@@ -842,16 +940,21 @@
       }
       return n;
     };
+    let modifiedNow;
     const addEdge = (from, to, kind, ops, code) => {
       if (from.id === to.id) return;
+      const mod = modifiedNow;
       from.children.add(to.id);
       to.parents.add(from.id);
       const key = edgeKey(from.id, to.id);
       const e = edges.get(key);
       if (!e) {
-        edges.set(key, { source: from.id, target: to.id, kind, ops, lineageType: code });
+        const ne = { source: from.id, target: to.id, kind, ops, lineageType: code };
+        if (mod !== void 0) ne.modified = mod;
+        edges.set(key, ne);
       } else {
         e.ops |= ops;
+        if (mod !== void 0 && (e.modified === void 0 || mod > e.modified)) e.modified = mod;
         if (KIND_PRIORITY[kind] > KIND_PRIORITY[e.kind]) e.kind = kind;
         if (e.lineageType.indexOf(code) < 0) e.lineageType += "," + code;
       }
@@ -863,6 +966,15 @@
       const tT = letterType(code[1]);
       const s = ensure(r.source, sT);
       const t = ensure(r.target, tT);
+      const setRows = (n, v) => {
+        if (v === void 0 || !isFinite(v)) return;
+        hasRowCounts = true;
+        if (n.rowCount === void 0 || v > n.rowCount) n.rowCount = v;
+      };
+      setRows(s, r.sourceRows);
+      setRows(t, r.targetRows);
+      modifiedNow = r.modified !== void 0 && isFinite(r.modified) ? r.modified : void 0;
+      if (modifiedNow !== void 0) hasModified = true;
       s.rows.push(r.rowIndex);
       if (r.source !== r.target) t.rows.push(r.rowIndex);
       const ops = r.ops || 0;
@@ -886,7 +998,7 @@
       }
     }
     mergeReadIntoWrite(nodes, edges);
-    return { nodes, edges, hasOps };
+    return { nodes, edges, hasOps, hasRowCounts, hasModified };
   }
   function mergeReadIntoWrite(nodes, edges) {
     edges.forEach((w) => {
@@ -895,6 +1007,7 @@
       const r = edges.get(backKey);
       if (!r || r.kind !== "read") return;
       w.ops |= r.ops | OP.S;
+      if (r.modified !== void 0 && (w.modified === void 0 || r.modified > w.modified)) w.modified = r.modified;
       edges.delete(backKey);
       nodes.get(r.source).children.delete(r.target);
       nodes.get(r.target).parents.delete(r.source);
@@ -1004,17 +1117,18 @@
       nodes.get(e.source).children.add(e.target);
       nodes.get(e.target).parents.add(e.source);
     });
-    return { nodes, edges, hasOps: g.hasOps };
+    return { nodes, edges, hasOps: g.hasOps, hasRowCounts: g.hasRowCounts, hasModified: g.hasModified };
   }
   function inFillChain(fill, id) {
     const n = fill.nodes.get(id);
     return !!n && (n.parents.size > 0 || n.children.size > 0);
   }
-  function searchNodes(g, query, types, limit = 25) {
+  function searchNodes(g, query, types, limit = 25, schemas = null) {
     const q = query.trim().toLowerCase();
     const all = [];
     g.nodes.forEach((n) => {
       if (types && !types.has(n.type)) return;
+      if (schemas && !schemas.has(n.schema)) return;
       if (q && n.id.toLowerCase().indexOf(q) < 0) return;
       all.push(n);
     });
@@ -1063,6 +1177,11 @@
       depthUp,
       depthDown
     };
+  }
+  function schemaCounts(g) {
+    const m = /* @__PURE__ */ new Map();
+    g.nodes.forEach((n) => m.set(n.schema, (m.get(n.schema) || 0) + 1));
+    return Array.from(m.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }
 
   // demo/data.ts
@@ -1120,12 +1239,32 @@
     DEMO_EDGES.push(["mart.SalesAgg", `rpt.vw_Region_${String(i).padStart(2, "0")}`, "TV", "s"]);
   }
   var BIT = { s: OP.S, i: OP.I, u: OP.U, d: OP.D, t: OP.TR, c: OP.C };
+  function hash(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function demoRowCount(id, type) {
+    if (type !== "T") return void 0;
+    const h = hash(id);
+    const base = id.indexOf("Fact") >= 0 ? 5e6 : id.indexOf("Dim") >= 0 ? 4e4 : 2e5;
+    return Math.round(base * (0.3 + h % 1e3 / 400));
+  }
+  var DAY = 864e5;
+  var NOW = new Date(2026, 11, 22, 6, 30).getTime();
   var demoRows = DEMO_EDGES.map(([source, target, lineageType, f], rowIndex) => ({
     source,
     target,
     lineageType,
     rowIndex,
-    ops: f.split("").reduce((m, ch) => m | BIT[ch], 0)
+    ops: f.split("").reduce((m, ch) => m | BIT[ch], 0),
+    sourceRows: demoRowCount(source, lineageType[0]),
+    targetRows: demoRowCount(target, lineageType[1]),
+    // свіжі модифікації — нічне завантаження; читання й залежності — давніші зміни коду
+    modified: NOW - (/[iudt]/.test(f) ? hash(source + target) % 3 * DAY : (5 + hash(source + target) % 300) * DAY)
   }));
 
   // src/layout.ts
@@ -1193,6 +1332,7 @@
           nb.forEach((m) => {
             if (lin.level.get(m) === inner) sc += 10;
           });
+          if (opt.prefer && opt.prefer(id)) sc += 1e9;
           return sc + n.parents.size + n.children.size;
         };
         ids.sort((a, b) => score(b) - score(a) || a.localeCompare(b));
@@ -1476,11 +1616,15 @@
       });
       via.sort((a, b) => a.localeCompare(b));
       let link = null;
+      let modified;
       if (via.length) {
         const e = level < 0 ? g.edges.get(edgeKey(id, via[0])) : g.edges.get(edgeKey(via[0], id));
-        if (e) link = { kind: e.kind, ops: e.ops };
+        if (e) {
+          link = { kind: e.kind, ops: e.ops };
+          modified = e.modified;
+        }
       }
-      rows2.push({
+      const row = {
         id,
         type: n.type,
         name: n.name,
@@ -1490,12 +1634,21 @@
         link,
         directUp: n.parents.size,
         directDown: n.children.size
-      });
+      };
+      if (n.rowCount !== void 0) row.rowCount = n.rowCount;
+      if (modified !== void 0) row.modified = modified;
+      rows2.push(row);
     });
     return sortImpact(rows2, "level", 1);
   }
   var TYPE_ORDER = { T: 0, V: 1, P: 2, U: 3 };
   var KIND_ORDER = { write: 0, read: 1, call: 2, dep: 3 };
+  function cmpOptional(a, b, dir) {
+    if (a === void 0 && b === void 0) return 0;
+    if (a === void 0) return dir;
+    if (b === void 0) return -dir;
+    return a - b;
+  }
   function sortImpact(rows2, key, dir) {
     const cmpKey = (a, b) => {
       switch (key) {
@@ -1509,13 +1662,18 @@
           return (a.via[0] || "").localeCompare(b.via[0] || "");
         case "link":
           return (a.link ? KIND_ORDER[a.link.kind] : 9) - (b.link ? KIND_ORDER[b.link.kind] : 9);
+        // без значення — завжди в кінці, незалежно від напрямку
+        case "rows":
+          return cmpOptional(a.rowCount, b.rowCount, dir);
+        case "modified":
+          return cmpOptional(a.modified, b.modified, dir);
       }
     };
     return rows2.slice().sort((a, b) => dir * cmpKey(a, b) || a.level - b.level || a.id.localeCompare(b.id));
   }
-  function filterImpact(rows2, types, text) {
+  function filterImpact(rows2, types, text, schemas = null) {
     const q = text.trim().toLowerCase();
-    return rows2.filter((r) => r.level === 0 || (!types || types.has(r.type)) && (!q || r.id.toLowerCase().indexOf(q) >= 0));
+    return rows2.filter((r) => r.level === 0 || (!types || types.has(r.type)) && (!schemas || schemas.has(r.schema)) && (!q || r.id.toLowerCase().indexOf(q) >= 0));
   }
   var UNKNOWN_WRITE = 64;
   function cellLabel(bits) {
@@ -1533,8 +1691,8 @@
     const procCount = /* @__PURE__ */ new Map();
     const objCount = /* @__PURE__ */ new Map();
     const isObject = (id) => {
-      const t = g.nodes.get(id).type;
-      return t !== "P" && (!opt.types || opt.types.has(t));
+      const n = g.nodes.get(id);
+      return n.type !== "P" && (!opt.types || opt.types.has(n.type)) && (!opt.schemas || opt.schemas.has(n.schema));
     };
     const add = (p, o, bits) => {
       const k = cellKey(p, o);
@@ -1587,6 +1745,53 @@
     matrixObjects: 50
   };
 
+  // src/format.ts
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+  function fmtInt(n) {
+    const s = String(Math.round(Math.abs(n)));
+    const parts = [];
+    for (let i = s.length; i > 0; i -= 3) parts.unshift(s.slice(Math.max(0, i - 3), i));
+    return (n < 0 ? "\u2212" : "") + parts.join("\u202F");
+  }
+  function fmtCompact(n) {
+    const a = Math.abs(n);
+    const one = (v) => v >= 100 ? String(Math.round(v)) : v.toFixed(1).replace(".", ",").replace(/,0$/, "");
+    if (a >= 1e9) return one(n / 1e9) + " \u043C\u043B\u0440\u0434";
+    if (a >= 1e6) return one(n / 1e6) + " \u043C\u043B\u043D";
+    if (a >= 1e4) return one(n / 1e3) + " \u0442\u0438\u0441.";
+    return fmtInt(n);
+  }
+  var pad = (v) => v < 10 ? "0" + v : String(v);
+  function fmtDate(ms) {
+    const d = new Date(ms);
+    const date = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+    const hasTime = d.getHours() !== 0 || d.getMinutes() !== 0;
+    return hasTime ? `${date} ${pad(d.getHours())}:${pad(d.getMinutes())}` : date;
+  }
+  function fmtAgo(ms, now = Date.now()) {
+    const startOf = (t) => {
+      const d = new Date(t);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    };
+    const days = Math.round((startOf(now) - startOf(ms)) / 864e5);
+    if (days < 0) return "\u0443 \u043C\u0430\u0439\u0431\u0443\u0442\u043D\u044C\u043E\u043C\u0443";
+    if (days === 0) return "\u0441\u044C\u043E\u0433\u043E\u0434\u043D\u0456";
+    if (days === 1) return "\u0432\u0447\u043E\u0440\u0430";
+    if (days < 31) return `${days} ${plural(days, "\u0434\u0435\u043D\u044C", "\u0434\u043D\u0456", "\u0434\u043D\u0456\u0432")} \u0442\u043E\u043C\u0443`;
+    if (days < 365) {
+      const m = Math.floor(days / 30.4);
+      return `${m} \u043C\u0456\u0441. \u0442\u043E\u043C\u0443`;
+    }
+    const y = Math.floor(days / 365.25);
+    return `${y} \u0440. \u0442\u043E\u043C\u0443`;
+  }
+
   // src/tableviews.ts
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -1594,13 +1799,13 @@
     if (text !== void 0) e.textContent = text;
     return e;
   }
-  function plural(n, one, few, many) {
+  function plural2(n, one, few, many) {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return one;
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
   }
-  var objects = (n) => `${n} ${plural(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")}`;
+  var objects = (n) => `${n} ${plural2(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")}`;
   var TABLE_TEXT = {
     filter: "\u0424\u0456\u043B\u044C\u0442\u0440 \u0437\u0430 \u043D\u0430\u0437\u0432\u043E\u044E\u2026",
     count: (shown, total) => shown === total ? objects(total) : `${shown} \u0437 ${objects(total)}`,
@@ -1609,6 +1814,9 @@
     colVia: "\u0427\u0435\u0440\u0435\u0437",
     colLink: "\u0417\u0432'\u044F\u0437\u043E\u043A",
     colDegree: "\u2191 \u2193",
+    colRows: "\u0420\u044F\u0434\u043A\u0456\u0432",
+    colModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
+    cellModified: "\u0437\u043C\u0456\u043D\u0435\u043D\u043E",
     focus: "\u0444\u043E\u043A\u0443\u0441",
     levelLabel: (lv) => lv === 0 ? "\u0444\u043E\u043A\u0443\u0441" : (lv > 0 ? "+" : "\u2212") + Math.abs(lv),
     groupLabel: (lv, n) => lv === 0 ? "\u0424\u043E\u043A\u0443\u0441" : `${lv < 0 ? "\u0414\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0417\u0430\u043B\u0435\u0436\u043D\u0456"} \xB7 ${lv > 0 ? "+" : "\u2212"}${Math.abs(lv)} \xB7 ${objects(n)}`,
@@ -1640,6 +1848,9 @@
       __publicField(this, "sortKey", "level");
       __publicField(this, "sortDir", 1);
       __publicField(this, "frame", 0);
+      /** Колонки «Рядків» і «Змінено» з'являються, лише якщо відповідні поля підключено. */
+      __publicField(this, "showRows", false);
+      __publicField(this, "showModified", false);
       this.host = host;
       this.root = el("div", "dl-list");
       const bar = el("div", "dl-tbar");
@@ -1651,29 +1862,6 @@
       this.countEl = el("span", "dl-tbar-info");
       bar.append(this.filterInput, this.countEl);
       this.head = el("div", "dl-lrow dl-lhead");
-      const cols = [
-        ["level", TABLE_TEXT.colLevel],
-        ["name", TABLE_TEXT.colObject],
-        ["via", TABLE_TEXT.colVia],
-        ["link", TABLE_TEXT.colLink],
-        [null, TABLE_TEXT.colDegree]
-      ];
-      cols.forEach(([key, label]) => {
-        const c = el("div", "dl-lcell", label);
-        if (key) {
-          c.classList.add("dl-sortable");
-          c.setAttribute("data-key", key);
-          c.addEventListener("click", () => {
-            if (this.sortKey === key) this.sortDir = this.sortDir === 1 ? -1 : 1;
-            else {
-              this.sortKey = key;
-              this.sortDir = 1;
-            }
-            this.refresh();
-          });
-        }
-        this.head.appendChild(c);
-      });
       this.body = el("div", "dl-lbody");
       this.spacer = el("div", "dl-lspacer");
       this.win = el("div", "dl-lwin");
@@ -1686,11 +1874,49 @@
     }
     setData(rows2) {
       this.all = rows2;
+      this.buildHead();
       this.refresh();
+    }
+    buildHead() {
+      this.showRows = this.host.hasRowCounts();
+      this.showModified = this.host.hasModified();
+      if (!this.showRows && this.sortKey === "rows") this.sortKey = "level";
+      if (!this.showModified && this.sortKey === "modified") this.sortKey = "level";
+      const tpl = ["64px", "minmax(0, 1.3fr)", "minmax(0, 1fr)", "170px"];
+      if (this.showRows) tpl.push("90px");
+      if (this.showModified) tpl.push("150px");
+      tpl.push("76px");
+      this.root.style.setProperty("--dl-cols", tpl.join(" "));
+      while (this.head.firstChild) this.head.removeChild(this.head.firstChild);
+      const cols = [
+        ["level", TABLE_TEXT.colLevel],
+        ["name", TABLE_TEXT.colObject],
+        ["via", TABLE_TEXT.colVia],
+        ["link", TABLE_TEXT.colLink]
+      ];
+      if (this.showRows) cols.push(["rows", TABLE_TEXT.colRows]);
+      if (this.showModified) cols.push(["modified", TABLE_TEXT.colModified]);
+      cols.push([null, TABLE_TEXT.colDegree]);
+      cols.forEach(([key, label]) => {
+        const c = el("div", "dl-lcell", label);
+        if (key) {
+          c.classList.add("dl-sortable");
+          c.setAttribute("data-key", key);
+          c.addEventListener("click", () => {
+            if (this.sortKey === key) this.sortDir = this.sortDir === 1 ? -1 : 1;
+            else {
+              this.sortKey = key;
+              this.sortDir = key === "rows" || key === "modified" ? -1 : 1;
+            }
+            this.refresh();
+          });
+        }
+        this.head.appendChild(c);
+      });
     }
     /** Повторно застосовує фільтр і сортування (наприклад, після зміни фільтра типів). */
     refresh() {
-      const filtered = filterImpact(this.all, this.host.typeFilter(), this.filterInput.value);
+      const filtered = filterImpact(this.all, this.host.typeFilter(), this.filterInput.value, this.host.schemaFilter());
       const sorted = sortImpact(filtered, this.sortKey, this.sortDir);
       this.entries = [];
       if (this.sortKey === "level") {
@@ -1777,6 +2003,16 @@
         }
       }
       row.appendChild(link);
+      if (this.showRows) {
+        const c = el("div", "dl-lcell dl-lnum", r.rowCount !== void 0 ? fmtCompact(r.rowCount) : "");
+        if (r.rowCount !== void 0) c.title = fmtInt(r.rowCount);
+        row.appendChild(c);
+      }
+      if (this.showModified) {
+        const c = el("div", "dl-lcell dl-lmuted", r.modified !== void 0 ? fmtDate(r.modified) : "");
+        if (r.modified !== void 0) c.title = fmtAgo(r.modified);
+        row.appendChild(c);
+      }
       row.appendChild(el("div", "dl-lcell dl-lmuted dl-ldeg", `\u2191${r.directUp} \u2193${r.directDown}`));
       row.title = TABLE_TEXT.rowHint;
       row.addEventListener("click", (ev) => {
@@ -1883,6 +2119,8 @@
       if (bits & UNKNOWN_WRITE) parts.push(TABLE_TEXT.cellModifies);
       box.appendChild(el("div", "dl-tip-arrow", parts.join(" \xB7 ")));
       box.append(line(o));
+      const mod = this.host.edgeModified(p, o);
+      if (mod !== void 0) box.appendChild(el("div", "dl-tip-muted", `${TABLE_TEXT.cellModified}: ${fmtDate(mod)} \xB7 ${fmtAgo(mod)}`));
       return box;
     }
   };
@@ -1903,7 +2141,7 @@
   var MATRIX_MAX_PROCS = LIMITS.matrixProcs;
   var MATRIX_MAX_OBJECTS = LIMITS.matrixObjects;
   var MAX_DEPTH = LIMITS.maxDepth;
-  function plural2(n, one, few, many) {
+  function plural3(n, one, few, many) {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return one;
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
@@ -1920,24 +2158,36 @@
     tipModifiedBy: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u044E\u0442\u044C",
     tipModifies: "\u041C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454",
     tipMore: (n) => `\u0456 \u0449\u0435 ${n}`,
-    tipManyEdges: (n) => `\u0422\u0443\u0442 \u043F\u0440\u043E\u0445\u043E\u0434\u044F\u0442\u044C ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`,
-    tipLevels: (n) => `${n} ${plural2(n, "\u0440\u0456\u0432\u0435\u043D\u044C", "\u0440\u0456\u0432\u043D\u0456", "\u0440\u0456\u0432\u043D\u0456\u0432")}`,
+    tipManyEdges: (n) => `\u0422\u0443\u0442 \u043F\u0440\u043E\u0445\u043E\u0434\u044F\u0442\u044C ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`,
+    tipLevels: (n) => `${n} ${plural3(n, "\u0440\u0456\u0432\u0435\u043D\u044C", "\u0440\u0456\u0432\u043D\u0456", "\u0440\u0456\u0432\u043D\u0456\u0432")}`,
     tipMode: "\u0420\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB: \u0432\u0440\u0430\u0445\u043E\u0432\u0430\u043D\u043E \u043B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F",
     tipHint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \xB7 Ctrl+\u043A\u043B\u0456\u043A \u2014 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \u043A\u0456\u043B\u044C\u043A\u0430",
-    tipBeyond: (n, up) => `\u0429\u0435 ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")} \u0437\u0430 \u043C\u0435\u0436\u0435\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u0438. \u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u043B\u0438\u0448\u0435 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
-    tipAtLimit: (n, max) => `\u0429\u0435 ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}, \u0430\u043B\u0435 \u0446\u0435 \u043C\u0435\u0436\u0430 \u0432\u0456\u0437\u0443\u0430\u043B\u0443 \u2014 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0456\u0434 \u0444\u043E\u043A\u0443\u0441\u0430. \u041A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \u0456 \u0439\u0442\u0438 \u0434\u0430\u043B\u0456 \u0432\u0456\u0434 \u043D\u044C\u043E\u0433\u043E`,
+    tipBeyond: (n, up) => `\u0429\u0435 ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")} \u0437\u0430 \u043C\u0435\u0436\u0435\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u0438. \u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u043B\u0438\u0448\u0435 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
+    tipAtLimit: (n, max) => `\u0429\u0435 ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}, \u0430\u043B\u0435 \u0446\u0435 \u043C\u0435\u0436\u0430 \u0432\u0456\u0437\u0443\u0430\u043B\u0443 \u2014 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0456\u0434 \u0444\u043E\u043A\u0443\u0441\u0430. \u041A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \u0456 \u0439\u0442\u0438 \u0434\u0430\u043B\u0456 \u0432\u0456\u0434 \u043D\u044C\u043E\u0433\u043E`,
     depthHint: (max) => `\u041F\u043E\u0442\u043E\u0447\u043D\u0430 / \u0444\u0430\u043A\u0442\u0438\u0447\u043D\u0430 \u0433\u043B\u0438\u0431\u0438\u043D\u0430. \u0412\u0456\u0437\u0443\u0430\u043B \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A`,
     depthCut: (max) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A. \u0429\u043E\u0431 \u0456\u0442\u0438 \u0434\u0430\u043B\u0456, \u0437\u0440\u043E\u0431\u0456\u0442\u044C \u043A\u0440\u0430\u0439\u043D\u0456\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C (\u043A\u043B\u0456\u043A \u043F\u043E \u0439\u043E\u0433\u043E \xAB+N\xBB).`,
     tipCollapseNode: (up) => `\u041A\u043B\u0456\u043A \u2014 \u0441\u0445\u043E\u0432\u0430\u0442\u0438 \u0440\u043E\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0456 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
     emptyTitle: "\u041D\u0435\u043C\u0430\u0454 \u0434\u0430\u043D\u0438\u0445",
     promptTitle: "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443",
-    promptBody: (n, e) => `\u041F\u043E\u0447\u043D\u0456\u0442\u044C \u0432\u0432\u043E\u0434\u0438\u0442\u0438 \u043D\u0430\u0437\u0432\u0443 \u0442\u0430\u0431\u043B\u0438\u0446\u0456, view \u0447\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0432 \u043F\u043E\u043B\u0456 \u043F\u043E\u0448\u0443\u043A\u0443 \u0432\u0433\u043E\u0440\u0456 \u043B\u0456\u0432\u043E\u0440\u0443\u0447 \u0456 \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044C \u0457\u0457 \u0437\u0456 \u0441\u043F\u0438\u0441\u043A\u0443. \u041A\u043D\u043E\u043F\u043A\u0438 T / V / P \u043F\u043E\u0440\u0443\u0447 \u0437\u0432\u0443\u0436\u0443\u044E\u0442\u044C \u043F\u043E\u0448\u0443\u043A \u0437\u0430 \u0442\u0438\u043F\u043E\u043C. \u0423 \u0434\u0430\u043D\u0438\u0445 ${n} ${plural2(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")} \u0456 ${e} ${plural2(e, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}.`,
+    promptBody: (n, e) => `\u041F\u043E\u0447\u043D\u0456\u0442\u044C \u0432\u0432\u043E\u0434\u0438\u0442\u0438 \u043D\u0430\u0437\u0432\u0443 \u0442\u0430\u0431\u043B\u0438\u0446\u0456, view \u0447\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0432 \u043F\u043E\u043B\u0456 \u043F\u043E\u0448\u0443\u043A\u0443 \u0432\u0433\u043E\u0440\u0456 \u043B\u0456\u0432\u043E\u0440\u0443\u0447 \u0456 \u0432\u0438\u0431\u0435\u0440\u0456\u0442\u044C \u0457\u0457 \u0437\u0456 \u0441\u043F\u0438\u0441\u043A\u0443. \u041A\u043D\u043E\u043F\u043A\u0438 T / V / P \u043F\u043E\u0440\u0443\u0447 \u0437\u0432\u0443\u0436\u0443\u044E\u0442\u044C \u043F\u043E\u0448\u0443\u043A \u0437\u0430 \u0442\u0438\u043F\u043E\u043C. \u0423 \u0434\u0430\u043D\u0438\u0445 ${n} ${plural3(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")} \u0456 ${e} ${plural3(e, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}.`,
     notFoundTitle: (id) => `\u041E\u0431'\u0454\u043A\u0442 \xAB${id}\xBB \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E \u0432 \u0434\u0430\u043D\u0438\u0445`,
     notFoundBody: "\u041C\u043E\u0436\u043B\u0438\u0432\u043E, \u0439\u043E\u0433\u043E \u043F\u0440\u0438\u0431\u0440\u0430\u043D\u043E \u0444\u0456\u043B\u044C\u0442\u0440\u043E\u043C \u0437\u0432\u0456\u0442\u0443 \u0430\u0431\u043E \u043F\u0435\u0440\u0435\u0439\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u043E. \u041E\u0431\u0435\u0440\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0443 \u043F\u043E\u043B\u0456 \u043F\u043E\u0448\u0443\u043A\u0443 \u0432\u0433\u043E\u0440\u0456 \u043B\u0456\u0432\u043E\u0440\u0443\u0447.",
     tipPillMore: "\u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0441\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0438",
     tipPillCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0443",
     kindName: { write: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F", read: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F", dep: "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view", call: "\u0432\u0438\u043A\u043B\u0438\u043A \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438" },
     typeLabel: "\u0422\u0438\u043F:",
+    schemaAll: "\u0421\u0445\u0435\u043C\u0438: \u0443\u0441\u0456",
+    schemaSome: (names, total) => names.length <= 2 ? `\u0421\u0445\u0435\u043C\u0438: ${names.map((n) => n || "\u0431\u0435\u0437 \u0441\u0445\u0435\u043C\u0438").join(", ")}` : `\u0421\u0445\u0435\u043C\u0438: ${names.length} \u0437 ${total}`,
+    schemaHint: "\u0424\u0456\u043B\u044C\u0442\u0440 \u0441\u0445\u0435\u043C: \u043F\u043E\u0448\u0443\u043A, \u0441\u043F\u0438\u0441\u043E\u043A \u0456 \u043C\u0430\u0442\u0440\u0438\u0446\u044F \u043F\u043E\u043A\u0430\u0437\u0443\u044E\u0442\u044C \u043B\u0438\u0448\u0435 \u043E\u0431\u0440\u0430\u043D\u0456 \u0441\u0445\u0435\u043C\u0438, \u043D\u0430 \u0433\u0440\u0430\u0444\u0456 \u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438 \u043F\u0440\u0438\u0433\u043B\u0443\u0448\u0435\u043D\u043E. \u041D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u043E\u0431\u0440\u0430\u043D\u043E \u2014 \u0443\u0441\u0456 \u0441\u0445\u0435\u043C\u0438",
+    schemaSearch: "\u0417\u043D\u0430\u0439\u0442\u0438 \u0441\u0445\u0435\u043C\u0443\u2026",
+    schemaClear: "\u0423\u0441\u0456 \u0441\u0445\u0435\u043C\u0438",
+    schemaOnlyFound: "\u041E\u0431\u0440\u0430\u0442\u0438 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u0456",
+    schemaNone: "\u0431\u0435\u0437 \u0441\u0445\u0435\u043C\u0438",
+    legendOut: "\u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438 (\u043F\u0440\u0438\u0433\u043B\u0443\u0448\u0435\u043D\u043E)",
+    tipRows: "\u0420\u044F\u0434\u043A\u0456\u0432",
+    tipModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
+    tipData: "\u0414\u0430\u043D\u0456",
+    tipLastWrite: "\u041E\u0441\u0442\u0430\u043D\u043D\u044F \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F",
     typeChipHint: (name) => `\u041F\u043E\u043A\u0430\u0437\u0443\u0432\u0430\u0442\u0438 ${name} \u0443 \u043F\u043E\u0448\u0443\u043A\u0443, \u0441\u043F\u0438\u0441\u043A\u0443 \u0439 \u043C\u0430\u0442\u0440\u0438\u0446\u0456. \u041A\u043B\u0456\u043A \u0432\u043C\u0438\u043A\u0430\u0454 \u0430\u0431\u043E \u0432\u0438\u043C\u0438\u043A\u0430\u0454`,
     typePlural: { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u0456", V: "views", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", U: "\u0456\u043D\u0448\u0456" },
     found: (total, shown) => total > shown ? `\u0417\u043D\u0430\u0439\u0434\u0435\u043D\u043E ${total}, \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${shown}. \u0423\u0442\u043E\u0447\u043D\u0456\u0442\u044C \u043D\u0430\u0437\u0432\u0443` : `\u0417\u043D\u0430\u0439\u0434\u0435\u043D\u043E ${total}`,
@@ -1967,7 +2217,7 @@
     empty: "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u043E\u043B\u044F Source, Target \u0456 LineageType",
     notFound: "\u041D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E",
     objects: "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432",
-    statsHint: (up, down) => `\u0423\u0441\u044C\u043E\u0433\u043E \u0432 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443 \u0431\u0435\u0437 \u043E\u0431\u043C\u0435\u0436\u0435\u043D\u043D\u044F \u0433\u043B\u0438\u0431\u0438\u043D\u0438: ${up} ${plural2(up, "\u0434\u0436\u0435\u0440\u0435\u043B\u043E", "\u0434\u0436\u0435\u0440\u0435\u043B\u0430", "\u0434\u0436\u0435\u0440\u0435\u043B")} \u0456 ${down} ${plural2(down, "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0439", "\u0437\u0430\u043B\u0435\u0436\u043D\u0456", "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445")}`,
+    statsHint: (up, down) => `\u0423\u0441\u044C\u043E\u0433\u043E \u0432 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443 \u0431\u0435\u0437 \u043E\u0431\u043C\u0435\u0436\u0435\u043D\u043D\u044F \u0433\u043B\u0438\u0431\u0438\u043D\u0438: ${up} ${plural3(up, "\u0434\u0436\u0435\u0440\u0435\u043B\u043E", "\u0434\u0436\u0435\u0440\u0435\u043B\u0430", "\u0434\u0436\u0435\u0440\u0435\u043B")} \u0456 ${down} ${plural3(down, "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0439", "\u0437\u0430\u043B\u0435\u0436\u043D\u0456", "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445")}`,
     levels: "\u0440\u0456\u0432\u043D\u0456\u0432",
     ops: "\u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0457",
     legend: {
@@ -2014,7 +2264,7 @@
       __publicField(this, "cb");
       __publicField(this, "graph", null);
       __publicField(this, "settings");
-      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false, modificationsOnly: false, view: "graph" });
+      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false, modificationsOnly: false, view: "graph", schemas: [] });
       /** Повний граф із даних. this.graph — активний: повний або підграф наповнення. */
       __publicField(this, "baseGraph", null);
       __publicField(this, "fillGraph", null);
@@ -2033,6 +2283,10 @@
       __publicField(this, "searchInput");
       __publicField(this, "searchList");
       __publicField(this, "typeChips", /* @__PURE__ */ new Map());
+      __publicField(this, "schemaBtn");
+      __publicField(this, "schemaPanel");
+      __publicField(this, "schemaList");
+      __publicField(this, "schemaSearch");
       /** Фільтр типів для пошуку. Усі три — без фільтра. */
       __publicField(this, "typeFilter", /* @__PURE__ */ new Set(["T", "V", "P"]));
       __publicField(this, "activeHit", -1);
@@ -2092,6 +2346,7 @@
       if (graph !== this.baseGraph) {
         this.baseGraph = graph;
         this.fillGraph = null;
+        this.updateSchemaButton();
       }
       this.applyMode();
       this.searchInput.disabled = graph.nodes.size === 0;
@@ -2129,6 +2384,7 @@
       const prevMode = this.state.modificationsOnly;
       if (s.focus) this.missingFocus = null;
       this.state = { ...this.state, ...s };
+      if (s.schemas && this.schemaBtn) this.updateSchemaButton();
       if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode) {
         this.expandedLevels.clear();
         this.expandedNodes.clear();
@@ -2205,6 +2461,7 @@
         return;
       }
       const s = this.settings;
+      const schemasSel = new Set(this.state.schemas);
       this.layout = layoutLineage(g, this.lin, {
         nodeWidth: s.nodeWidth,
         nodeHeight: s.nodeHeight,
@@ -2212,7 +2469,8 @@
         rowGap: s.rowGap,
         maxPerColumn: s.maxPerColumn,
         maxVisible: s.maxVisible,
-        expandedLevels: this.expandedLevels
+        expandedLevels: this.expandedLevels,
+        prefer: this.state.schemas.length ? (id) => schemasSel.has(g.nodes.get(id).schema) : void 0
       });
       this.drawDefs();
       this.drawHeaders();
@@ -2249,7 +2507,7 @@
       this.searchInput.addEventListener("input", () => this.updateSearch());
       this.searchInput.addEventListener("focus", () => {
         this.searchInput.select();
-        if (this.isTypedQuery() || !this.allTypes()) this.updateSearch();
+        if (this.isTypedQuery() || !this.allTypes() || this.state.schemas.length) this.updateSearch();
       });
       this.searchInput.addEventListener("keydown", (e) => {
         const items = this.searchList.querySelectorAll(".dl-search-item");
@@ -2348,7 +2606,36 @@
         seg.appendChild(b);
       });
       this.stats = el2("span", "dl-stats");
-      this.toolbar.append(seg, searchWrap, typeWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.selLinBtn, this.fitBtn, this.stats);
+      const schemaWrap = el2("div", "dl-schema");
+      this.schemaBtn = el2("button", "dl-btn dl-toggle", UI_TEXT.schemaAll + " \u25BE");
+      this.schemaBtn.title = UI_TEXT.schemaHint;
+      this.schemaBtn.addEventListener("click", () => this.toggleSchemaPanel());
+      this.schemaPanel = el2("div", "dl-schema-panel");
+      this.schemaSearch = el2("input");
+      this.schemaSearch.type = "search";
+      this.schemaSearch.placeholder = UI_TEXT.schemaSearch;
+      this.schemaSearch.addEventListener("input", () => this.fillSchemaList());
+      this.schemaSearch.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") this.toggleSchemaPanel(false);
+      });
+      const actions = el2("div", "dl-schema-actions");
+      const clearBtn = el2("button", "dl-btn", UI_TEXT.schemaClear);
+      clearBtn.addEventListener("click", () => this.setSchemas([]));
+      const foundBtn = el2("button", "dl-btn", UI_TEXT.schemaOnlyFound);
+      foundBtn.addEventListener("click", () => {
+        const q = this.schemaSearch.value.trim().toLowerCase();
+        if (!q || !this.baseGraph) return;
+        const found = schemaCounts(this.baseGraph).map(([n]) => n).filter((n) => (n || UI_TEXT.schemaNone).toLowerCase().indexOf(q) >= 0);
+        this.setSchemas(Array.from(/* @__PURE__ */ new Set([...this.state.schemas, ...found])));
+      });
+      actions.append(clearBtn, foundBtn);
+      this.schemaList = el2("div", "dl-schema-list");
+      this.schemaPanel.append(this.schemaSearch, actions, this.schemaList);
+      schemaWrap.append(this.schemaBtn, this.schemaPanel);
+      document.addEventListener("mousedown", (e) => {
+        if (this.schemaPanel.style.display === "block" && !schemaWrap.contains(e.target)) this.toggleSchemaPanel(false);
+      });
+      this.toolbar.append(seg, searchWrap, typeWrap, schemaWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.selLinBtn, this.fitBtn, this.stats);
       const canvasWrap = el2("div", "dl-canvas");
       this.canvasEl = canvasWrap;
       this.svgEl = svg("svg", { width: "100%", height: "100%" });
@@ -2366,7 +2653,15 @@
         isSelected: (id) => this.selected.has(id),
         select: (id, multi) => this.toggleSelect(id, multi),
         focus: (id) => this.changeFocus(id),
-        typeFilter: () => this.allTypes() ? null : this.typeFilter
+        typeFilter: () => this.allTypes() ? null : this.typeFilter,
+        schemaFilter: () => this.schemaSet(),
+        edgeModified: (a, b) => {
+          const e1 = this.graph.edges.get(edgeKey(a, b)), e2 = this.graph.edges.get(edgeKey(b, a));
+          const vals = [e1 && e1.modified, e2 && e2.modified].filter((v) => v !== void 0);
+          return vals.length ? Math.max(...vals) : void 0;
+        },
+        hasRowCounts: () => !!(this.graph && this.graph.hasRowCounts),
+        hasModified: () => !!(this.graph && this.graph.hasModified)
       };
       this.listView = new ListView(host);
       this.matrixView = new MatrixView(host);
@@ -2499,6 +2794,7 @@
       } else if (this.state.view === "matrix") {
         this.matrixView.setData(opsMatrix(this.graph, this.lin, {
           types: this.allTypes() ? null : this.typeFilter,
+          schemas: this.schemaSet(),
           maxProcs: MATRIX_MAX_PROCS,
           maxObjects: MATRIX_MAX_OBJECTS
         }));
@@ -2512,6 +2808,52 @@
       if (sig === this.lineageSig) return;
       this.lineageSig = sig;
       this.cb.onSelectLineage(ids);
+    }
+    /** Обрані схеми як набір, або null — усі. */
+    schemaSet() {
+      return this.state.schemas.length ? new Set(this.state.schemas) : null;
+    }
+    updateSchemaButton() {
+      const total = this.baseGraph ? schemaCounts(this.baseGraph).length : 0;
+      const sel = this.state.schemas;
+      this.schemaBtn.textContent = (sel.length ? UI_TEXT.schemaSome(sel, total) : UI_TEXT.schemaAll) + " \u25BE";
+      this.schemaBtn.classList.toggle("dl-on", sel.length > 0);
+    }
+    setSchemas(list) {
+      this.state.schemas = Array.from(new Set(list)).sort((a, b) => a.localeCompare(b));
+      this.updateSchemaButton();
+      this.fillSchemaList();
+      this.commit(false);
+    }
+    /** Список схем з кількістю об'єктів і прапорцями; фільтр за назвою схеми. */
+    fillSchemaList() {
+      while (this.schemaList.firstChild) this.schemaList.removeChild(this.schemaList.firstChild);
+      if (!this.baseGraph) return;
+      const q = this.schemaSearch.value.trim().toLowerCase();
+      const sel = new Set(this.state.schemas);
+      schemaCounts(this.baseGraph).filter(([name]) => !q || (name || UI_TEXT.schemaNone).toLowerCase().indexOf(q) >= 0).forEach(([name, count]) => {
+        const row = el2("label", "dl-schema-row");
+        const cb = el2("input");
+        cb.type = "checkbox";
+        cb.checked = sel.has(name);
+        cb.addEventListener("change", () => {
+          const next = new Set(this.state.schemas);
+          if (cb.checked) next.add(name);
+          else next.delete(name);
+          this.setSchemas(Array.from(next));
+        });
+        row.append(cb, el2("span", "dl-schema-name", name || UI_TEXT.schemaNone), el2("span", "dl-schema-count", fmtInt(count)));
+        this.schemaList.appendChild(row);
+      });
+    }
+    toggleSchemaPanel(open) {
+      const show = open !== void 0 ? open : this.schemaPanel.style.display !== "block";
+      this.schemaPanel.style.display = show ? "block" : "none";
+      if (show) {
+        this.schemaSearch.value = "";
+        this.fillSchemaList();
+        this.schemaSearch.focus();
+      }
     }
     allTypes() {
       return this.typeFilter.size === 3;
@@ -2557,13 +2899,13 @@
         return;
       }
       const typed = this.isTypedQuery();
-      if (!typed && this.allTypes()) {
+      if (!typed && this.allTypes() && !this.state.schemas.length) {
         this.hideSearch();
         return;
       }
       const query = typed ? this.searchInput.value : "";
       const types = this.allTypes() ? null : this.typeFilter;
-      const res = searchNodes(this.graph, query, types, 25);
+      const res = searchNodes(this.graph, query, types, 25, this.schemaSet());
       const header = typed ? UI_TEXT.found(res.total, res.hits.length) : UI_TEXT.browse(Array.from(this.typeFilter).map((t) => UI_TEXT.typePlural[t]).join(", "), res.total, res.hits.length);
       this.searchList.appendChild(el2("div", "dl-search-head", res.total ? header : UI_TEXT.notFound));
       res.hits.forEach((n) => {
@@ -2689,12 +3031,12 @@
       if (!this.layout) return;
       const w = this.canvasEl.clientWidth || this.width;
       const h = this.canvasEl.clientHeight || Math.max(0, this.height - 44);
-      const pad = 24;
+      const pad2 = 24;
       const lw = this.layout.width + 40;
       const lh = this.layout.height;
-      this.k = Math.max(ZOOM_MIN, Math.min(1, (w - pad * 2) / lw, (h - pad * 2) / lh));
+      this.k = Math.max(ZOOM_MIN, Math.min(1, (w - pad2 * 2) / lw, (h - pad2 * 2) / lh));
       this.tx = (w - this.layout.width * this.k) / 2;
-      this.ty = Math.max(pad, (h - lh * this.k) / 2);
+      this.ty = Math.max(pad2, (h - lh * this.k) / 2);
       this.applyTransform();
     }
     applyTransform() {
@@ -2931,23 +3273,33 @@
         st = nodeStats(this.graph, n.id);
         this.statsCache.set(n.id, st);
       }
+      if (n.rowCount !== void 0) {
+        const sec = el2("div", "dl-tip-sec");
+        const row = el2("div", "dl-tip-row");
+        row.append(el2("span", "dl-tip-rowlabel", UI_TEXT.tipRows), el2("span", "dl-tip-total", fmtInt(n.rowCount)));
+        sec.appendChild(row);
+        box.appendChild(sec);
+      }
       box.appendChild(this.countSection(UI_TEXT.tipUp, "\u2191", st.directUp, st.allUp, st.depthUp));
       box.appendChild(this.countSection(UI_TEXT.tipDown, "\u2193", st.directDown, st.allDown, st.depthDown));
       const writers = [];
       const written = [];
       n.parents.forEach((p) => {
         const e = this.graph.edges.get(edgeKey(p, n.id));
-        if (e && e.kind === "write") writers.push([p, e.ops]);
+        if (e && e.kind === "write") writers.push([p, e.ops, e.modified]);
       });
       n.children.forEach((c) => {
         const e = this.graph.edges.get(edgeKey(n.id, c));
-        if (e && e.kind === "write") written.push([c, e.ops]);
+        if (e && e.kind === "write") written.push([c, e.ops, e.modified]);
       });
+      const byDate = (a, b) => (b[2] ?? -Infinity) - (a[2] ?? -Infinity) || a[0].localeCompare(b[0]);
+      writers.sort(byDate);
+      written.sort(byDate);
       const opsSection = (title, list) => {
         if (!list.length) return;
         const sec = el2("div", "dl-tip-sec");
         sec.appendChild(el2("div", "dl-tip-sectitle", title));
-        list.slice(0, 5).forEach(([id, ops]) => {
+        list.slice(0, 5).forEach(([id, ops, mod]) => {
           const other = this.graph.nodes.get(id);
           const row = el2("div", "dl-tip-item");
           const name = el2("span", "dl-tip-itemname", other.id);
@@ -2958,6 +3310,11 @@
             pill.style.borderColor = this.settings.colors.modify;
             pill.style.color = this.settings.colors.modify;
             row.appendChild(pill);
+          }
+          if (mod !== void 0) {
+            const d = el2("span", "dl-tip-date", fmtDate(mod));
+            d.title = fmtAgo(mod);
+            row.appendChild(d);
           }
           sec.appendChild(row);
         });
@@ -3034,6 +3391,15 @@
       const ops = e.ops & ~OP.C;
       if (ops) row.appendChild(el2("span", "dl-tip-opsText", opsText(ops)));
       sec.appendChild(row);
+      if (e.modified !== void 0) {
+        const m = el2("div", "dl-tip-row");
+        m.append(
+          el2("span", "dl-tip-rowlabel", UI_TEXT.tipModified),
+          el2("span", "dl-strong", fmtDate(e.modified)),
+          el2("span", "dl-tip-muted", fmtAgo(e.modified))
+        );
+        sec.appendChild(m);
+      }
       if (e.lineageType) sec.appendChild(el2("div", "dl-tip-muted", `LineageType: ${e.lineageType}`));
       box.appendChild(sec);
       return box;
@@ -3060,6 +3426,7 @@
       const W = s.nodeWidth, H = s.nodeHeight;
       const g = svg("g", { class: "dl-nodes" });
       const badgeW = 22;
+      const schemasSelected = new Set(this.state.schemas);
       this.layout.nodes.forEach((p) => {
         const n = this.graph.nodes.get(p.id);
         const isFocus = p.level === 0;
@@ -3067,6 +3434,7 @@
         const rx = n.type === "V" ? 10 : 3;
         const ng = svg("g", { class: "dl-node", transform: `translate(${p.x},${p.y})`, "data-id": n.id });
         this.nodeEls.set(n.id, ng);
+        if (schemasSelected.size && p.level !== 0 && !schemasSelected.has(n.schema)) ng.classList.add("dl-out");
         ng.appendChild(svg("rect", { width: W, height: H, rx, fill: "#FFFFFF" }));
         ng.appendChild(svg("rect", { width: W, height: H, rx, fill: color, "fill-opacity": isFocus ? 0.2 : 0.1 }));
         ng.appendChild(svg("rect", {
@@ -3091,7 +3459,9 @@
         ng.appendChild(bt);
         const textX = badgeW + 8;
         const textW = W - textX - 8;
-        const twoLines = s.showSchema && n.schema && H >= s.fontSize * 2 + 10;
+        const rowsLabel = s.showRowCount && n.rowCount !== void 0 ? fmtCompact(n.rowCount) : "";
+        const subLine = [s.showSchema ? n.schema : "", rowsLabel].filter(Boolean).join(" \xB7 ");
+        const twoLines = !!subLine && H >= s.fontSize * 2 + 10;
         const nameT = svg("text", {
           x: textX,
           y: twoLines ? H / 2 - 2 : H / 2 + s.fontSize * 0.35,
@@ -3108,7 +3478,7 @@
             "font-size": s.fontSize - 2,
             fill: "#605E5C"
           });
-          schT.textContent = this.fitText(n.schema, textW, s.fontSize - 2, false);
+          schT.textContent = this.fitText(subLine, textW, s.fontSize - 2, false);
           ng.appendChild(schT);
         }
         ng.setAttribute("aria-label", `${n.id}, ${UI_TEXT.typeName[n.type]}`);
@@ -3217,6 +3587,12 @@
       if (keys.has("read")) line(s.colors.read, 1.2, "5 4", UI_TEXT.legend.read);
       if (keys.has("dep")) line(s.colors.dep, 1.2, "", UI_TEXT.legend.dep);
       if (keys.has("call")) line(s.colors.call, 1.8, "", UI_TEXT.legend.call);
+      if (this.state.schemas.length) {
+        const item = el2("span", "dl-legend-item");
+        const sw = el2("span", "dl-legend-out");
+        item.append(sw, el2("span", void 0, UI_TEXT.legendOut));
+        lg.appendChild(item);
+      }
       if (this.graph.hasOps) {
         const item = el2("span", "dl-legend-item dl-legend-ops");
         item.textContent = "S select \xB7 I insert \xB7 U update \xB7 D delete \xB7 TR truncate";
@@ -3313,7 +3689,8 @@
     showSchema: true,
     showOpLabels: true,
     showLegend: true,
-    zoomSpeed: 25e-4
+    zoomSpeed: 25e-4,
+    showRowCount: true
   }, {
     onStateChange: () => void 0,
     onSelect: () => void 0,
