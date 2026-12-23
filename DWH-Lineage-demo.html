@@ -967,6 +967,127 @@
   border-radius: 3px;
   opacity: 0.8;
 }
+.dwh-lineage .dl-tip.dl-tip-w {
+  min-width: 300px;
+  max-width: min(520px, calc(100% - 16px));
+}
+.dwh-lineage .dl-etip-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dwh-lineage .dl-etip-when {
+  margin-left: auto;
+  color: #8A8886;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.dwh-lineage .dl-etip-sentence {
+  margin: 6px 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.dwh-lineage .dl-etip-end {
+  padding: 6px 8px;
+  border: 1px solid #EDEBE9;
+  border-radius: 5px;
+  background: #FAF9F8;
+}
+.dwh-lineage .dl-etip-endtop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.dwh-lineage .dl-etip-role {
+  color: #8A8886;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.dwh-lineage .dl-etip-level {
+  margin-left: auto;
+  color: #605E5C;
+  font-size: 10px;
+}
+.dwh-lineage .dl-etip-focus {
+  color: #A33A0B;
+  font-weight: 600;
+}
+.dwh-lineage .dl-etip-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.dwh-lineage .dl-etip-name .dl-type-badge {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.dwh-lineage .dl-etip-id {
+  font-weight: 600;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+.dwh-lineage .dl-etip-meta {
+  margin: 2px 0 0 21px;
+  color: #605E5C;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 4px;
+}
+.dwh-lineage .dl-etip-meta .dl-del-pill {
+  margin-left: 4px;
+}
+.dwh-lineage .dl-etip-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 18px;
+  justify-content: center;
+}
+.dwh-lineage .dl-etip-line {
+  width: 2px;
+  height: 8px;
+  border-radius: 1px;
+}
+.dwh-lineage .dl-etip-arrowhead {
+  font-size: 9px;
+  line-height: 9px;
+}
+.dwh-lineage .dl-etip-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dwh-lineage .dl-etip-op {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 11px;
+  background: #FFFFFF;
+}
+.dwh-lineage .dl-etip-op b {
+  font-weight: 700;
+}
+.dwh-lineage .dl-tip-w .dl-tip-rowlabel {
+  width: 78px;
+}
+.dwh-lineage .dl-etip-pair {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.dwh-lineage .dl-etip-pair .dl-type-badge {
+  margin-top: 1px;
+}
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
 <script>(() => {
@@ -1102,6 +1223,7 @@
     }
     mergeReadIntoWrite(nodes, edges);
     const g = { nodes, edges, hasOps, hasSizes, hasModified };
+    if (opt.reverseCalls) g.callsReversed = true;
     if (hasDeleted) {
       g.hasDeleted = true;
       nodes.forEach((n) => {
@@ -1241,7 +1363,8 @@
       hasOps: g.hasOps,
       hasSizes: g.hasSizes,
       hasModified: g.hasModified,
-      hasDeleted: g.hasDeleted
+      hasDeleted: g.hasDeleted,
+      callsReversed: g.callsReversed
     };
   }
   function inFillChain(fill, id) {
@@ -2335,6 +2458,25 @@
     deletedHint: (n, e) => `\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 (${n}) \u0456 \u0457\u0445\u043D\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 (${e}). \u0417\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E`,
     tipDeleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
     tipDeletedEdge: "\u0417\u0432'\u044F\u0437\u043A\u0443 \u0432\u0436\u0435 \u043D\u0435\u043C\u0430\u0454: \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E Source \u0430\u0431\u043E Target",
+    eSource: "\u0417\u0432\u0456\u0434\u043A\u0438",
+    eTarget: "\u041A\u0443\u0434\u0438",
+    eOps: "\u041E\u043F\u0435\u0440\u0430\u0446\u0456\u0457",
+    eOpsNone: "\u041F\u0440\u0430\u043F\u043E\u0440\u0446\u0456 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439 \u043D\u0435 \u0437\u0430\u0434\u0430\u043D\u043E \u2014 \u0442\u0438\u043F \u0437\u0432'\u044F\u0437\u043A\u0443 \u0432\u0438\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u0437\u0430 LineageType",
+    eOpsWriteNoFlags: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F (\u0431\u0435\u0437 \u043F\u0440\u0430\u043F\u043E\u0440\u0446\u0456\u0432 \u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439)",
+    eOpWord: { S: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F (select)", I: "\u0432\u0441\u0442\u0430\u0432\u043A\u0430 (insert)", U: "\u043E\u043D\u043E\u0432\u043B\u0435\u043D\u043D\u044F (update)", D: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043D\u044F (delete)", TR: "\u043E\u0447\u0438\u0449\u0435\u043D\u043D\u044F (truncate)", C: "\u0432\u0438\u043A\u043B\u0438\u043A (call)" },
+    eData: "\u0423 \u0434\u0430\u043D\u0438\u0445",
+    eLevel: (lv) => lv === 0 ? "\u0444\u043E\u043A\u0443\u0441" : `\u0440\u0456\u0432\u0435\u043D\u044C ${lv > 0 ? "+" : "\u2212"}${Math.abs(lv)}`,
+    eFlipped: (src, tgt, code) => `\u0423 \u0442\u0430\u0431\u043B\u0438\u0446\u0456 lineage \u0440\u044F\u0434\u043E\u043A \u0437\u0430\u043F\u0438\u0441\u0430\u043D\u043E \u044F\u043A ${src} \u2192 ${tgt} (${code}). \u0421\u0442\u0440\u0456\u043B\u043A\u0443 \u0440\u043E\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u043E: \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442.`,
+    eAlsoReads: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u0442\u0430\u043A\u043E\u0436 \u0447\u0438\u0442\u0430\u0454 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 (S): \u0447\u0438\u0442\u0430\u043D\u043D\u044F \u0439 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044E \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043E\u0434\u043D\u0438\u043C \u0437\u0432'\u044F\u0437\u043A\u043E\u043C.",
+    eCallsReversed: "\u041D\u0430\u043F\u0440\u044F\u043C\u043E\u043A \u0432\u0438\u043A\u043B\u0438\u043A\u0456\u0432 \u0440\u043E\u0437\u0432\u0435\u0440\u043D\u0443\u0442\u043E \u0432 \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F\u0445: \u0441\u0442\u0440\u0456\u043B\u043A\u0430 \u0439\u0434\u0435 \u0432\u0456\u0434 \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u043D\u043E\u0457 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u0434\u043E \u0442\u0456\u0454\u0457, \u0449\u043E \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454.",
+    eLetters: { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u044F", V: "view", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430" },
+    eFoot: "\u041D\u0430\u0432\u0435\u0434\u0456\u0442\u044C \u043D\u0430 \u0432\u0443\u0437\u043E\u043B \u2014 \u0434\u0435\u0442\u0430\u043B\u0456 \u043E\u0431'\u0454\u043A\u0442\u0430 \xB7 \u043F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u043F\u043E \u0432\u0443\u0437\u043B\u0443 \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C",
+    eSentence: {
+      write: (a, b, alsoRead) => [a, alsoRead ? " \u0447\u0438\u0442\u0430\u0454 \u0439 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 " : " \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 ", b],
+      read: (a, b) => [b, " \u0447\u0438\u0442\u0430\u0454 ", a],
+      dep: (a, b) => [b, " \u043F\u043E\u0431\u0443\u0434\u043E\u0432\u0430\u043D\u043E \u043D\u0430 ", a],
+      call: (a, b, reversed) => reversed ? [b, " \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454 ", a] : [a, " \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454 ", b]
+    },
     legendDeleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
     tipPillMore: "\u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0441\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0438",
     tipPillCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \u043A\u043E\u043B\u043E\u043D\u043A\u0443",
@@ -3412,7 +3554,9 @@
         this.tipTimer = window.setTimeout(() => {
           this.tipTimer = null;
           while (this.tip.firstChild) this.tip.removeChild(this.tip.firstChild);
-          this.tip.appendChild(build(x, y));
+          const content = build(x, y);
+          this.tip.classList.toggle("dl-tip-w", content.classList.contains("dl-tip-wide"));
+          this.tip.appendChild(content);
           this.tip.style.display = "block";
           this.placeTip(x, y);
         }, 120);
@@ -3579,18 +3723,19 @@
           this.hoverEdges.push(p);
         }
       });
-      const box = el2("div");
+      const box = el2("div", "dl-tip-wide");
       box.appendChild(el2("div", "dl-tip-sectitle", UI_TEXT.tipManyEdges(edges.length)));
       edges.slice(0, 6).forEach((e, i) => {
         const sec = el2("div", i ? "dl-tip-sec dl-tip-compact" : "dl-tip-compact");
         const pair = el2("div", "dl-tip-item");
         const src = this.graph.nodes.get(e.source), tgt = this.graph.nodes.get(e.target);
+        pair.classList.add("dl-etip-pair");
         pair.append(
           this.badge(src.type, "dl-type-badge dl-badge-sm"),
-          el2("span", "dl-tip-itemname", src.name),
+          el2("span", "dl-etip-id", src.id),
           el2("span", "dl-tip-muted", "\u2192"),
           this.badge(tgt.type, "dl-type-badge dl-badge-sm"),
-          el2("span", "dl-tip-itemname", tgt.name)
+          el2("span", "dl-etip-id", tgt.id)
         );
         const kind = el2("span", "dl-tip-kind", UI_TEXT.kindName[e.kind] + (e.ops & WRITE_OPS ? " " + opsLabel(e.ops & ~OP.C) : "") + (e.deleted ? " \xB7 " + UI_TEXT.tipDeleted : ""));
         kind.style.borderColor = this.keyColor(this.edgeKey(e));
@@ -3601,24 +3746,79 @@
       if (edges.length > 6) box.appendChild(el2("div", "dl-tip-muted dl-tip-more", UI_TEXT.tipMore(edges.length - 6)));
       return box;
     }
+    /** Картка кінця зв'язку: повна назва (переноситься, не обрізається), тип, схема, розмір, рівень. */
+    edgeEnd(id, role) {
+      const n = this.graph.nodes.get(id);
+      const card = el2("div", "dl-etip-end");
+      const top = el2("div", "dl-etip-endtop");
+      top.appendChild(el2("span", "dl-etip-role", role));
+      const lv = this.lin ? this.lin.level.get(id) : void 0;
+      if (lv !== void 0) top.appendChild(el2("span", lv === 0 ? "dl-etip-level dl-etip-focus" : "dl-etip-level", UI_TEXT.eLevel(lv)));
+      const name = el2("div", "dl-etip-name");
+      name.append(this.badge(n.type, "dl-type-badge dl-badge-sm"), el2("span", "dl-etip-id", n.id));
+      const meta = [UI_TEXT.typeName[n.type]];
+      if (n.schema) meta.push(n.schema);
+      if (n.sizeMb !== void 0) meta.push(fmtSize(n.sizeMb));
+      const sub = el2("div", "dl-etip-meta", meta.join(" \xB7 "));
+      if (n.deleted) sub.appendChild(el2("span", "dl-del-pill", UI_TEXT.tipDeleted));
+      card.append(top, name, sub);
+      return card;
+    }
+    /** Розшифровка LineageType: «TP — таблиця → процедура». */
+    lineageText(code) {
+      return code.split(",").map((c) => {
+        const a = UI_TEXT.eLetters[c[0]], b = UI_TEXT.eLetters[c[1]];
+        return a && b ? `${c} \u2014 ${a} \u2192 ${b}` : c;
+      }).join("; ");
+    }
     edgeTip(e) {
-      const box = el2("div");
-      const end = (id) => {
-        const n = this.graph.nodes.get(id);
-        const row2 = el2("div", "dl-tip-item");
-        row2.append(this.badge(n.type, "dl-type-badge dl-badge-sm"), el2("span", "dl-tip-itemname dl-strong", n.id));
-        return row2;
-      };
-      box.append(end(e.source), el2("div", "dl-tip-arrow", "\u2193"), end(e.target));
-      const sec = el2("div", "dl-tip-sec");
+      const box = el2("div", "dl-tip-wide");
+      const color = this.keyColor(this.edgeKey(e));
+      const src = this.graph.nodes.get(e.source), tgt = this.graph.nodes.get(e.target);
+      const head = el2("div", "dl-etip-head");
       const kind = el2("span", "dl-tip-kind", UI_TEXT.kindName[e.kind]);
-      kind.style.borderColor = this.keyColor(this.edgeKey(e));
-      kind.style.color = this.keyColor(this.edgeKey(e));
-      const row = el2("div", "dl-tip-row");
-      row.appendChild(kind);
-      const ops = e.ops & ~OP.C;
-      if (ops) row.appendChild(el2("span", "dl-tip-opsText", opsText(ops)));
-      sec.appendChild(row);
+      kind.style.borderColor = color;
+      kind.style.color = color;
+      head.appendChild(kind);
+      box.appendChild(head);
+      const alsoRead = e.kind === "write" && !!(e.ops & OP.S);
+      const parts = e.kind === "write" ? UI_TEXT.eSentence.write(src.name, tgt.name, alsoRead) : e.kind === "read" ? UI_TEXT.eSentence.read(src.name, tgt.name) : e.kind === "dep" ? UI_TEXT.eSentence.dep(src.name, tgt.name) : UI_TEXT.eSentence.call(src.name, tgt.name, !!this.graph.callsReversed);
+      const sentence = el2("div", "dl-etip-sentence");
+      sentence.append(el2("strong", void 0, parts[0]), document.createTextNode(parts[1]), el2("strong", void 0, parts[2]));
+      box.appendChild(sentence);
+      const arrow = el2("div", "dl-etip-arrow");
+      const line = el2("span", "dl-etip-line");
+      line.style.background = color;
+      const head2 = el2("span", "dl-etip-arrowhead", "\u25BC");
+      head2.style.color = color;
+      arrow.append(line, head2);
+      box.append(this.edgeEnd(e.source, UI_TEXT.eSource), arrow, this.edgeEnd(e.target, UI_TEXT.eTarget));
+      const opsSec = el2("div", "dl-tip-sec");
+      opsSec.appendChild(el2("div", "dl-tip-sectitle", UI_TEXT.eOps));
+      const chips = el2("div", "dl-etip-ops");
+      const ops = e.ops;
+      OP_ORDER.forEach(([bit, short]) => {
+        if (!(ops & bit)) return;
+        const c = el2("span", "dl-etip-op");
+        const col = bit === OP.S ? this.settings.colors.read : bit === OP.C ? this.settings.colors.call : this.settings.colors.modify;
+        c.style.borderColor = col;
+        const code = el2("b", void 0, short);
+        code.style.color = col;
+        c.append(code, el2("span", void 0, UI_TEXT.eOpWord[short]));
+        chips.appendChild(c);
+      });
+      if (e.kind === "write" && !(ops & WRITE_OPS)) {
+        const c = el2("span", "dl-etip-op");
+        c.style.borderColor = this.settings.colors.modify;
+        const code = el2("b", void 0, "M");
+        code.style.color = this.settings.colors.modify;
+        c.append(code, el2("span", void 0, UI_TEXT.eOpsWriteNoFlags));
+        chips.appendChild(c);
+      }
+      if (chips.childNodes.length) opsSec.appendChild(chips);
+      else opsSec.appendChild(el2("div", "dl-tip-muted", UI_TEXT.eOpsNone));
+      box.appendChild(opsSec);
+      const data = el2("div", "dl-tip-sec");
       if (e.modified !== void 0) {
         const m = el2("div", "dl-tip-row");
         m.append(
@@ -3626,11 +3826,20 @@
           el2("span", "dl-strong", fmtDate(e.modified)),
           el2("span", "dl-tip-muted", fmtAgo(e.modified))
         );
-        sec.appendChild(m);
+        data.appendChild(m);
       }
-      if (e.lineageType) sec.appendChild(el2("div", "dl-tip-muted", `LineageType: ${e.lineageType}`));
-      if (e.deleted) sec.appendChild(el2("div", "dl-tip-deleted", UI_TEXT.tipDeletedEdge));
-      box.appendChild(sec);
+      if (e.lineageType) {
+        const lt = el2("div", "dl-tip-row");
+        lt.append(el2("span", "dl-tip-rowlabel", "LineageType"), el2("span", void 0, this.lineageText(e.lineageType)));
+        data.appendChild(lt);
+      }
+      const flippedCode = e.kind === "write" && src.type === "P" && tgt.type !== "P" ? e.lineageType.split(",").find((c) => c[1] === "P" && c[0] !== "P") : void 0;
+      if (flippedCode) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eFlipped(tgt.id, src.id, flippedCode)));
+      if (alsoRead) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eAlsoReads));
+      if (e.kind === "call" && this.graph.callsReversed) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eCallsReversed));
+      if (e.deleted) data.appendChild(el2("div", "dl-tip-deleted", UI_TEXT.tipDeletedEdge));
+      if (data.childNodes.length) box.appendChild(data);
+      box.appendChild(el2("div", "dl-tip-foot", UI_TEXT.eFoot));
       return box;
     }
     simpleTip(text) {
