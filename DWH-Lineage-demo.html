@@ -771,6 +771,13 @@
 .dwh-lineage .dl-beyond.dl-collapse text {
   font-weight: 600;
 }
+.dwh-lineage .dl-beyond.dl-limit rect {
+  stroke: #C8C6C4;
+  fill: #F3F2F1;
+}
+.dwh-lineage .dl-beyond.dl-limit text {
+  fill: #8A8886;
+}
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
 <script>(() => {
@@ -915,7 +922,7 @@
     dist.delete(focus);
     return dist;
   }
-  function computeLineage(graph, focus, upDepth, downDepth, expanded) {
+  function computeLineage(graph, focus, upDepth, downDepth, expanded, maxLevel = Infinity) {
     const level = /* @__PURE__ */ new Map([[focus, 0]]);
     const hiddenBeyond = /* @__PURE__ */ new Map();
     const allUp = bfs(graph, focus, "up", Infinity);
@@ -941,7 +948,7 @@
         changed = false;
         expanded.forEach((id) => {
           const lv = level.get(id);
-          if (lv === void 0 || lv === 0 || expandedShown.has(id)) return;
+          if (lv === void 0 || lv === 0 || expandedShown.has(id) || Math.abs(lv) >= maxLevel) return;
           const n = graph.nodes.get(id);
           if (!n) return;
           expandedShown.add(id);
@@ -1570,6 +1577,16 @@
     return { procs, objects: objects2, cells, totalProcs: procCount.size, totalObjects: objCount.size };
   }
 
+  // src/limits.ts
+  var LIMITS = {
+    /** Рівнів у кожен бік від фокуса, включно з «Усі рівні» та точковим розгортанням. */
+    maxDepth: 10,
+    perColumn: { def: 15, min: 1, max: 50 },
+    visible: { def: 500, min: 100, max: 1e3 },
+    matrixProcs: 100,
+    matrixObjects: 50
+  };
+
   // src/tableviews.ts
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -1883,8 +1900,9 @@
   var COMMIT_DELAY = 160;
   var LOD_ZOOM = 0.3;
   var HIT_HALF = 7;
-  var MATRIX_MAX_PROCS = 150;
-  var MATRIX_MAX_OBJECTS = 60;
+  var MATRIX_MAX_PROCS = LIMITS.matrixProcs;
+  var MATRIX_MAX_OBJECTS = LIMITS.matrixObjects;
+  var MAX_DEPTH = LIMITS.maxDepth;
   function plural2(n, one, few, many) {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return one;
@@ -1907,6 +1925,9 @@
     tipMode: "\u0420\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB: \u0432\u0440\u0430\u0445\u043E\u0432\u0430\u043D\u043E \u043B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F",
     tipHint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \xB7 Ctrl+\u043A\u043B\u0456\u043A \u2014 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \u043A\u0456\u043B\u044C\u043A\u0430",
     tipBeyond: (n, up) => `\u0429\u0435 ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")} \u0437\u0430 \u043C\u0435\u0436\u0435\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u0438. \u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u043B\u0438\u0448\u0435 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
+    tipAtLimit: (n, max) => `\u0429\u0435 ${n} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}, \u0430\u043B\u0435 \u0446\u0435 \u043C\u0435\u0436\u0430 \u0432\u0456\u0437\u0443\u0430\u043B\u0443 \u2014 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0456\u0434 \u0444\u043E\u043A\u0443\u0441\u0430. \u041A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \u0456 \u0439\u0442\u0438 \u0434\u0430\u043B\u0456 \u0432\u0456\u0434 \u043D\u044C\u043E\u0433\u043E`,
+    depthHint: (max) => `\u041F\u043E\u0442\u043E\u0447\u043D\u0430 / \u0444\u0430\u043A\u0442\u0438\u0447\u043D\u0430 \u0433\u043B\u0438\u0431\u0438\u043D\u0430. \u0412\u0456\u0437\u0443\u0430\u043B \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A`,
+    depthCut: (max) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A. \u0429\u043E\u0431 \u0456\u0442\u0438 \u0434\u0430\u043B\u0456, \u0437\u0440\u043E\u0431\u0456\u0442\u044C \u043A\u0440\u0430\u0439\u043D\u0456\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C (\u043A\u043B\u0456\u043A \u043F\u043E \u0439\u043E\u0433\u043E \xAB+N\xBB).`,
     tipCollapseNode: (up) => `\u041A\u043B\u0456\u043A \u2014 \u0441\u0445\u043E\u0432\u0430\u0442\u0438 \u0440\u043E\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0456 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
     emptyTitle: "\u041D\u0435\u043C\u0430\u0454 \u0434\u0430\u043D\u0438\u0445",
     promptTitle: "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443",
@@ -1924,6 +1945,7 @@
     up: "\u0412\u0433\u043E\u0440\u0443",
     down: "\u0412\u043D\u0438\u0437",
     all: "\u0423\u0441\u0456 \u0440\u0456\u0432\u043D\u0456",
+    allHint: (max) => `\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0435\u0441\u044C \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A, \u0430\u043B\u0435 \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A`,
     viewGraph: "\u0413\u0440\u0430\u0444",
     viewList: "\u0421\u043F\u0438\u0441\u043E\u043A",
     viewMatrix: "\u041C\u0430\u0442\u0440\u0438\u0446\u044F",
@@ -2160,9 +2182,9 @@
         return;
       }
       this.showMessage("");
-      const up = this.state.allLevels ? Infinity : this.state.up;
-      const down = this.state.allLevels ? Infinity : this.state.down;
-      this.lin = computeLineage(g, this.state.focus, up, down, this.expandedNodes);
+      const up = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.up, MAX_DEPTH);
+      const down = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.down, MAX_DEPTH);
+      this.lin = computeLineage(g, this.state.focus, up, down, this.expandedNodes, MAX_DEPTH);
       this.expandedNodes.forEach((id) => {
         if (!this.lin.level.has(id)) this.expandedNodes.delete(id);
       });
@@ -2202,6 +2224,9 @@
       this.drawLegend();
       const sf = this.layout.safety;
       let note = sf ? UI_TEXT.safety(sf.shown, sf.total, sf.perColumn) : "";
+      const cutUp = this.lin.maxUp > MAX_DEPTH && (this.state.allLevels || this.state.up >= MAX_DEPTH);
+      const cutDown = this.lin.maxDown > MAX_DEPTH && (this.state.allLevels || this.state.down >= MAX_DEPTH);
+      if (cutUp || cutDown) note = (note ? note + " " : "") + UI_TEXT.depthCut(MAX_DEPTH);
       if (this.state.modificationsOnly && !inFillChain(this.graph, this.state.focus)) note = UI_TEXT.notInFill;
       this.notice.textContent = note;
       this.notice.style.display = note ? "block" : "none";
@@ -2279,6 +2304,7 @@
       downMinus.addEventListener("click", () => this.changeDepth("down", -1));
       downPlus.addEventListener("click", () => this.changeDepth("down", 1));
       this.allBtn = el2("button", "dl-btn dl-toggle", UI_TEXT.all);
+      this.allBtn.title = UI_TEXT.allHint(MAX_DEPTH);
       this.allBtn.addEventListener("click", () => {
         this.state.allLevels = !this.state.allLevels;
         this.commit();
@@ -2387,12 +2413,13 @@
     updateToolbar() {
       const lin = this.lin;
       const st = this.state;
-      const maxUp = lin ? lin.maxUp : 0;
-      const maxDown = lin ? lin.maxDown : 0;
+      const maxUp = lin ? Math.min(lin.maxUp, MAX_DEPTH) : 0;
+      const maxDown = lin ? Math.min(lin.maxDown, MAX_DEPTH) : 0;
       const shownUp = st.allLevels ? maxUp : Math.min(st.up, maxUp);
       const shownDown = st.allLevels ? maxDown : Math.min(st.down, maxDown);
-      this.upVal.textContent = `${shownUp} / ${maxUp}`;
-      this.downVal.textContent = `${shownDown} / ${maxDown}`;
+      this.upVal.textContent = `${shownUp} / ${lin ? lin.maxUp : 0}`;
+      this.downVal.textContent = `${shownDown} / ${lin ? lin.maxDown : 0}`;
+      this.upVal.title = this.downVal.title = UI_TEXT.depthHint(MAX_DEPTH);
       this.upMinus.disabled = st.allLevels || st.up <= 0;
       this.downMinus.disabled = st.allLevels || st.down <= 0;
       this.upPlus.disabled = st.allLevels || st.up >= maxUp;
@@ -2431,7 +2458,7 @@
     changeDepth(dir, delta) {
       const lin = this.lin;
       if (!lin) return;
-      const max = lin ? dir === "up" ? lin.maxUp : lin.maxDown : 0;
+      const max = Math.min(dir === "up" ? lin.maxUp : lin.maxDown, MAX_DEPTH);
       const cur = Math.min(this.state[dir], max);
       this.state[dir] = Math.max(0, Math.min(max, cur + delta));
       this.state.allLevels = false;
@@ -3094,10 +3121,11 @@
         g.appendChild(ng);
         const hidden = this.lin.hiddenBeyond.get(n.id);
         const expanded = !hidden && this.lin.expandedShown.has(n.id);
+        const atLimit = !!hidden && Math.abs(p.level) >= MAX_DEPTH;
         if (hidden || expanded) {
           const left = p.level < 0;
           const cx = left ? p.x - 14 : p.x + W + 14;
-          const bg = svg("g", { class: "dl-beyond" + (expanded ? " dl-collapse" : ""), transform: `translate(${cx},${p.y + H / 2})` });
+          const bg = svg("g", { class: "dl-beyond" + (expanded ? " dl-collapse" : "") + (atLimit ? " dl-limit" : ""), transform: `translate(${cx},${p.y + H / 2})` });
           const label = expanded ? "\u2212" : `+${hidden}`;
           const bw = Math.max(22, label.length * 7 + 8);
           bg.appendChild(svg("rect", {
@@ -3113,8 +3141,12 @@
           const bt2 = svg("text", { "text-anchor": "middle", y: 4, "font-size": expanded ? 13 : 11, fill: "#605E5C" });
           bt2.textContent = label;
           bg.appendChild(bt2);
-          this.bindTip(bg, () => this.simpleTip(expanded ? UI_TEXT.tipCollapseNode(left) : UI_TEXT.tipBeyond(hidden, left)));
+          this.bindTip(bg, () => this.simpleTip(expanded ? UI_TEXT.tipCollapseNode(left) : atLimit ? UI_TEXT.tipAtLimit(hidden, MAX_DEPTH) : UI_TEXT.tipBeyond(hidden, left)));
           bg.addEventListener("click", () => {
+            if (atLimit) {
+              this.changeFocus(n.id);
+              return;
+            }
             if (expanded) this.expandedNodes.delete(n.id);
             else this.expandedNodes.add(n.id);
             this.render(false);
