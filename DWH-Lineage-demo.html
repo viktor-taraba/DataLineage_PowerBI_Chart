@@ -3,14 +3,102 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0;padding:16px;background:#fff;font-family:'Segoe UI',helvetica,arial,sans-serif}
 .frame{border:1px solid #E1DFDD;border-radius:6px;overflow:hidden}
+html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3B3A39}
+.dwh-lineage {
+  --dl-bg: transparent;
+  --dl-surface: #FFFFFF;
+  --dl-surface-2: #FAF9F8;
+  --dl-text: #252423;
+  --dl-text-2: #605E5C;
+  --dl-muted: #8A8886;
+  --dl-disabled: #A19F9D;
+  --dl-border: #E1DFDD;
+  --dl-border-strong: #C8C6C4;
+  --dl-divider: #EDEBE9;
+  --dl-row-line: #F3F2F1;
+  --dl-hover: #F3F2F1;
+  --dl-hover-soft: #F8F7F6;
+  --dl-selected: #EDEBE9;
+  --dl-group-bg: #F3F2F1;
+  --dl-on-bg: #252423;
+  --dl-on-text: #FFFFFF;
+  --dl-focus-bg: #FCEDE6;
+  --dl-focus-text: #A33A0B;
+  --dl-accent: #D9480F;
+  --dl-warn-border: #F2C811;
+  --dl-warn-bg: #FFF9DB;
+  --dl-warn-text: #5C4A00;
+  --dl-warn-card-bg: #FFFDF2;
+  --dl-warn-info: #8A6100;
+  --dl-warn-dot: #C8730A;
+  --dl-del: #A4262C;
+  --dl-del-border: #E8A9AC;
+  --dl-del-bg: #FDF3F4;
+  --dl-del-btn: #A4262C;
+  --dl-shadow: rgba(0, 0, 0, 0.12);
+  --dl-shadow-soft: rgba(0, 0, 0, 0.06);
+  --dl-zoom-bg: rgba(255, 255, 255, 0.92);
+  --dl-shade: rgba(0, 0, 0, 0.04);
+  --dl-shade-2: rgba(0, 0, 0, 0.08);
+}
+.dwh-lineage.dl-dark {
+  color-scheme: dark;
+  --dl-bg: #1B1A19;
+  --dl-surface: #262524;
+  --dl-surface-2: #2E2D2C;
+  --dl-text: #F3F2F1;
+  --dl-text-2: #C8C6C4;
+  --dl-muted: #A19F9D;
+  --dl-disabled: #7A7876;
+  --dl-border: #3B3A39;
+  --dl-border-strong: #5F5D5B;
+  --dl-divider: #3B3A39;
+  --dl-row-line: #302F2E;
+  --dl-hover: #3B3A39;
+  --dl-hover-soft: #2E2D2C;
+  --dl-selected: #484644;
+  --dl-group-bg: #2E2D2C;
+  --dl-on-bg: #F3F2F1;
+  --dl-on-text: #1B1A19;
+  --dl-focus-bg: #4A2B1D;
+  --dl-focus-text: #F7A47F;
+  --dl-accent: #F2763A;
+  --dl-warn-border: #B89A1F;
+  --dl-warn-bg: #3A3214;
+  --dl-warn-text: #F2DC7D;
+  --dl-warn-card-bg: #302A12;
+  --dl-warn-info: #E5BF5A;
+  --dl-warn-dot: #F0A040;
+  --dl-del: #F28B93;
+  --dl-del-border: #7A3439;
+  --dl-del-bg: #3A1E21;
+  --dl-del-btn: #C4314B;
+  --dl-shadow: rgba(0, 0, 0, 0.55);
+  --dl-shadow-soft: rgba(0, 0, 0, 0.4);
+  --dl-zoom-bg: rgba(38, 37, 36, 0.92);
+  --dl-shade: rgba(255, 255, 255, 0.06);
+  --dl-shade-2: rgba(255, 255, 255, 0.12);
+}
 .dwh-lineage {
   position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   font-size: 12px;
-  color: #252423;
+  color: var(--dl-text);
+  background: var(--dl-bg);
   user-select: none;
+}
+.dwh-lineage input[type="search"],
+.dwh-lineage input[type="text"],
+.dwh-lineage input:not([type]) {
+  color: var(--dl-text);
+  background: var(--dl-surface);
+}
+.dwh-lineage input[type="search"]::placeholder,
+.dwh-lineage input[type="text"]::placeholder,
+.dwh-lineage input:not([type])::placeholder {
+  color: var(--dl-muted);
 }
 .dwh-lineage .dl-toolbar {
   display: flex;
@@ -18,7 +106,7 @@
   align-items: center;
   gap: 6px 8px;
   padding: 6px 8px;
-  border-bottom: 1px solid #E1DFDD;
+  border-bottom: 1px solid var(--dl-border);
   flex: 0 0 auto;
 }
 .dwh-lineage .dl-btn {
@@ -26,24 +114,24 @@
   min-width: 26px;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid #C8C6C4;
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
-  background: #FFFFFF;
-  color: #252423;
+  background: var(--dl-surface);
+  color: var(--dl-text);
   cursor: pointer;
 }
 .dwh-lineage .dl-btn:hover:not(:disabled) {
-  background: #F3F2F1;
+  background: var(--dl-hover);
 }
 .dwh-lineage .dl-btn:disabled {
-  color: #A19F9D;
+  color: var(--dl-disabled);
   cursor: default;
 }
 .dwh-lineage .dl-btn.dl-on,
 .dwh-lineage .dl-btn.dl-on:hover:not(:disabled) {
-  background: #252423;
-  color: #FFFFFF;
-  border-color: #252423;
+  background: var(--dl-on-bg);
+  color: var(--dl-on-text);
+  border-color: var(--dl-on-bg);
 }
 .dwh-lineage .dl-depth {
   display: flex;
@@ -51,7 +139,7 @@
   gap: 4px;
 }
 .dwh-lineage .dl-label {
-  color: #605E5C;
+  color: var(--dl-text-2);
   margin-right: 2px;
 }
 .dwh-lineage .dl-depth-val {
@@ -60,7 +148,7 @@
   font-variant-numeric: tabular-nums;
 }
 .dwh-lineage .dl-stats {
-  color: #605E5C;
+  color: var(--dl-text-2);
   margin-left: auto;
   white-space: nowrap;
 }
@@ -75,7 +163,7 @@
   width: 100%;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid #C8C6C4;
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
   box-sizing: border-box;
   text-overflow: ellipsis;
@@ -91,16 +179,16 @@
   max-width: 90vw;
   max-height: 340px;
   overflow-y: auto;
-  background: #FFFFFF;
-  border: 1px solid #C8C6C4;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 12px var(--dl-shadow);
 }
 .dwh-lineage .dl-search-head {
   padding: 6px 8px;
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 11px;
-  border-bottom: 1px solid #EDEBE9;
+  border-bottom: 1px solid var(--dl-divider);
 }
 .dwh-lineage .dl-search-item {
   display: flex;
@@ -111,7 +199,7 @@
 }
 .dwh-lineage .dl-search-item:hover,
 .dwh-lineage .dl-search-item.dl-active {
-  background: #F3F2F1;
+  background: var(--dl-hover);
 }
 .dwh-lineage .dl-search-item.dl-current .dl-search-name {
   font-weight: 600;
@@ -119,7 +207,7 @@
 .dwh-lineage .dl-search-deg {
   margin-left: auto;
   padding-left: 8px;
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 11px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -135,9 +223,10 @@
   font-weight: 600;
   width: 26px;
   height: 26px;
-  border: 1px solid #C8C6C4;
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
-  background: #FFFFFF;
+  background: var(--dl-surface);
+  color: var(--dl-text);
   cursor: pointer;
 }
 .dwh-lineage .dl-search-name {
@@ -177,7 +266,7 @@
   display: none;
   align-items: center;
   justify-content: center;
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 14px;
   pointer-events: none;
 }
@@ -203,13 +292,13 @@
   opacity: 0.45;
 }
 .dwh-lineage .dl-node.dl-selected .dl-node-border {
-  stroke: #252423;
+  stroke: var(--dl-text);
   stroke-width: 2.5;
   stroke-dasharray: 4 2;
 }
 .dwh-lineage .dl-pill:hover rect,
 .dwh-lineage .dl-beyond:hover rect {
-  fill: #F3F2F1;
+  fill: var(--dl-hover);
 }
 .dwh-lineage .dl-elabel {
   cursor: default;
@@ -224,7 +313,7 @@
   gap: 4px 14px;
   align-items: center;
   font-size: 11px;
-  color: #605E5C;
+  color: var(--dl-text-2);
   pointer-events: none;
 }
 .dwh-lineage .dl-legend-item {
@@ -246,10 +335,10 @@
   transform: translateX(-50%);
   max-width: calc(100% - 32px);
   padding: 6px 12px;
-  border: 1px solid #F2C811;
+  border: 1px solid var(--dl-warn-border);
   border-radius: 4px;
-  background: #FFF9DB;
-  color: #5C4A00;
+  background: var(--dl-warn-bg);
+  color: var(--dl-warn-text);
   font-size: 12px;
   pointer-events: none;
 }
@@ -270,11 +359,11 @@
   min-width: 220px;
   max-width: 360px;
   padding: 10px 12px;
-  background: #FFFFFF;
-  border: 1px solid #E1DFDD;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
   border-radius: 6px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
-  color: #252423;
+  box-shadow: 0 6px 20px var(--dl-shadow), 0 1px 3px var(--dl-shadow-soft);
+  color: var(--dl-text);
   font-size: 12px;
   line-height: 1.35;
   pointer-events: none;
@@ -294,26 +383,26 @@
   overflow-wrap: anywhere;
 }
 .dwh-lineage .dl-tip-muted {
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 11px;
 }
 .dwh-lineage .dl-tip-pill {
   flex: 0 0 auto;
   padding: 1px 7px;
   border-radius: 9px;
-  background: #FCEDE6;
-  color: #A33A0B;
+  background: var(--dl-focus-bg);
+  color: var(--dl-focus-text);
   font-size: 10px;
   font-weight: 600;
 }
 .dwh-lineage .dl-tip-sec {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid #EDEBE9;
+  border-top: 1px solid var(--dl-divider);
 }
 .dwh-lineage .dl-tip-sectitle {
   margin-bottom: 4px;
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 11px;
   font-weight: 600;
 }
@@ -326,7 +415,7 @@
 .dwh-lineage .dl-tip-rowlabel {
   width: 58px;
   flex: 0 0 auto;
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 11px;
 }
 .dwh-lineage .dl-tip-total {
@@ -389,17 +478,17 @@
   font-size: 10px;
   font-weight: 600;
   line-height: 15px;
-  background: #FFFFFF;
+  background: var(--dl-surface);
 }
 .dwh-lineage .dl-tip-kind {
   margin-left: 0;
 }
 .dwh-lineage .dl-tip-opsText {
-  color: #252423;
+  color: var(--dl-text);
 }
 .dwh-lineage .dl-tip-arrow {
   padding-left: 4px;
-  color: #8A8886;
+  color: var(--dl-muted);
   line-height: 1.1;
 }
 .dwh-lineage .dl-tip-more {
@@ -409,21 +498,24 @@
   margin-top: 8px;
   padding: 4px 6px;
   border-radius: 4px;
-  background: #F3F2F1;
-  color: #605E5C;
+  background: var(--dl-hover);
+  color: var(--dl-text-2);
   font-size: 11px;
 }
 .dwh-lineage .dl-tip-foot {
   margin-top: 8px;
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 10px;
 }
 .dwh-lineage .dl-tip-simple {
   max-width: 260px;
 }
+.dwh-lineage {
+  /* Той самий об'єкт, що й у рядку вище: назва й рівень приглушені. */
+}
 .dwh-lineage .dl-seg {
   display: inline-flex;
-  border: 1px solid #C8C6C4;
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
   overflow: hidden;
   flex: 0 0 auto;
@@ -433,20 +525,20 @@
   height: 26px;
   padding: 0 10px;
   border: none;
-  border-left: 1px solid #C8C6C4;
-  background: #FFFFFF;
-  color: #605E5C;
+  border-left: 1px solid var(--dl-border-strong);
+  background: var(--dl-surface);
+  color: var(--dl-text-2);
   cursor: pointer;
 }
 .dwh-lineage .dl-seg-btn:first-child {
   border-left: none;
 }
 .dwh-lineage .dl-seg-btn:hover {
-  background: #F3F2F1;
+  background: var(--dl-hover);
 }
 .dwh-lineage .dl-seg-btn.dl-on {
-  background: #252423;
-  color: #FFFFFF;
+  background: var(--dl-on-bg);
+  color: var(--dl-on-text);
 }
 .dwh-lineage .dl-list,
 .dwh-lineage .dl-matrix {
@@ -454,7 +546,7 @@
   inset: 0;
   display: none;
   flex-direction: column;
-  background: #FFFFFF;
+  background: var(--dl-surface);
 }
 .dwh-lineage .dl-tbar {
   display: flex;
@@ -468,16 +560,16 @@
   width: 260px;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid #C8C6C4;
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
   box-sizing: border-box;
 }
 .dwh-lineage .dl-tbar-info {
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 12px;
 }
 .dwh-lineage .dl-tbar-info.dl-warn {
-  color: #8A6100;
+  color: var(--dl-warn-info);
 }
 .dwh-lineage .dl-lrow {
   display: grid;
@@ -485,13 +577,13 @@
   align-items: center;
   height: 28px;
   box-sizing: border-box;
-  border-bottom: 1px solid #F3F2F1;
+  border-bottom: 1px solid var(--dl-row-line);
   font-size: 12px;
 }
 .dwh-lineage .dl-lhead {
   flex: 0 0 auto;
-  border-bottom: 1px solid #C8C6C4;
-  color: #605E5C;
+  border-bottom: 1px solid var(--dl-border-strong);
+  color: var(--dl-text-2);
   font-size: 11px;
   font-weight: 600;
   padding-right: 12px;
@@ -510,7 +602,7 @@
   user-select: none;
 }
 .dwh-lineage .dl-sortable:hover {
-  color: #252423;
+  color: var(--dl-text);
 }
 .dwh-lineage .dl-sortable::after {
   content: attr(data-dir);
@@ -518,7 +610,7 @@
   margin-left: 2px;
 }
 .dwh-lineage .dl-sorted {
-  color: #252423;
+  color: var(--dl-text);
 }
 .dwh-lineage .dl-lbody {
   position: relative;
@@ -542,26 +634,26 @@
   cursor: pointer;
 }
 .dwh-lineage .dl-lwin .dl-lrow:hover {
-  background: #F8F7F6;
+  background: var(--dl-hover-soft);
 }
 .dwh-lineage .dl-lgroup {
   display: flex;
   padding: 0 8px;
-  background: #F3F2F1;
-  color: #605E5C;
+  background: var(--dl-group-bg);
+  color: var(--dl-text-2);
   font-size: 11px;
   font-weight: 600;
   cursor: default !important;
 }
 .dwh-lineage .dl-lfocus {
-  background: #FCEDE6;
+  background: var(--dl-focus-bg);
 }
 .dwh-lineage .dl-lfocus .dl-ltext {
   font-weight: 600;
 }
 .dwh-lineage .dl-lselected {
-  box-shadow: inset 3px 0 0 #252423;
-  background: #EDEBE9 !important;
+  box-shadow: inset 3px 0 0 var(--dl-text);
+  background: var(--dl-selected) !important;
 }
 .dwh-lineage .dl-ltext {
   overflow: hidden;
@@ -570,7 +662,28 @@
   min-width: 0;
 }
 .dwh-lineage .dl-lmuted {
-  color: #8A8886;
+  color: var(--dl-muted);
+}
+.dwh-lineage .dl-lrepeat .dl-lobj .dl-ltext,
+.dwh-lineage .dl-lrepeat .dl-lobj .dl-type-badge {
+  opacity: 0.45;
+}
+.dwh-lineage .dl-lrepeat > .dl-lcell:first-child {
+  color: transparent;
+}
+.dwh-lineage .dl-ldir {
+  flex: 0 0 auto;
+  color: var(--dl-text-2);
+  font-weight: 600;
+  width: 12px;
+  text-align: center;
+}
+.dwh-lineage .dl-llevel {
+  flex: 0 0 auto;
+  font-size: 11px;
+  margin-left: auto;
+  padding-left: 4px;
+  font-variant-numeric: tabular-nums;
 }
 .dwh-lineage .dl-ldeg {
   font-size: 11px;
@@ -586,7 +699,7 @@
 .dwh-lineage .dl-mscroll {
   flex: 1 1 auto;
   overflow: auto;
-  border-top: 1px solid #EDEBE9;
+  border-top: 1px solid var(--dl-divider);
 }
 .dwh-lineage .dl-mtable {
   border-collapse: separate;
@@ -595,9 +708,9 @@
 }
 .dwh-lineage .dl-mtable th,
 .dwh-lineage .dl-mtable td {
-  border-right: 1px solid #F3F2F1;
-  border-bottom: 1px solid #F3F2F1;
-  background: #FFFFFF;
+  border-right: 1px solid var(--dl-row-line);
+  border-bottom: 1px solid var(--dl-row-line);
+  background: var(--dl-surface);
 }
 .dwh-lineage .dl-mcorner {
   position: sticky;
@@ -608,10 +721,10 @@
   padding: 6px 8px;
   vertical-align: bottom;
   text-align: left;
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 11px;
   font-weight: 400;
-  border-bottom: 1px solid #C8C6C4 !important;
+  border-bottom: 1px solid var(--dl-border-strong) !important;
 }
 .dwh-lineage .dl-mcol {
   position: sticky;
@@ -625,7 +738,7 @@
   vertical-align: bottom;
   cursor: pointer;
   overflow: visible;
-  border-bottom: 1px solid #C8C6C4 !important;
+  border-bottom: 1px solid var(--dl-border-strong) !important;
 }
 .dwh-lineage .dl-mcol-label {
   position: absolute;
@@ -654,12 +767,12 @@
 }
 .dwh-lineage .dl-mcol-schema {
   flex: 0 0 auto;
-  color: #8A8886;
+  color: var(--dl-muted);
   font-weight: 400;
   font-size: 10px;
 }
 .dwh-lineage th.dl-mcol.dl-mhover .dl-mcol-name {
-  color: #D9480F;
+  color: var(--dl-accent);
 }
 .dwh-lineage .dl-mpad {
   position: sticky;
@@ -668,7 +781,7 @@
   width: 130px;
   min-width: 130px;
   border-right: 0 !important;
-  border-bottom: 1px solid #C8C6C4 !important;
+  border-bottom: 1px solid var(--dl-border-strong) !important;
 }
 .dwh-lineage .dl-mrow {
   position: sticky;
@@ -683,7 +796,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border-right: 1px solid #C8C6C4 !important;
+  border-right: 1px solid var(--dl-border-strong) !important;
 }
 .dwh-lineage .dl-mcell {
   min-width: 30px;
@@ -696,17 +809,17 @@
 .dwh-lineage tr.dl-mhover td,
 .dwh-lineage tr.dl-mhover th,
 .dwh-lineage th.dl-mhover {
-  background: #F3F2F1;
+  background: var(--dl-hover);
 }
 .dwh-lineage .dl-mcell:hover {
-  background: #EDEBE9 !important;
+  background: var(--dl-selected) !important;
 }
 .dwh-lineage .dl-mlegend {
   flex: 0 0 auto;
   padding: 4px 8px;
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 11px;
-  border-top: 1px solid #EDEBE9;
+  border-top: 1px solid var(--dl-divider);
 }
 .dwh-lineage .dl-tip-compact {
   display: flex;
@@ -748,8 +861,8 @@
   align-items: center;
   gap: 2px;
   padding: 2px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #E1DFDD;
+  background: var(--dl-zoom-bg);
+  border: 1px solid var(--dl-border);
   border-radius: 4px;
   z-index: 5;
 }
@@ -761,50 +874,50 @@
   background: transparent;
 }
 .dwh-lineage .dl-zoom .dl-btn:hover {
-  background: #F3F2F1;
+  background: var(--dl-hover);
 }
 .dwh-lineage .dl-zoom-val {
   min-width: 40px;
   text-align: center;
   font-size: 11px;
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-variant-numeric: tabular-nums;
 }
 .dwh-lineage .dl-message-card {
   max-width: 460px;
   margin: 0 24px;
   padding: 16px 20px;
-  background: #FFFFFF;
-  border: 1px solid #E1DFDD;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 8px var(--dl-shadow-soft);
   text-align: left;
 }
 .dwh-lineage .dl-message-card.dl-warn {
-  border-color: #F2C811;
+  border-color: var(--dl-warn-border);
   border-left-width: 4px;
-  background: #FFFDF2;
+  background: var(--dl-warn-card-bg);
 }
 .dwh-lineage .dl-message-title {
   font-size: 14px;
   font-weight: 600;
-  color: #252423;
+  color: var(--dl-text);
   margin-bottom: 6px;
 }
 .dwh-lineage .dl-message-body {
   font-size: 12px;
   line-height: 1.5;
-  color: #605E5C;
+  color: var(--dl-text-2);
 }
 .dwh-lineage .dl-beyond.dl-collapse text {
   font-weight: 600;
 }
 .dwh-lineage .dl-beyond.dl-limit rect {
-  stroke: #C8C6C4;
-  fill: #F3F2F1;
+  stroke: var(--dl-border-strong);
+  fill: var(--dl-hover);
 }
 .dwh-lineage .dl-beyond.dl-limit text {
-  fill: #8A8886;
+  fill: var(--dl-muted);
 }
 .dwh-lineage .dl-schema {
   position: relative;
@@ -824,17 +937,17 @@
   left: 0;
   width: 260px;
   padding: 8px;
-  background: #FFFFFF;
-  border: 1px solid #C8C6C4;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 12px var(--dl-shadow);
 }
 .dwh-lineage .dl-schema-panel input[type="search"] {
   font: inherit;
   width: 100%;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid #C8C6C4;
+  border: 1px solid var(--dl-border-strong);
   border-radius: 4px;
   box-sizing: border-box;
 }
@@ -859,7 +972,7 @@
   cursor: pointer;
 }
 .dwh-lineage .dl-schema-row:hover {
-  background: #F3F2F1;
+  background: var(--dl-hover);
 }
 .dwh-lineage .dl-schema-row input {
   margin: 0;
@@ -872,7 +985,7 @@
   white-space: nowrap;
 }
 .dwh-lineage .dl-schema-count {
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -886,14 +999,14 @@
   display: inline-block;
   width: 14px;
   height: 12px;
-  border: 1px solid #C8C6C4;
+  border: 1px solid var(--dl-border-strong);
   border-radius: 3px;
-  background: #F3F2F1;
+  background: var(--dl-hover);
   opacity: 0.6;
 }
 .dwh-lineage .dl-tip-date {
   margin-left: 6px;
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 10px;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -918,35 +1031,35 @@
   stroke-opacity: 0.55;
 }
 .dwh-lineage .dl-del-btn.dl-on {
-  background: #A4262C;
-  border-color: #A4262C;
+  background: var(--dl-del-btn);
+  border-color: var(--dl-del-btn);
   color: #FFFFFF;
 }
 .dwh-lineage .dl-del-pill {
   flex: 0 0 auto;
   margin-left: 6px;
   padding: 0 6px;
-  border: 1px solid #E8A9AC;
+  border: 1px solid var(--dl-del-border);
   border-radius: 8px;
-  color: #A4262C;
-  background: #FDF3F4;
+  color: var(--dl-del);
+  background: var(--dl-del-bg);
   font-size: 10px;
   line-height: 15px;
   text-decoration: none;
 }
 .dwh-lineage .dl-tip-pill.dl-tip-pill-del {
-  color: #A4262C;
-  background: #FDF3F4;
-  border-color: #E8A9AC;
+  color: var(--dl-del);
+  background: var(--dl-del-bg);
+  border-color: var(--dl-del-border);
 }
 .dwh-lineage .dl-tip-deleted {
   margin-top: 4px;
-  color: #A4262C;
+  color: var(--dl-del);
   font-size: 11px;
 }
 .dwh-lineage .dl-ldeleted .dl-lobj .dl-ltext {
   text-decoration: line-through;
-  color: #8A8886;
+  color: var(--dl-muted);
 }
 .dwh-lineage .dl-llink-deleted .dl-lkind {
   text-decoration: line-through;
@@ -957,13 +1070,13 @@
 }
 .dwh-lineage .dl-search-deleted .dl-search-name {
   text-decoration: line-through;
-  color: #8A8886;
+  color: var(--dl-muted);
 }
 .dwh-lineage .dl-legend-del {
   display: inline-block;
   width: 22px;
   height: 12px;
-  border: 1.5px dashed #8A8886;
+  border: 1.5px dashed var(--dl-muted);
   border-radius: 3px;
   opacity: 0.8;
 }
@@ -978,7 +1091,7 @@
 }
 .dwh-lineage .dl-etip-when {
   margin-left: auto;
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -990,9 +1103,9 @@
 }
 .dwh-lineage .dl-etip-end {
   padding: 6px 8px;
-  border: 1px solid #EDEBE9;
+  border: 1px solid var(--dl-divider);
   border-radius: 5px;
-  background: #FAF9F8;
+  background: var(--dl-surface-2);
 }
 .dwh-lineage .dl-etip-endtop {
   display: flex;
@@ -1001,7 +1114,7 @@
   margin-bottom: 2px;
 }
 .dwh-lineage .dl-etip-role {
-  color: #8A8886;
+  color: var(--dl-muted);
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
@@ -1009,11 +1122,11 @@
 }
 .dwh-lineage .dl-etip-level {
   margin-left: auto;
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 10px;
 }
 .dwh-lineage .dl-etip-focus {
-  color: #A33A0B;
+  color: var(--dl-focus-text);
   font-weight: 600;
 }
 .dwh-lineage .dl-etip-name {
@@ -1033,7 +1146,7 @@
 }
 .dwh-lineage .dl-etip-meta {
   margin: 2px 0 0 21px;
-  color: #605E5C;
+  color: var(--dl-text-2);
   font-size: 11px;
   display: flex;
   align-items: center;
@@ -1072,7 +1185,7 @@
   border: 1px solid;
   border-radius: 9px;
   font-size: 11px;
-  background: #FFFFFF;
+  background: var(--dl-surface);
 }
 .dwh-lineage .dl-etip-op b {
   font-weight: 700;
@@ -1091,13 +1204,27 @@
   background: var(--dl-cell-bg);
 }
 .dwh-lineage .dl-mtable tr.dl-mhover td.dl-mcell.dl-mfill {
-  background: linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.04)), var(--dl-cell-bg);
+  background: linear-gradient(var(--dl-shade), var(--dl-shade)), var(--dl-cell-bg);
 }
 .dwh-lineage .dl-mtable td.dl-mcell.dl-mfill:hover {
-  background: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08)), var(--dl-cell-bg) !important;
+  background: linear-gradient(var(--dl-shade-2), var(--dl-shade-2)), var(--dl-cell-bg) !important;
 }
 .dwh-lineage .dl-mcell.dl-mwrite {
   font-weight: 700;
+}
+/* «Вибрати ланцюжок» передано вибором рядків, хоча поле «ІД зв'язку» підключено: пояснення в підказці кнопки. */
+.dl-btn.dl-warn {
+  position: relative;
+}
+.dl-btn.dl-warn::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dl-warn-dot);
 }
 </style></head>
 <body><div class="frame"><div id="app"></div></div>
@@ -1264,6 +1391,13 @@
       nodes.get(r.target).parents.delete(r.source);
     });
   }
+  function dirLevel(lin, id, dir) {
+    const lv = lin.level.get(id);
+    if (lv === void 0) return void 0;
+    if (lv === 0) return 0;
+    if (dir === "up" ? lv < 0 : lv > 0) return lv;
+    return lin.crossLevel.get(id);
+  }
   function bfs(graph, focus, dir, limit) {
     const dist = /* @__PURE__ */ new Map([[focus, 0]]);
     let frontier = [focus];
@@ -1288,7 +1422,6 @@
   }
   function computeLineage(graph, focus, upDepth, downDepth, expanded, maxLevel = Infinity) {
     const level = /* @__PURE__ */ new Map([[focus, 0]]);
-    const hiddenBeyond = /* @__PURE__ */ new Map();
     const allUp = bfs(graph, focus, "up", Infinity);
     const allDown = bfs(graph, focus, "down", Infinity);
     let maxUp = 0;
@@ -1305,39 +1438,85 @@
     allDown.forEach((d, id) => {
       if (d <= downDepth && !level.has(id)) level.set(id, d);
     });
-    const expandedShown = /* @__PURE__ */ new Set();
-    if (expanded && expanded.size) {
-      let changed = true;
+    const crossLevel = /* @__PURE__ */ new Map();
+    const setCross = (id) => {
+      const lv = level.get(id);
+      if (lv === void 0 || lv === 0 || crossLevel.has(id)) return;
+      if (lv < 0 && allDown.has(id)) crossLevel.set(id, allDown.get(id));
+      else if (lv > 0 && allUp.has(id)) crossLevel.set(id, -allUp.get(id));
+    };
+    level.forEach((_, id) => setCross(id));
+    const expandedUp = /* @__PURE__ */ new Set();
+    const expandedDown = /* @__PURE__ */ new Set();
+    const lin = { level, crossLevel };
+    if (expanded) {
+      const legacy = expanded instanceof Set;
+      const sets = legacy ? null : expanded;
+      const pending = [];
+      if (legacy) expanded.forEach((id) => pending.push([id, null]));
+      else {
+        sets.up.forEach((id) => pending.push([id, "up"]));
+        sets.down.forEach((id) => pending.push([id, "down"]));
+      }
+      let changed = pending.length > 0;
       while (changed) {
         changed = false;
-        expanded.forEach((id) => {
-          const lv = level.get(id);
-          if (lv === void 0 || lv === 0 || expandedShown.has(id) || Math.abs(lv) >= maxLevel) return;
+        for (const [id, d] of pending) {
+          const placed = level.get(id);
+          if (placed === void 0) continue;
+          const dir = d || (placed < 0 ? "up" : placed > 0 ? "down" : null);
+          if (!dir) continue;
+          const done = dir === "up" ? expandedUp : expandedDown;
+          if (done.has(id)) continue;
+          const lv = dirLevel(lin, id, dir);
+          if (lv === void 0 || Math.abs(lv) >= maxLevel) continue;
+          if (id !== focus && !(dir === "up" ? allUp.has(id) : allDown.has(id))) continue;
           const n = graph.nodes.get(id);
-          if (!n) return;
-          expandedShown.add(id);
-          const nb = lv < 0 ? n.parents : n.children;
-          nb.forEach((m) => {
+          if (!n) continue;
+          done.add(id);
+          (dir === "up" ? n.parents : n.children).forEach((m) => {
             if (!level.has(m)) {
-              level.set(m, lv < 0 ? lv - 1 : lv + 1);
+              level.set(m, dir === "up" ? lv - 1 : lv + 1);
+              setCross(m);
               changed = true;
             }
           });
-        });
+        }
       }
     }
+    const hiddenUp = /* @__PURE__ */ new Map();
+    const hiddenDown = /* @__PURE__ */ new Map();
+    const hiddenBeyond = /* @__PURE__ */ new Map();
     level.forEach((lv, id) => {
       const n = graph.nodes.get(id);
-      let hidden = 0;
-      if (lv < 0 && -lv >= upDepth) n.parents.forEach((p) => {
-        if (!level.has(p)) hidden++;
+      let up = 0;
+      let down = 0;
+      if (id === focus || allUp.has(id)) n.parents.forEach((p) => {
+        if (!level.has(p)) up++;
       });
-      if (lv > 0 && lv >= downDepth) n.children.forEach((c) => {
-        if (!level.has(c)) hidden++;
+      if (id === focus || allDown.has(id)) n.children.forEach((c2) => {
+        if (!level.has(c2)) down++;
       });
-      if (hidden) hiddenBeyond.set(id, hidden);
+      if (up) hiddenUp.set(id, up);
+      if (down) hiddenDown.set(id, down);
+      const side = lv < 0 ? up : lv > 0 ? down : 0;
+      if (side) hiddenBeyond.set(id, side);
     });
-    return { level, hiddenBeyond, expandedShown, totalUp: allUp.size, totalDown: allDown.size, maxUp, maxDown };
+    const expandedShown = /* @__PURE__ */ new Set([...expandedUp, ...expandedDown]);
+    return {
+      level,
+      hiddenUp,
+      hiddenDown,
+      hiddenBeyond,
+      crossLevel,
+      expandedUp,
+      expandedDown,
+      expandedShown,
+      totalUp: allUp.size,
+      totalDown: allDown.size,
+      maxUp,
+      maxDown
+    };
   }
   function fillChainGraph(g) {
     const reach = /* @__PURE__ */ new Set();
@@ -1407,14 +1586,14 @@
     return { hits: all.slice(0, limit), total: all.length };
   }
   function countByType(g, ids) {
-    const c = { T: 0, V: 0, P: 0, U: 0, total: 0 };
+    const c2 = { T: 0, V: 0, P: 0, U: 0, total: 0 };
     for (const id of ids) {
       const n = g.nodes.get(id);
       if (!n) continue;
-      c[n.type]++;
-      c.total++;
+      c2[n.type]++;
+      c2.total++;
     }
-    return c;
+    return c2;
   }
   function nodeStats(g, id) {
     const n = g.nodes.get(id);
@@ -1570,10 +1749,10 @@
     });
     let safety = null;
     if (opt.maxVisible > 0 && total > opt.maxVisible) {
-      const fits = (c) => {
+      const fits = (c2) => {
         let sum = 0;
         eff.forEach((e) => {
-          sum += Math.min(e, c);
+          sum += Math.min(e, c2);
         });
         return sum <= opt.maxVisible;
       };
@@ -1641,7 +1820,7 @@
         const dir = cv > cu ? 1 : cv < cu ? -1 : 0;
         const path = [u];
         if (dir !== 0) {
-          for (let c = cu + dir; c !== cv; c += dir) path.push(ensureDummy(`${dir > 0 ? "F" : "B"}${u}${c}`, c));
+          for (let c2 = cu + dir; c2 !== cv; c2 += dir) path.push(ensureDummy(`${dir > 0 ? "F" : "B"}${u}${c2}`, c2));
         }
         path.push(v);
         vedges.push({ key: edgeKey(u, v), source: u, target: v, path, dir });
@@ -1663,10 +1842,10 @@
       }
     }
     const pos = /* @__PURE__ */ new Map();
-    const setOrder = (c) => columns[c].forEach((id, i) => pos.set(id, i));
+    const setOrder = (c2) => columns[c2].forEach((id, i) => pos.set(id, i));
     const focusCol = colIndex.get(0) ?? 0;
     columns.forEach((col) => col.sort((a, b) => a.localeCompare(b)));
-    columns.forEach((_, c) => setOrder(c));
+    columns.forEach((_, c2) => setOrder(c2));
     const median = (id, side) => {
       const ps = Array.from(side.get(id), (m2) => pos.get(m2)).sort((a, b) => a - b);
       if (!ps.length) return -1;
@@ -1676,22 +1855,22 @@
       const left = ps[m - 1] - ps[0], right = ps[ps.length - 1] - ps[m];
       return left + right === 0 ? (ps[m - 1] + ps[m]) / 2 : (ps[m - 1] * right + ps[m] * left) / (left + right);
     };
-    const orderColumn = (c, side) => {
-      const col = columns[c];
+    const orderColumn = (c2, side) => {
+      const col = columns[c2];
       const key = /* @__PURE__ */ new Map();
       col.forEach((id) => {
         const m = median(id, side);
         key.set(id, m < 0 ? pos.get(id) : m);
       });
       col.sort((a, b) => key.get(a) - key.get(b) || pos.get(a) - pos.get(b));
-      setOrder(c);
+      setOrder(c2);
     };
-    const crossBetween = (c) => {
+    const crossBetween = (c2) => {
       const pairs = [];
-      columns[c].forEach((a) => nbRight.get(a).forEach((b) => pairs.push([pos.get(a), pos.get(b)])));
+      columns[c2].forEach((a) => nbRight.get(a).forEach((b) => pairs.push([pos.get(a), pos.get(b)])));
       if (pairs.length < 2) return 0;
       pairs.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-      const n = columns[c + 1].length;
+      const n = columns[c2 + 1].length;
       const tree = new Array(n + 1).fill(0);
       let inv = 0, seen = 0;
       for (const [, b] of pairs) {
@@ -1705,19 +1884,19 @@
     };
     const totalCross = () => {
       let t = 0;
-      for (let c = 0; c + 1 < columns.length; c++) t += crossBetween(c);
+      for (let c2 = 0; c2 + 1 < columns.length; c2++) t += crossBetween(c2);
       return t;
     };
-    for (let c = focusCol + 1; c < columns.length; c++) orderColumn(c, nbLeft);
-    for (let c = focusCol - 1; c >= 0; c--) orderColumn(c, nbRight);
+    for (let c2 = focusCol + 1; c2 < columns.length; c2++) orderColumn(c2, nbLeft);
+    for (let c2 = focusCol - 1; c2 >= 0; c2--) orderColumn(c2, nbRight);
     const snapshot = () => columns.map((col) => col.slice());
     let best = snapshot();
     let bestCross = totalCross();
     let stale = 0;
     const sweeps = items.size > LARGE_ITEMS ? SWEEPS_LARGE : SWEEPS;
     for (let iter = 0; iter < sweeps && bestCross > 0 && stale < 3; iter++) {
-      if (iter % 2 === 0) for (let c = 1; c < columns.length; c++) orderColumn(c, nbLeft);
-      else for (let c = columns.length - 2; c >= 0; c--) orderColumn(c, nbRight);
+      if (iter % 2 === 0) for (let c2 = 1; c2 < columns.length; c2++) orderColumn(c2, nbLeft);
+      else for (let c2 = columns.length - 2; c2 >= 0; c2--) orderColumn(c2, nbRight);
       const cr = totalCross();
       if (cr < bestCross) {
         best = snapshot();
@@ -1725,9 +1904,9 @@
         stale = 0;
       } else stale++;
     }
-    best.forEach((col, c) => {
-      columns[c] = col;
-      setOrder(c);
+    best.forEach((col, c2) => {
+      columns[c2] = col;
+      setOrder(c2);
     });
     if (items.size <= TRANSPOSE_LIMIT && bestCross > 0) {
       const pairCross = (u, v) => {
@@ -1742,7 +1921,7 @@
       let improved = true;
       for (let round = 0; round < 6 && improved; round++) {
         improved = false;
-        columns.forEach((col, c) => {
+        columns.forEach((col, c2) => {
           for (let i = 0; i + 1 < col.length; i++) {
             const u = col[i], v = col[i + 1];
             if (pairCross(v, u) < pairCross(u, v)) {
@@ -1753,7 +1932,7 @@
               improved = true;
             }
           }
-          setOrder(c);
+          setOrder(c2);
         });
       }
     }
@@ -1764,25 +1943,25 @@
       if (da || db) return LANE_NODE_GAP;
       return opt.rowGap;
     };
-    const colH = (c) => {
-      const col = columns[c];
+    const colH = (c2) => {
+      const col = columns[c2];
       let h = 0;
       col.forEach((id, i) => {
         h += itemH(id) + (i ? gapBetween(col[i - 1], id) : 0);
       });
-      if (hiddenCount.has(levels[c])) h += PILL_H + opt.rowGap;
+      if (hiddenCount.has(levels[c2])) h += PILL_H + opt.rowGap;
       return h;
     };
-    const maxH = Math.max(opt.nodeHeight, ...columns.map((_, c) => colH(c)));
+    const maxH = Math.max(opt.nodeHeight, ...columns.map((_, c2) => colH(c2)));
     const nodes = /* @__PURE__ */ new Map();
     const dummyY = /* @__PURE__ */ new Map();
     const pills = [];
     const headers = [];
-    const colX = (c) => c * (opt.nodeWidth + opt.columnGap);
-    columns.forEach((col, c) => {
-      const lv = levels[c];
-      const x = colX(c);
-      let y = HEADER_H + (maxH - colH(c)) / 2;
+    const colX = (c2) => c2 * (opt.nodeWidth + opt.columnGap);
+    columns.forEach((col, c2) => {
+      const lv = levels[c2];
+      const x = colX(c2);
+      let y = HEADER_H + (maxH - colH(c2)) / 2;
       col.forEach((id, i) => {
         if (i) y += gapBetween(col[i - 1], id);
         if (items.get(id).dummy) dummyY.set(id, y);
@@ -1849,10 +2028,10 @@
       pts.push([e.dir > 0 ? u.x + opt.nodeWidth : u.x, s.port]);
       for (let i = 1; i < e.path.length - 1; i++) {
         const d = e.path[i];
-        const c = items.get(d).col;
+        const c2 = items.get(d).col;
         const y = dummyY.get(d);
-        const enter = e.dir > 0 ? colX(c) : colX(c) + opt.nodeWidth;
-        const exit = e.dir > 0 ? colX(c) + opt.nodeWidth : colX(c);
+        const enter = e.dir > 0 ? colX(c2) : colX(c2) + opt.nodeWidth;
+        const exit = e.dir > 0 ? colX(c2) + opt.nodeWidth : colX(c2);
         straight.push(false);
         pts.push([enter, y]);
         straight.push(true);
@@ -1877,45 +2056,73 @@
   }
 
   // src/tables.ts
+  var collator = new Intl.Collator();
+  var cmpName = (a, b) => collator.compare(a, b);
+  function rowEnd(src, ls, tgt, lt) {
+    const as = Math.abs(ls), at = Math.abs(lt);
+    if (as !== at) return as > at ? src : tgt;
+    if (ls < 0 !== lt < 0) return ls > 0 ? src : tgt;
+    return ls < 0 ? src : tgt;
+  }
   function impactRows(g, lin) {
     const rows2 = [];
-    lin.level.forEach((level, id) => {
+    let focus = null;
+    lin.level.forEach((lv, id) => {
+      if (lv === 0) focus = id;
+    });
+    const base = (id, level) => {
       const n = g.nodes.get(id);
-      const via = [];
-      if (level < 0) n.children.forEach((c) => {
-        if (lin.level.get(c) === level + 1) via.push(c);
-      });
-      if (level > 0) n.parents.forEach((p) => {
-        if (lin.level.get(p) === level - 1) via.push(p);
-      });
-      via.sort((a, b) => a.localeCompare(b));
-      let link = null;
-      let modified;
-      if (via.length) {
-        const e = level < 0 ? g.edges.get(edgeKey(id, via[0])) : g.edges.get(edgeKey(via[0], id));
-        if (e) {
-          link = { kind: e.kind, ops: e.ops };
-          if (e.deleted) link.deleted = true;
-          modified = e.modified;
-        }
-      }
       const row = {
+        key: id,
         id,
         type: n.type,
         name: n.name,
         schema: n.schema,
         level,
-        via,
-        link,
+        other: null,
+        link: null,
         directUp: n.parents.size,
         directDown: n.children.size
       };
       if (n.sizeMb !== void 0) row.sizeMb = n.sizeMb;
       if (n.deleted) row.deleted = true;
-      if (modified !== void 0) row.modified = modified;
-      rows2.push(row);
+      return row;
+    };
+    if (focus !== null) rows2.push(base(focus, 0));
+    lin.level.forEach((ls, src) => {
+      g.nodes.get(src).children.forEach((tgt) => {
+        const lt = lin.level.get(tgt);
+        if (lt === void 0) return;
+        const e = g.edges.get(edgeKey(src, tgt));
+        if (!e) return;
+        const id = rowEnd(src, ls, tgt, lt);
+        const out = id === src;
+        const other = out ? tgt : src;
+        const row = base(id, out ? ls : lt);
+        row.key = edgeKey(src, tgt);
+        row.other = other;
+        row.otherType = g.nodes.get(other).type;
+        row.otherLevel = out ? lt : ls;
+        row.dir = out ? "out" : "in";
+        row.link = { kind: e.kind, ops: e.ops };
+        if (e.deleted) row.link.deleted = true;
+        if (e.modified !== void 0) row.modified = e.modified;
+        rows2.push(row);
+      });
     });
     return sortImpact(rows2, "level", 1);
+  }
+  function impactCounts(rows2) {
+    const ids = /* @__PURE__ */ new Set();
+    let links2 = 0;
+    for (const r of rows2) {
+      if (r.other !== null) {
+        links2++;
+        if (r.level !== 0) ids.add(r.id);
+        if (r.otherLevel !== 0) ids.add(r.other);
+      } else if (r.level !== 0) ids.add(r.id);
+    }
+    return { objects: ids.size, links: links2 };
   }
   var TYPE_ORDER = { T: 0, V: 1, P: 2, U: 3 };
   var KIND_ORDER = { write: 0, read: 1, call: 2, dep: 3 };
@@ -1931,11 +2138,11 @@
         case "level":
           return a.level - b.level;
         case "name":
-          return a.id.localeCompare(b.id);
+          return cmpName(a.id, b.id);
         case "type":
           return TYPE_ORDER[a.type] - TYPE_ORDER[b.type];
-        case "via":
-          return (a.via[0] || "").localeCompare(b.via[0] || "");
+        case "other":
+          return cmpName(a.other || "", b.other || "");
         case "link":
           return (a.link ? KIND_ORDER[a.link.kind] : 9) - (b.link ? KIND_ORDER[b.link.kind] : 9);
         // без значення — завжди в кінці, незалежно від напрямку
@@ -1945,11 +2152,11 @@
           return cmpOptional(a.modified, b.modified, dir);
       }
     };
-    return rows2.slice().sort((a, b) => dir * cmpKey(a, b) || a.level - b.level || a.id.localeCompare(b.id));
+    return rows2.slice().sort((a, b) => dir * cmpKey(a, b) || a.level - b.level || cmpName(a.id, b.id) || (a.other === null ? -1 : b.other === null ? 1 : cmpName(a.other, b.other)) || (a.dir === b.dir ? 0 : a.dir === "in" ? -1 : 1));
   }
   function filterImpact(rows2, types, text, schemas = null) {
     const q = text.trim().toLowerCase();
-    return rows2.filter((r) => r.level === 0 || (!types || types.has(r.type)) && (!schemas || schemas.has(r.schema)) && (!q || r.id.toLowerCase().indexOf(q) >= 0));
+    return rows2.filter((r) => r.level === 0 && r.other === null || (!types || types.has(r.type)) && (!schemas || schemas.has(r.schema)) && (!q || r.id.toLowerCase().indexOf(q) >= 0 || r.other !== null && r.other.toLowerCase().indexOf(q) >= 0));
   }
   var UNKNOWN_WRITE = 64;
   function cellLabel(bits) {
@@ -2081,13 +2288,18 @@
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
   }
-  var objects = (n) => `${n} ${plural2(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")}`;
+  var objects = (n) => `${fmtInt(n)} ${plural2(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")}`;
+  var links = (n) => `${fmtInt(n)} ${plural2(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`;
+  function ofTotal(n, one, many) {
+    return `${fmtInt(n)} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
+  }
+  var part = (shown, total, word, one, many) => shown === total ? word(total) : `${fmtInt(shown)} \u0437 ${ofTotal(total, one, many)}`;
   var TABLE_TEXT = {
     filter: "\u0424\u0456\u043B\u044C\u0442\u0440 \u0437\u0430 \u043D\u0430\u0437\u0432\u043E\u044E\u2026",
-    count: (shown, total) => shown === total ? objects(total) : `${shown} \u0437 ${objects(total)}`,
+    count: (objShown, objTotal, linkShown, linkTotal) => `${part(objShown, objTotal, objects, "\u043E\u0431'\u0454\u043A\u0442\u0430", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")} \xB7 ${part(linkShown, linkTotal, links, "\u0437\u0432'\u044F\u0437\u043A\u0443", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`,
     colLevel: "\u0420\u0456\u0432\u0435\u043D\u044C",
     colObject: "\u041E\u0431'\u0454\u043A\u0442",
-    colVia: "\u0427\u0435\u0440\u0435\u0437",
+    colOther: "\u0417\u0432'\u044F\u0437\u0430\u043D\u0438\u0439 \u043E\u0431'\u0454\u043A\u0442",
     colLink: "\u0417\u0432'\u044F\u0437\u043E\u043A",
     colDegree: "\u2191 \u2193",
     colSize: "\u0420\u043E\u0437\u043C\u0456\u0440",
@@ -2097,9 +2309,12 @@
     deletedLink: "\u0437\u0432'\u044F\u0437\u043A\u0443 \u0432\u0436\u0435 \u043D\u0435\u043C\u0430\u0454: \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E Source \u0430\u0431\u043E Target",
     focus: "\u0444\u043E\u043A\u0443\u0441",
     levelLabel: (lv) => lv === 0 ? "\u0444\u043E\u043A\u0443\u0441" : (lv > 0 ? "+" : "\u2212") + Math.abs(lv),
-    groupLabel: (lv, n) => lv === 0 ? "\u0424\u043E\u043A\u0443\u0441" : `${lv < 0 ? "\u0414\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0417\u0430\u043B\u0435\u0436\u043D\u0456"} \xB7 ${lv > 0 ? "+" : "\u2212"}${Math.abs(lv)} \xB7 ${objects(n)}`,
-    viaMore: (n) => ` +${n}`,
-    viaTip: "\u041D\u0430 \u043A\u0440\u043E\u043A \u0431\u043B\u0438\u0436\u0447\u0435 \u0434\u043E \u0444\u043E\u043A\u0443\u0441\u0430:",
+    groupLabel: (lv, nObj, nLinks) => lv === 0 ? "\u0424\u043E\u043A\u0443\u0441" : `${lv < 0 ? "\u0414\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0417\u0430\u043B\u0435\u0436\u043D\u0456"} \xB7 ${lv > 0 ? "+" : "\u2212"}${Math.abs(lv)} \xB7 ${objects(nObj)} \xB7 ${links(nLinks)}`,
+    dirOut: "\u2192",
+    dirIn: "\u2190",
+    dirOutTip: "\u0434\u0430\u043D\u0456 \u0439\u0434\u0443\u0442\u044C \u0432\u0456\u0434 \u043E\u0431'\u0454\u043A\u0442\u0430 \u0440\u044F\u0434\u043A\u0430 \u0434\u043E \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430",
+    dirInTip: "\u0434\u0430\u043D\u0456 \u0439\u0434\u0443\u0442\u044C \u0432\u0456\u0434 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430 \u0434\u043E \u043E\u0431'\u0454\u043A\u0442\u0430 \u0440\u044F\u0434\u043A\u0430",
+    otherHint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C",
     kind: { write: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u044F", read: "\u0447\u0438\u0442\u0430\u043D\u043D\u044F", dep: "\u0437\u0430\u043B\u0435\u0436\u043D\u0456\u0441\u0442\u044C view", call: "\u0432\u0438\u043A\u043B\u0438\u043A" },
     rowHint: "\u041A\u043B\u0456\u043A \u2014 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \xB7 \u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C",
     matrixInfo: (p, o) => `\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440: ${p} \xB7 \u0442\u0430\u0431\u043B\u0438\u0446\u044C \u0456 views: ${o}`,
@@ -2126,6 +2341,8 @@
       __publicField(this, "sortKey", "level");
       __publicField(this, "sortDir", 1);
       __publicField(this, "frame", 0);
+      /** Скільки всього об'єктів (без фокуса) і зв'язків у ланцюжку. */
+      __publicField(this, "totals", { objects: 0, links: 0 });
       /** Колонки «Рядків» і «Змінено» з'являються, лише якщо відповідні поля підключено. */
       __publicField(this, "showSize", false);
       __publicField(this, "showModified", false);
@@ -2152,6 +2369,7 @@
     }
     setData(rows2) {
       this.all = rows2;
+      this.totals = impactCounts(rows2);
       this.buildHead();
       this.refresh();
     }
@@ -2160,7 +2378,7 @@
       this.showSize = this.host.hasSizes();
       if (!this.showSize && this.sortKey === "size") this.sortKey = "level";
       if (!this.showModified && this.sortKey === "modified") this.sortKey = "level";
-      const tpl = ["64px", "minmax(0, 1.3fr)", "minmax(0, 1fr)", "170px"];
+      const tpl = ["64px", "minmax(0, 1fr)", "minmax(0, 1.2fr)", "170px"];
       if (this.showSize) tpl.push("90px");
       if (this.showModified) tpl.push("150px");
       tpl.push("76px");
@@ -2169,19 +2387,19 @@
       const cols = [
         ["level", TABLE_TEXT.colLevel],
         ["name", TABLE_TEXT.colObject],
-        ["via", TABLE_TEXT.colVia],
+        ["other", TABLE_TEXT.colOther],
         ["link", TABLE_TEXT.colLink]
       ];
       if (this.showSize) cols.push(["size", TABLE_TEXT.colSize]);
       if (this.showModified) cols.push(["modified", TABLE_TEXT.colModified]);
       cols.push([null, TABLE_TEXT.colDegree]);
       cols.forEach(([key, label]) => {
-        const c = el("div", "dl-lcell", label);
-        if (key === "size") c.classList.add("dl-lnum");
+        const c2 = el("div", "dl-lcell", label);
+        if (key === "size") c2.classList.add("dl-lnum");
         if (key) {
-          c.classList.add("dl-sortable");
-          c.setAttribute("data-key", key);
-          c.addEventListener("click", () => {
+          c2.classList.add("dl-sortable");
+          c2.setAttribute("data-key", key);
+          c2.addEventListener("click", () => {
             if (this.sortKey === key) this.sortDir = this.sortDir === 1 ? -1 : 1;
             else {
               this.sortKey = key;
@@ -2190,7 +2408,7 @@
             this.refresh();
           });
         }
-        this.head.appendChild(c);
+        this.head.appendChild(c2);
       });
     }
     /** Повторно застосовує фільтр і сортування (наприклад, після зміни фільтра типів). */
@@ -2199,12 +2417,21 @@
       const sorted = sortImpact(filtered, this.sortKey, this.sortDir);
       this.entries = [];
       if (this.sortKey === "level") {
-        const counts = /* @__PURE__ */ new Map();
-        sorted.forEach((r) => counts.set(r.level, (counts.get(r.level) || 0) + 1));
+        const groups = /* @__PURE__ */ new Map();
+        for (const r of sorted) {
+          let gr = groups.get(r.level);
+          if (!gr) {
+            gr = { ids: /* @__PURE__ */ new Set(), links: 0 };
+            groups.set(r.level, gr);
+          }
+          gr.ids.add(r.id);
+          if (r.other !== null) gr.links++;
+        }
         let prev = null;
         for (const r of sorted) {
           if (r.level !== prev) {
-            this.entries.push({ group: r.level, count: counts.get(r.level) });
+            const gr = groups.get(r.level);
+            this.entries.push({ group: r.level, objects: gr.ids.size, links: gr.links });
             prev = r.level;
           }
           this.entries.push(r);
@@ -2212,13 +2439,13 @@
       } else {
         this.entries = sorted;
       }
-      const totalObjects = Math.max(0, this.all.length - 1);
-      const shownObjects = filtered.filter((r) => r.level !== 0).length;
-      this.countEl.textContent = TABLE_TEXT.count(shownObjects, totalObjects);
-      this.head.querySelectorAll(".dl-sortable").forEach((c) => {
-        const on = c.getAttribute("data-key") === this.sortKey;
-        c.classList.toggle("dl-sorted", on);
-        c.setAttribute("data-dir", on ? this.sortDir === 1 ? "\u25B2" : "\u25BC" : "");
+      const total = this.totals;
+      const shown = filtered.length === this.all.length ? total : impactCounts(filtered);
+      this.countEl.textContent = TABLE_TEXT.count(shown.objects, total.objects, shown.links, total.links);
+      this.head.querySelectorAll(".dl-sortable").forEach((c2) => {
+        const on = c2.getAttribute("data-key") === this.sortKey;
+        c2.classList.toggle("dl-sorted", on);
+        c2.setAttribute("data-dir", on ? this.sortDir === 1 ? "\u25B2" : "\u25BC" : "");
       });
       this.spacer.style.height = this.entries.length * ROW_H + "px";
       this.renderWindow();
@@ -2231,14 +2458,17 @@
       const first = Math.max(0, Math.floor(top / ROW_H) - 10);
       const last = Math.min(this.entries.length, Math.ceil((top + h) / ROW_H) + 10);
       for (let i = first; i < last; i++) {
-        const row = this.renderEntry(this.entries[i]);
+        const prev = i > 0 ? this.entries[i - 1] : null;
+        const e = this.entries[i];
+        const repeat = !!prev && !("group" in prev) && !("group" in e) && prev.id === e.id;
+        const row = this.renderEntry(e, repeat);
         row.style.transform = `translateY(${i * ROW_H}px)`;
         this.win.appendChild(row);
       }
     }
-    renderEntry(e) {
+    renderEntry(e, repeat = false) {
       if ("group" in e) {
-        const g = el("div", "dl-lrow dl-lgroup", TABLE_TEXT.groupLabel(e.group, e.count));
+        const g = el("div", "dl-lrow dl-lgroup", TABLE_TEXT.groupLabel(e.group, e.objects, e.links));
         return g;
       }
       const r = e;
@@ -2246,29 +2476,27 @@
       if (r.level === 0) row.classList.add("dl-lfocus");
       if (this.host.isSelected(r.id)) row.classList.add("dl-lselected");
       if (r.deleted) row.classList.add("dl-ldeleted");
+      if (repeat) row.classList.add("dl-lrepeat");
       row.appendChild(el("div", "dl-lcell dl-lmuted", TABLE_TEXT.levelLabel(r.level)));
       const obj = el("div", "dl-lcell dl-lobj");
       obj.append(this.host.badge(r.type, "dl-type-badge dl-badge-sm"), el("span", "dl-ltext", r.id));
       if (r.deleted) obj.appendChild(el("span", "dl-del-pill", TABLE_TEXT.deleted));
       this.host.bindTip(obj, () => this.host.nodeTip(r.id));
       row.appendChild(obj);
-      const via = el("div", "dl-lcell dl-lvia");
-      if (r.via.length) {
-        via.append(this.host.badge(this.host.typeOf(r.via[0]), "dl-type-badge dl-badge-sm"), el("span", "dl-ltext", r.via[0]));
-        if (r.via.length > 1) via.appendChild(el("span", "dl-lmuted", TABLE_TEXT.viaMore(r.via.length - 1)));
-        this.host.bindTip(via, () => {
-          const box = el("div", "dl-tip-simple");
-          box.appendChild(el("div", "dl-tip-muted", TABLE_TEXT.viaTip));
-          r.via.slice(0, 12).forEach((v) => {
-            const it = el("div", "dl-tip-item");
-            it.append(this.host.badge(this.host.typeOf(v), "dl-type-badge dl-badge-sm"), el("span", "dl-tip-itemname", v));
-            box.appendChild(it);
-          });
-          if (r.via.length > 12) box.appendChild(el("div", "dl-tip-muted", `\u2026 +${r.via.length - 12}`));
-          return box;
+      const other = el("div", "dl-lcell dl-lvia");
+      if (r.other !== null) {
+        const out = r.dir === "out";
+        const arrow = el("span", "dl-ldir", out ? TABLE_TEXT.dirOut : TABLE_TEXT.dirIn);
+        arrow.title = out ? TABLE_TEXT.dirOutTip : TABLE_TEXT.dirInTip;
+        other.append(arrow, this.host.badge(r.otherType, "dl-type-badge dl-badge-sm"), el("span", "dl-ltext", r.other));
+        if (r.otherLevel !== void 0) other.appendChild(el("span", "dl-lmuted dl-llevel", TABLE_TEXT.levelLabel(r.otherLevel)));
+        this.host.bindTip(other, () => this.host.nodeTip(r.other));
+        other.addEventListener("dblclick", (ev) => {
+          ev.stopPropagation();
+          this.host.focus(r.other);
         });
       }
-      row.appendChild(via);
+      row.appendChild(other);
       const link = el("div", "dl-lcell dl-llink");
       if (r.link) {
         const key = r.link.kind === "write" ? "modify" : r.link.kind;
@@ -2289,14 +2517,14 @@
       }
       row.appendChild(link);
       if (this.showSize) {
-        const c = el("div", "dl-lcell dl-lnum", r.sizeMb !== void 0 ? fmtSize(r.sizeMb) : "");
-        if (r.sizeMb !== void 0) c.title = `${fmtInt(r.sizeMb)} \u041C\u0411`;
-        row.appendChild(c);
+        const c2 = el("div", "dl-lcell dl-lnum", r.sizeMb !== void 0 ? fmtSize(r.sizeMb) : "");
+        if (r.sizeMb !== void 0) c2.title = `${fmtInt(r.sizeMb)} \u041C\u0411`;
+        row.appendChild(c2);
       }
       if (this.showModified) {
-        const c = el("div", "dl-lcell dl-lmuted", r.modified !== void 0 ? fmtDate(r.modified) : "");
-        if (r.modified !== void 0) c.title = fmtAgo(r.modified);
-        row.appendChild(c);
+        const c2 = el("div", "dl-lcell dl-lmuted", r.modified !== void 0 ? fmtDate(r.modified) : "");
+        if (r.modified !== void 0) c2.title = fmtAgo(r.modified);
+        row.appendChild(c2);
       }
       row.appendChild(el("div", "dl-lcell dl-lmuted dl-ldeg", `\u2191${r.directUp} \u2193${r.directDown}`));
       row.title = TABLE_TEXT.rowHint;
@@ -2365,11 +2593,12 @@
           if (bits) {
             const writes = (bits & ~OP.S) !== 0;
             td.classList.add("dl-mfill", writes ? "dl-mwrite" : "dl-mread");
-            td.style.setProperty("--dl-cell-bg", writes ? tint(this.host.color("modify"), 0.14) : MATRIX_READ_BG);
-            cellLabel(bits).split("\xB7").forEach((part, i) => {
+            const pal = this.host.palette();
+            td.style.setProperty("--dl-cell-bg", writes ? tint(this.host.color("modify"), pal.writeTint) : pal.matrixReadBg);
+            cellLabel(bits).split("\xB7").forEach((part2, i) => {
               if (i) td.appendChild(document.createTextNode("\xB7"));
-              const s = el("span", void 0, part);
-              s.style.color = part === "S" ? MATRIX_READ_TEXT : this.host.color("modify");
+              const s = el("span", void 0, part2);
+              s.style.color = part2 === "S" ? this.host.palette().matrixReadText : this.host.color("modify");
               td.appendChild(s);
             });
             this.host.bindTip(td, () => this.cellTip(p, o, bits));
@@ -2418,8 +2647,6 @@
       return box;
     }
   };
-  var MATRIX_READ_BG = "#F1F0EE";
-  var MATRIX_READ_TEXT = "#484644";
   function tint(hex, alpha) {
     const m = /^#?([0-9a-f]{6})$/i.exec((hex || "").trim());
     if (!m) return `rgba(110, 86, 207, ${alpha})`;
@@ -2430,6 +2657,109 @@
     const clean = id.replace(/[[\]]/g, "");
     const i = clean.lastIndexOf(".");
     return i > 0 ? clean.slice(i + 1) : clean;
+  }
+
+  // src/theme.ts
+  var COLOR_PROPS = [
+    "table",
+    "view",
+    "procedure",
+    "unknown",
+    "focusColor",
+    "readEdge",
+    "depEdge",
+    "callEdge",
+    "modifyEdge"
+  ];
+  var THEME_COLORS = {
+    light: {
+      table: "#5C6B7A",
+      view: "#0E8A7E",
+      procedure: "#6E56CF",
+      unknown: "#A19F9D",
+      focusColor: "#D9480F",
+      readEdge: "#8A8886",
+      depEdge: "#A19F9D",
+      callEdge: "#E07A10",
+      modifyEdge: "#6E56CF"
+    },
+    dark: {
+      table: "#94A6BA",
+      view: "#2DB5A5",
+      procedure: "#A592F2",
+      unknown: "#9C9A98",
+      focusColor: "#F2763A",
+      // У світлій темі залежність світліша (менш помітна) за читання, у темній — темніша.
+      readEdge: "#ADABA9",
+      depEdge: "#908E8C",
+      callEdge: "#F09A35",
+      modifyEdge: "#A592F2"
+    }
+  };
+  var THEME_PALETTE = {
+    light: {
+      canvas: "transparent",
+      base: "#FFFFFF",
+      nodeBg: "#FFFFFF",
+      text: "#252423",
+      text2: "#605E5C",
+      muted: "#8A8886",
+      nodeTint: 0.1,
+      focusTint: 0.2,
+      chipBg: "#FFFFFF",
+      chipStroke: "#8A8886",
+      matrixReadBg: "#F1F0EE",
+      matrixReadText: "#484644",
+      writeTint: 0.14
+    },
+    dark: {
+      canvas: "#1B1A19",
+      base: "#1B1A19",
+      nodeBg: "#262524",
+      text: "#F3F2F1",
+      text2: "#C8C6C4",
+      muted: "#A19F9D",
+      nodeTint: 0.16,
+      focusTint: 0.3,
+      chipBg: "#262524",
+      chipStroke: "#8A8886",
+      matrixReadBg: "#363432",
+      matrixReadText: "#E1DFDD",
+      writeTint: 0.3
+    }
+  };
+  function resolveColors(theme2, explicit) {
+    const out = { ...THEME_COLORS[theme2] };
+    for (const p of COLOR_PROPS) {
+      const v = explicit[p];
+      if (typeof v === "string" && v) out[p] = v;
+    }
+    return out;
+  }
+  function rgb(hex) {
+    const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec((hex || "").trim());
+    if (!m) return null;
+    let h = m[1];
+    if (h.length === 3) h = h.split("").map((c2) => c2 + c2).join("");
+    const n = parseInt(h, 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function luminance(hex) {
+    const c2 = rgb(hex);
+    if (!c2) return 0;
+    const [r, g, b] = c2.map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrast(a, b) {
+    const la = luminance(a), lb = luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  var DARK_INK = "#1B1A19";
+  function readableOn(bg) {
+    return contrast("#FFFFFF", bg) >= contrast(DARK_INK, bg) ? "#FFFFFF" : DARK_INK;
   }
 
   // src/renderer.ts
@@ -2468,6 +2798,7 @@
     tipAtLimit: (n, max) => `\u0429\u0435 ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}, \u0430\u043B\u0435 \u0446\u0435 \u043C\u0435\u0436\u0430 \u0432\u0456\u0437\u0443\u0430\u043B\u0443 \u2014 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0456\u0434 \u0444\u043E\u043A\u0443\u0441\u0430. \u041A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \u0456 \u0439\u0442\u0438 \u0434\u0430\u043B\u0456 \u0432\u0456\u0434 \u043D\u044C\u043E\u0433\u043E`,
     depthHint: (max) => `\u041F\u043E\u0442\u043E\u0447\u043D\u0430 / \u0444\u0430\u043A\u0442\u0438\u0447\u043D\u0430 \u0433\u043B\u0438\u0431\u0438\u043D\u0430. \u0412\u0456\u0437\u0443\u0430\u043B \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A`,
     depthCut: (max) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A. \u0429\u043E\u0431 \u0456\u0442\u0438 \u0434\u0430\u043B\u0456, \u0437\u0440\u043E\u0431\u0456\u0442\u044C \u043A\u0440\u0430\u0439\u043D\u0456\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C (\u043A\u043B\u0456\u043A \u043F\u043E \u0439\u043E\u0433\u043E \xAB+N\xBB).`,
+    tipCycle: (up) => `. \u041E\u0431'\u0454\u043A\u0442 \u0447\u0435\u0440\u0435\u0437 \u0446\u0438\u043A\u043B \u0454 \u0456 \u0434\u0436\u0435\u0440\u0435\u043B\u043E\u043C, \u0456 \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430; \u0446\u0435\u0439 \u0431\u0435\u0439\u0434\u0436 \u2014 \u0434\u043B\u044F ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445"}`,
     tipCollapseNode: (up) => `\u041A\u043B\u0456\u043A \u2014 \u0441\u0445\u043E\u0432\u0430\u0442\u0438 \u0440\u043E\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0456 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
     emptyTitle: "\u041D\u0435\u043C\u0430\u0454 \u0434\u0430\u043D\u0438\u0445",
     promptTitle: "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443",
@@ -2602,7 +2933,8 @@
       __publicField(this, "history", []);
       __publicField(this, "expandedLevels", /* @__PURE__ */ new Set());
       /** Точково розгорнуті об'єкти (кнопка «+N» біля об'єкта). */
-      __publicField(this, "expandedNodes", /* @__PURE__ */ new Set());
+      /** Точкові розгортання «+N» окремо для джерел (ліворуч) і залежних (праворуч). */
+      __publicField(this, "expandedNodes", { up: /* @__PURE__ */ new Set(), down: /* @__PURE__ */ new Set() });
       /** Фокус зі звіту, якого немає в поточних даних (для повідомлення). */
       __publicField(this, "missingFocus", null);
       __publicField(this, "selected", /* @__PURE__ */ new Set());
@@ -2635,6 +2967,8 @@
       __publicField(this, "selLinBtn");
       __publicField(this, "lineageSelected", false);
       __publicField(this, "lineageSig", "");
+      __publicField(this, "lineageNote", null);
+      __publicField(this, "lineageWarn", false);
       __publicField(this, "listView");
       __publicField(this, "matrixView");
       __publicField(this, "stats");
@@ -2665,6 +2999,8 @@
       __publicField(this, "ty", 0);
       __publicField(this, "width", 0);
       __publicField(this, "height", 0);
+      /** Кольори, які SVG і табличні вигляди беруть з теми. */
+      __publicField(this, "pal", THEME_PALETTE.light);
       this.root = root2;
       this.settings = settings;
       this.cb = cb;
@@ -2703,11 +3039,14 @@
     }
     setSettings(s) {
       this.settings = s;
+      const theme2 = s.theme === "dark" ? "dark" : "light";
+      this.pal = THEME_PALETTE[theme2];
+      this.root.classList.toggle("dl-dark", theme2 === "dark");
       this.typeChips.forEach((chip, t) => {
         const on = this.typeFilter.has(t);
         chip.style.background = on ? s.colors[t] : "";
         chip.style.borderColor = s.colors[t];
-        chip.style.color = on ? "#FFFFFF" : s.colors[t];
+        chip.style.color = on ? readableOn(s.colors[t]) : s.colors[t];
       });
     }
     /** Обирає активний граф за режимом. Підграф наповнення рахується один раз на набір даних. */
@@ -2738,7 +3077,7 @@
       if (this.state.showDeleted !== prevDel && this.schemaBtn && this.baseGraph) this.updateSchemaButton();
       if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode || this.state.showDeleted !== prevDel) {
         this.expandedLevels.clear();
-        this.expandedNodes.clear();
+        this.clearExpanded();
       }
       this.applyMode();
       if (this.state.showDeleted !== prevDel) this.restoreFocus();
@@ -2796,9 +3135,11 @@
       const up = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.up, MAX_DEPTH);
       const down = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.down, MAX_DEPTH);
       this.lin = computeLineage(g, this.state.focus, up, down, this.expandedNodes, MAX_DEPTH);
-      this.expandedNodes.forEach((id) => {
-        if (!this.lin.level.has(id)) this.expandedNodes.delete(id);
-      });
+      for (const set of [this.expandedNodes.up, this.expandedNodes.down]) {
+        set.forEach((id) => {
+          if (!this.lin.level.has(id)) set.delete(id);
+        });
+      }
       this.syncLineageSelection();
       const view = this.state.view;
       this.svgEl.style.display = view === "graph" ? "block" : "none";
@@ -2927,7 +3268,7 @@
       this.modBtn.addEventListener("click", () => {
         this.state.modificationsOnly = !this.state.modificationsOnly;
         this.expandedLevels.clear();
-        this.expandedNodes.clear();
+        this.clearExpanded();
         this.applyMode();
         this.commit();
       });
@@ -2936,7 +3277,7 @@
       this.delBtn.addEventListener("click", () => {
         this.state.showDeleted = !this.state.showDeleted;
         this.expandedLevels.clear();
-        this.expandedNodes.clear();
+        this.clearExpanded();
         this.applyMode();
         this.restoreFocus();
         this.updateSchemaButton();
@@ -2953,8 +3294,9 @@
           this.selected.clear();
           this.applySelectionStyles();
           this.syncLineageSelection();
-        } else if (this.cb.onSelectLineage) {
-          this.cb.onSelectLineage(null);
+        } else {
+          this.lineageNote = null;
+          if (this.cb.onSelectLineage) this.cb.onSelectLineage(null);
         }
         this.updateToolbar();
       });
@@ -3012,6 +3354,7 @@
       this.notice = el2("div", "dl-notice");
       const host = {
         color: (key) => this.settings.colors[key],
+        palette: () => this.pal,
         badge: (t, cls) => this.badge(t, cls),
         bindTip: (target, build) => this.bindTip(target, build),
         nodeTip: (id) => this.nodeTip(this.graph.nodes.get(id)),
@@ -3109,6 +3452,9 @@
       this.selLinBtn.classList.toggle("dl-on", this.lineageSelected);
       this.selLinBtn.setAttribute("aria-pressed", String(this.lineageSelected));
       this.selLinBtn.style.display = this.cb.onSelectLineage ? "" : "none";
+      const note = this.lineageSelected ? this.lineageNote : null;
+      this.selLinBtn.classList.toggle("dl-warn", !!note && this.lineageWarn);
+      this.selLinBtn.title = note ? UI_TEXT.selectLineageHint + "\n\n" + note : UI_TEXT.selectLineageHint;
       this.modBtn.classList.toggle("dl-on", st.modificationsOnly);
       const bg = this.baseGraph;
       this.delBtn.style.display = bg && bg.hasDeleted ? "" : "none";
@@ -3152,13 +3498,14 @@
       this.state.focus = id;
       this.missingFocus = null;
       this.expandedLevels.clear();
-      this.expandedNodes.clear();
+      this.clearExpanded();
       this.commit();
     }
     toggleSelect(id, multi) {
       if (this.lineageSelected) {
         this.lineageSelected = false;
         this.lineageSig = "";
+        this.lineageNote = null;
         this.updateToolbar();
       }
       if (multi) {
@@ -3185,10 +3532,50 @@
       }
     }
     /** Поки ввімкнено «Вибрати ланцюжок», вибір іде слідом за ланцюжком при зміні фокуса чи глибини. */
+    clearExpanded() {
+      this.expandedNodes.up.clear();
+      this.expandedNodes.down.clear();
+    }
+    /** Чи увімкнено «Вибрати ланцюжок» (для узгодження з фільтром, збереженим у звіті). */
+    isLineageSelected() {
+      return this.lineageSelected;
+    }
+    /**
+     * Вмикає або вимикає «Вибрати ланцюжок» ззовні: після відкриття звіту із збереженим фільтром
+     * або коли фільтр зняли в панелі фільтрів. notify=false — не повідомляти візуал (фільтр уже знято).
+     */
+    setLineageSelected(on, notify = true) {
+      this.lineageSelected = on;
+      this.lineageSig = "";
+      if (on) {
+        this.selected.clear();
+        this.applySelectionStyles();
+        this.syncLineageSelection();
+      } else {
+        this.lineageNote = null;
+        if (notify && this.cb.onSelectLineage) this.cb.onSelectLineage(null);
+      }
+      this.updateToolbar();
+    }
+    /** Пояснення на кнопці, коли ланцюжок передано вибором рядків, хоча поле «ІД зв'язку» підключено. */
+    setLineageNote(note, warn = true) {
+      if (this.lineageNote === note && this.lineageWarn === warn) return;
+      this.lineageNote = note;
+      this.lineageWarn = warn;
+      this.updateToolbar();
+    }
     syncLineageSelection() {
       if (!this.lineageSelected || !this.lin || !this.cb.onSelectLineage) return;
       const ids = Array.from(this.lin.level.keys());
-      const sig = this.state.focus + "|" + ids.length + "|" + this.state.modificationsOnly + "|" + this.state.up + "|" + this.state.down + "|" + this.state.allLevels + "|" + this.state.showDeleted;
+      let h = 2166136261;
+      for (const id of ids) {
+        for (let i = 0; i < id.length; i++) {
+          h ^= id.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        h ^= 124;
+      }
+      const sig = this.state.focus + "|" + ids.length + ":" + (h >>> 0) + "|" + this.state.modificationsOnly + "|" + this.state.up + "|" + this.state.down + "|" + this.state.allLevels + "|" + this.state.showDeleted;
       if (sig === this.lineageSig) return;
       this.lineageSig = sig;
       this.cb.onSelectLineage(ids, this.state.showDeleted);
@@ -3266,7 +3653,7 @@
         chip.setAttribute("aria-pressed", String(on));
         chip.style.background = on ? this.settings.colors[ct] : "";
         chip.style.borderColor = this.settings.colors[ct];
-        chip.style.color = on ? "#FFFFFF" : this.settings.colors[ct];
+        chip.style.color = on ? readableOn(this.settings.colors[ct]) : this.settings.colors[ct];
       });
       if (this.state.view === "list") this.listView.refresh();
       else if (this.state.view === "matrix") this.renderTables();
@@ -3296,6 +3683,7 @@
         const item = el2("div", "dl-search-item");
         const badge = el2("span", "dl-type-badge", n.type === "U" ? "?" : n.type);
         badge.style.background = this.settings.colors[n.type];
+        badge.style.color = readableOn(this.settings.colors[n.type]);
         const name = el2("span", "dl-search-name", n.id);
         name.title = n.id;
         const deg = el2("span", "dl-search-deg", `\u2191${n.parents.size} \u2193${n.children.size}`);
@@ -3474,7 +3862,7 @@
           y: 14,
           "text-anchor": "middle",
           "font-size": this.settings.fontSize,
-          fill: "#605E5C"
+          fill: this.pal.text2
         });
         t.textContent = h.level === 0 ? label : `${label}  (${h.count})`;
         g.appendChild(t);
@@ -3546,19 +3934,19 @@
         width: w,
         height: 16,
         rx: 8,
-        fill: "#FFFFFF",
+        fill: this.pal.chipBg,
         stroke: this.keyColor(key)
       }));
-      const t = svg("text", { "text-anchor": "middle", y: 4, "font-size": 10, "font-weight": 600, fill: "#605E5C" });
-      parts.forEach((part, i) => {
+      const t = svg("text", { "text-anchor": "middle", y: 4, "font-size": 10, "font-weight": 600, fill: this.pal.text2 });
+      parts.forEach((part2, i) => {
         if (i > 0) {
           const dot = svg("tspan");
           dot.textContent = "\xB7";
           t.appendChild(dot);
         }
         const ts = svg("tspan");
-        ts.textContent = part;
-        ts.setAttribute("fill", this.keyColor(letterColorKey(part)));
+        ts.textContent = part2;
+        ts.setAttribute("fill", this.keyColor(letterColorKey(part2)));
         t.appendChild(ts);
       });
       lg.appendChild(t);
@@ -3617,21 +4005,22 @@
     badge(t, cls = "dl-type-badge") {
       const b = el2("span", cls, t === "U" ? "?" : t);
       b.style.background = this.settings.colors[t];
+      b.style.color = readableOn(this.settings.colors[t]);
       return b;
     }
     /** Рядок «прямі 5 · 3 T · 1 V · 1 P». */
-    countRow(label, c, extra) {
+    countRow(label, c2, extra) {
       const row = el2("div", "dl-tip-row");
-      row.append(el2("span", "dl-tip-rowlabel", label), el2("span", "dl-tip-total", String(c.total)));
+      row.append(el2("span", "dl-tip-rowlabel", label), el2("span", "dl-tip-total", String(c2.total)));
       const chips = el2("span", "dl-tip-chips");
-      if (!c.total) {
+      if (!c2.total) {
         chips.appendChild(el2("span", "dl-tip-muted", UI_TEXT.tipNone));
       } else {
         ["T", "V", "P", "U"].forEach((t) => {
-          if (!c[t]) return;
+          if (!c2[t]) return;
           const chip = el2("span", "dl-tip-chip");
           chip.title = UI_TEXT.typePlural[t];
-          chip.append(this.badge(t, "dl-type-badge dl-badge-sm"), el2("span", void 0, String(c[t])));
+          chip.append(this.badge(t, "dl-type-badge dl-badge-sm"), el2("span", void 0, String(c2[t])));
           chips.appendChild(chip);
         });
       }
@@ -3682,9 +4071,9 @@
         const e = this.graph.edges.get(edgeKey(p, n.id));
         if (e && e.kind === "write") writers.push([p, e.ops, e.modified]);
       });
-      n.children.forEach((c) => {
-        const e = this.graph.edges.get(edgeKey(n.id, c));
-        if (e && e.kind === "write") written.push([c, e.ops, e.modified]);
+      n.children.forEach((c2) => {
+        const e = this.graph.edges.get(edgeKey(n.id, c2));
+        if (e && e.kind === "write") written.push([c2, e.ops, e.modified]);
       });
       const byDate = (a, b) => (b[2] ?? -Infinity) - (a[2] ?? -Infinity) || a[0].localeCompare(b[0]);
       writers.sort(byDate);
@@ -3789,17 +4178,17 @@
     /** Назва з місцями переносу після «.» і «_», щоб довгі імена ламались по частинах, а не посеред слова. */
     breakable(text, cls, tag = "span") {
       const e = el2(tag, cls);
-      text.split(/(?<=[._])/).forEach((part, i) => {
+      text.split(/(?<=[._])/).forEach((part2, i) => {
         if (i) e.appendChild(document.createElement("wbr"));
-        e.appendChild(document.createTextNode(part));
+        e.appendChild(document.createTextNode(part2));
       });
       return e;
     }
     /** Розшифровка LineageType: «TP — таблиця → процедура». */
     lineageText(code) {
-      return code.split(",").map((c) => {
-        const a = UI_TEXT.eLetters[c[0]], b = UI_TEXT.eLetters[c[1]];
-        return a && b ? `${c} \u2014 ${a} \u2192 ${b}` : c;
+      return code.split(",").map((c2) => {
+        const a = UI_TEXT.eLetters[c2[0]], b = UI_TEXT.eLetters[c2[1]];
+        return a && b ? `${c2} \u2014 ${a} \u2192 ${b}` : c2;
       }).join("; ");
     }
     edgeTip(e) {
@@ -3830,21 +4219,21 @@
       const ops = e.ops;
       OP_ORDER.forEach(([bit, short]) => {
         if (!(ops & bit)) return;
-        const c = el2("span", "dl-etip-op");
+        const c2 = el2("span", "dl-etip-op");
         const col = bit === OP.S ? this.settings.colors.read : bit === OP.C ? this.settings.colors.call : this.settings.colors.modify;
-        c.style.borderColor = col;
+        c2.style.borderColor = col;
         const code = el2("b", void 0, short);
         code.style.color = col;
-        c.append(code, el2("span", void 0, UI_TEXT.eOpWord[short]));
-        chips.appendChild(c);
+        c2.append(code, el2("span", void 0, UI_TEXT.eOpWord[short]));
+        chips.appendChild(c2);
       });
       if (e.kind === "write" && !(ops & WRITE_OPS)) {
-        const c = el2("span", "dl-etip-op");
-        c.style.borderColor = this.settings.colors.modify;
+        const c2 = el2("span", "dl-etip-op");
+        c2.style.borderColor = this.settings.colors.modify;
         const code = el2("b", void 0, "M");
         code.style.color = this.settings.colors.modify;
-        c.append(code, el2("span", void 0, UI_TEXT.eOpsWriteNoFlags));
-        chips.appendChild(c);
+        c2.append(code, el2("span", void 0, UI_TEXT.eOpsWriteNoFlags));
+        chips.appendChild(c2);
       }
       if (chips.childNodes.length) opsSec.appendChild(chips);
       else opsSec.appendChild(el2("div", "dl-tip-muted", UI_TEXT.eOpsNone));
@@ -3864,7 +4253,7 @@
         lt.append(el2("span", "dl-tip-rowlabel", "LineageType"), el2("span", void 0, this.lineageText(e.lineageType)));
         data.appendChild(lt);
       }
-      const flippedCode = e.kind === "write" && src.type === "P" && tgt.type !== "P" ? e.lineageType.split(",").find((c) => c[1] === "P" && c[0] !== "P") : void 0;
+      const flippedCode = e.kind === "write" && src.type === "P" && tgt.type !== "P" ? e.lineageType.split(",").find((c2) => c2[1] === "P" && c2[0] !== "P") : void 0;
       if (flippedCode) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eFlipped(tgt.id, src.id, flippedCode)));
       if (alsoRead) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eAlsoReads));
       if (e.kind === "call" && this.graph.callsReversed) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eCallsReversed));
@@ -3891,7 +4280,7 @@
     }
     drawNodes() {
       const s = this.settings;
-      const c = s.colors;
+      const c2 = s.colors;
       const W = s.nodeWidth, H = s.nodeHeight;
       const g = svg("g", { class: "dl-nodes" });
       const badgeW = 22;
@@ -3899,21 +4288,21 @@
       this.layout.nodes.forEach((p) => {
         const n = this.graph.nodes.get(p.id);
         const isFocus = p.level === 0;
-        const color = c[n.type];
+        const color = c2[n.type];
         const rx = n.type === "V" ? 10 : 3;
         const ng = svg("g", { class: "dl-node", transform: `translate(${p.x},${p.y})`, "data-id": n.id });
         this.nodeEls.set(n.id, ng);
         if (n.deleted) ng.classList.add("dl-deleted");
         if (schemasSelected.size && p.level !== 0 && !schemasSelected.has(n.schema)) ng.classList.add("dl-out");
-        ng.appendChild(svg("rect", { width: W, height: H, rx, fill: "#FFFFFF" }));
-        ng.appendChild(svg("rect", { width: W, height: H, rx, fill: color, "fill-opacity": isFocus ? 0.2 : 0.1 }));
+        ng.appendChild(svg("rect", { width: W, height: H, rx, fill: this.pal.nodeBg }));
+        ng.appendChild(svg("rect", { width: W, height: H, rx, fill: color, "fill-opacity": isFocus ? this.pal.focusTint : this.pal.nodeTint }));
         ng.appendChild(svg("rect", {
           class: "dl-node-border",
           width: W,
           height: H,
           rx,
           fill: "none",
-          stroke: isFocus ? c.focus : color,
+          stroke: isFocus ? c2.focus : color,
           "stroke-width": isFocus ? 2.5 : 1
         }));
         ng.appendChild(svg("rect", { x: 4, y: (H - 18) / 2, width: badgeW - 4, height: 18, rx: 3, fill: color }));
@@ -3924,7 +4313,7 @@
           "text-anchor": "middle",
           "font-size": 11,
           "font-weight": 600,
-          fill: "#FFFFFF"
+          fill: readableOn(color)
         });
         bt.textContent = n.type === "U" ? "?" : n.type;
         ng.appendChild(bt);
@@ -3938,7 +4327,7 @@
           y: twoLines ? H / 2 - 2 : H / 2 + s.fontSize * 0.35,
           "font-size": s.fontSize,
           "font-weight": 600,
-          fill: "#252423"
+          fill: this.pal.text
         });
         nameT.textContent = this.fitText(n.name, textW, s.fontSize, true);
         ng.appendChild(nameT);
@@ -3947,7 +4336,7 @@
             x: textX,
             y: H / 2 + s.fontSize - 1,
             "font-size": s.fontSize - 2,
-            fill: "#605E5C"
+            fill: this.pal.text2
           });
           schT.textContent = this.fitText(subLine, textW, s.fontSize - 2, false);
           ng.appendChild(schT);
@@ -3960,13 +4349,20 @@
         });
         this.bindTip(ng, () => this.nodeTip(n), () => this.highlight(n.id), () => this.highlight(null));
         g.appendChild(ng);
-        const hidden = this.lin.hiddenBeyond.get(n.id);
-        const expanded = !hidden && this.lin.expandedShown.has(n.id);
-        const atLimit = !!hidden && Math.abs(p.level) >= MAX_DEPTH;
-        if (hidden || expanded) {
-          const left = p.level < 0;
-          const cx = left ? p.x - 14 : p.x + W + 14;
-          const bg = svg("g", { class: "dl-beyond" + (expanded ? " dl-collapse" : "") + (atLimit ? " dl-limit" : ""), transform: `translate(${cx},${p.y + H / 2})` });
+        for (const dir of ["up", "down"]) {
+          const up = dir === "up";
+          const hidden = (up ? this.lin.hiddenUp : this.lin.hiddenDown).get(n.id) || 0;
+          const expanded = !hidden && (up ? this.lin.expandedUp : this.lin.expandedDown).has(n.id);
+          if (!hidden && !expanded) continue;
+          const lv = dirLevel(this.lin, n.id, dir);
+          const atLimit = !!hidden && lv !== void 0 && Math.abs(lv) >= MAX_DEPTH;
+          const cross = p.level !== 0 && p.level < 0 !== up;
+          const cx = up ? p.x - 14 : p.x + W + 14;
+          const bg = svg("g", {
+            class: "dl-beyond" + (expanded ? " dl-collapse" : "") + (atLimit ? " dl-limit" : ""),
+            transform: `translate(${cx},${p.y + H / 2})`,
+            "data-dir": dir
+          });
           const label = expanded ? "\u2212" : `+${hidden}`;
           const bw = Math.max(22, label.length * 7 + 8);
           bg.appendChild(svg("rect", {
@@ -3975,21 +4371,23 @@
             width: bw,
             height: 18,
             rx: 9,
-            fill: "#FFFFFF",
-            stroke: "#8A8886",
+            fill: this.pal.chipBg,
+            stroke: this.pal.chipStroke,
             "stroke-dasharray": expanded ? "" : "3 2"
           }));
-          const bt2 = svg("text", { "text-anchor": "middle", y: 4, "font-size": expanded ? 13 : 11, fill: "#605E5C" });
+          const bt2 = svg("text", { "text-anchor": "middle", y: 4, "font-size": expanded ? 13 : 11, fill: this.pal.text2 });
           bt2.textContent = label;
           bg.appendChild(bt2);
-          this.bindTip(bg, () => this.simpleTip(expanded ? UI_TEXT.tipCollapseNode(left) : atLimit ? UI_TEXT.tipAtLimit(hidden, MAX_DEPTH) : UI_TEXT.tipBeyond(hidden, left)));
-          bg.addEventListener("click", () => {
+          this.bindTip(bg, () => this.simpleTip((expanded ? UI_TEXT.tipCollapseNode(up) : atLimit ? UI_TEXT.tipAtLimit(hidden, MAX_DEPTH) : UI_TEXT.tipBeyond(hidden, up)) + (cross ? UI_TEXT.tipCycle(up) : "")));
+          bg.addEventListener("click", (e) => {
+            e.stopPropagation();
             if (atLimit) {
               this.changeFocus(n.id);
               return;
             }
-            if (expanded) this.expandedNodes.delete(n.id);
-            else this.expandedNodes.add(n.id);
+            const set = up ? this.expandedNodes.up : this.expandedNodes.down;
+            if (expanded) set.delete(n.id);
+            else set.add(n.id);
             this.render(false);
           });
           g.appendChild(bg);
@@ -4010,11 +4408,11 @@
           width: w,
           height: 24,
           rx: 12,
-          fill: "#FFFFFF",
-          stroke: "#8A8886",
+          fill: this.pal.chipBg,
+          stroke: this.pal.chipStroke,
           "stroke-dasharray": "3 2"
         }));
-        const t = svg("text", { "text-anchor": "middle", y: 4, "font-size": 12, fill: "#605E5C" });
+        const t = svg("text", { "text-anchor": "middle", y: 4, "font-size": 12, fill: this.pal.text2 });
         t.textContent = label;
         pg.appendChild(t);
         this.bindTip(pg, () => this.simpleTip(p.expanded ? UI_TEXT.tipPillCollapse : UI_TEXT.tipPillMore));
@@ -4037,6 +4435,7 @@
         const item = el2("span", "dl-legend-item");
         const b = el2("span", "dl-type-badge", t);
         b.style.background = s.colors[t];
+        b.style.color = readableOn(s.colors[t]);
         item.append(b, el2("span", void 0, UI_TEXT.typeName[t]));
         lg.appendChild(item);
       });
@@ -4148,19 +4547,23 @@
   };
 
   // demo/demo.ts
+  var theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+  var c = resolveColors(theme, {});
+  if (theme === "dark") document.documentElement.classList.add("dl-page-dark");
   var rows = demoRows;
   var root = document.getElementById("app");
   var renderer = new LineageRenderer(root, {
+    theme,
     colors: {
-      T: "#5C6B7A",
-      V: "#0E8A7E",
-      P: "#6E56CF",
-      U: "#A19F9D",
-      focus: "#D9480F",
-      read: "#8A8886",
-      dep: "#A19F9D",
-      call: "#E07A10",
-      modify: "#6E56CF"
+      T: c.table,
+      V: c.view,
+      P: c.procedure,
+      U: c.unknown,
+      focus: c.focusColor,
+      read: c.readEdge,
+      dep: c.depEdge,
+      call: c.callEdge,
+      modify: c.modifyEdge
     },
     nodeWidth: 190,
     nodeHeight: 40,
