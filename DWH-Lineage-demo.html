@@ -1212,6 +1212,19 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
 .dwh-lineage .dl-mcell.dl-mwrite {
   font-weight: 700;
 }
+/* Бічні входи: позначка в списку й підказці. */
+.dwh-lineage .dl-side-pill,
+.dwh-lineage .dl-tip-pill.dl-tip-pill-side {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--dl-border-strong);
+  border-radius: 8px;
+  color: var(--dl-text-2);
+  background: var(--dl-hover);
+  font-size: 10px;
+  line-height: 15px;
+}
 /* Кнопка теми: лише іконка. */
 .dwh-lineage .dl-theme-btn {
   display: inline-flex;
@@ -1459,6 +1472,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     level.forEach((_, id) => setCross(id));
     const expandedUp = /* @__PURE__ */ new Set();
     const expandedDown = /* @__PURE__ */ new Set();
+    const expandedSide = /* @__PURE__ */ new Set();
+    const side = /* @__PURE__ */ new Map();
     const lin = { level, crossLevel };
     if (expanded) {
       const legacy = expanded instanceof Set;
@@ -1468,6 +1483,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       else {
         sets.up.forEach((id) => pending.push([id, "up"]));
         sets.down.forEach((id) => pending.push([id, "down"]));
+        if (sets.side) sets.side.forEach((id) => pending.push([id, "side"]));
       }
       let changed = pending.length > 0;
       while (changed) {
@@ -1475,6 +1491,20 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         for (const [id, d] of pending) {
           const placed = level.get(id);
           if (placed === void 0) continue;
+          if (d === "side") {
+            if (placed <= 0 || allUp.has(id) || expandedSide.has(id)) continue;
+            const n2 = graph.nodes.get(id);
+            if (!n2) continue;
+            expandedSide.add(id);
+            n2.parents.forEach((m) => {
+              if (!level.has(m)) {
+                level.set(m, placed);
+                side.set(m, id);
+                changed = true;
+              }
+            });
+            continue;
+          }
           const dir = d || (placed < 0 ? "up" : placed > 0 ? "down" : null);
           if (!dir) continue;
           const done = dir === "up" ? expandedUp : expandedDown;
@@ -1498,6 +1528,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     const hiddenUp = /* @__PURE__ */ new Map();
     const hiddenDown = /* @__PURE__ */ new Map();
     const hiddenBeyond = /* @__PURE__ */ new Map();
+    const hiddenSide = /* @__PURE__ */ new Map();
     level.forEach((lv, id) => {
       const n = graph.nodes.get(id);
       let up = 0;
@@ -1510,8 +1541,15 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       });
       if (up) hiddenUp.set(id, up);
       if (down) hiddenDown.set(id, down);
-      const side = lv < 0 ? up : lv > 0 ? down : 0;
-      if (side) hiddenBeyond.set(id, side);
+      if (lv > 0 && !allUp.has(id)) {
+        let sideIn = 0;
+        n.parents.forEach((p) => {
+          if (!level.has(p)) sideIn++;
+        });
+        if (sideIn) hiddenSide.set(id, sideIn);
+      }
+      const side2 = lv < 0 ? up : lv > 0 ? down : 0;
+      if (side2) hiddenBeyond.set(id, side2);
     });
     const expandedShown = /* @__PURE__ */ new Set([...expandedUp, ...expandedDown]);
     return {
@@ -1523,6 +1561,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       expandedUp,
       expandedDown,
       expandedShown,
+      hiddenSide,
+      expandedSide,
+      side,
       totalUp: allUp.size,
       totalDown: allDown.size,
       maxUp,
@@ -2069,7 +2110,11 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
   // src/tables.ts
   var collator = new Intl.Collator();
   var cmpName = (a, b) => collator.compare(a, b);
-  function rowEnd(src, ls, tgt, lt) {
+  function rowEnd(src, ls, tgt, lt, side) {
+    if (side) {
+      const ss = side.has(src), st = side.has(tgt);
+      if (ss !== st) return ss ? src : tgt;
+    }
     const as = Math.abs(ls), at = Math.abs(lt);
     if (as !== at) return as > at ? src : tgt;
     if (ls < 0 !== lt < 0) return ls > 0 ? src : tgt;
@@ -2097,6 +2142,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       };
       if (n.sizeMb !== void 0) row.sizeMb = n.sizeMb;
       if (n.deleted) row.deleted = true;
+      if (lin.side && lin.side.has(id)) row.side = true;
       return row;
     };
     if (focus !== null) rows2.push(base(focus, 0));
@@ -2106,7 +2152,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         if (lt === void 0) return;
         const e = g.edges.get(edgeKey(src, tgt));
         if (!e) return;
-        const id = rowEnd(src, ls, tgt, lt);
+        const id = rowEnd(src, ls, tgt, lt, lin.side);
         const out = id === src;
         const other = out ? tgt : src;
         const row = base(id, out ? ls : lt);
@@ -2317,6 +2363,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     colModified: "\u0417\u043C\u0456\u043D\u0435\u043D\u043E",
     cellModified: "\u0437\u043C\u0456\u043D\u0435\u043D\u043E",
     deleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
+    side: "\u0431\u0456\u0447\u043D\u0435",
+    sideTip: "\u0411\u0456\u0447\u043D\u0435 \u0434\u0436\u0435\u0440\u0435\u043B\u043E: \u0434\u0430\u0454 \u0434\u0430\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0443 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0430, \u0430\u043B\u0435 \u043D\u0435 \u043F\u043E\u0432'\u044F\u0437\u0430\u043D\u0435 \u0437 \u0444\u043E\u043A\u0443\u0441\u043E\u043C",
     deletedLink: "\u0437\u0432'\u044F\u0437\u043A\u0443 \u0432\u0436\u0435 \u043D\u0435\u043C\u0430\u0454: \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E Source \u0430\u0431\u043E Target",
     focus: "\u0444\u043E\u043A\u0443\u0441",
     levelLabel: (lv) => lv === 0 ? "\u0444\u043E\u043A\u0443\u0441" : (lv > 0 ? "+" : "\u2212") + Math.abs(lv),
@@ -2492,6 +2540,11 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const obj = el("div", "dl-lcell dl-lobj");
       obj.append(this.host.badge(r.type, "dl-type-badge dl-badge-sm"), el("span", "dl-ltext", r.id));
       if (r.deleted) obj.appendChild(el("span", "dl-del-pill", TABLE_TEXT.deleted));
+      if (r.side) {
+        const pill = el("span", "dl-side-pill", TABLE_TEXT.side);
+        pill.title = TABLE_TEXT.sideTip;
+        obj.appendChild(pill);
+      }
       this.host.bindTip(obj, () => this.host.nodeTip(r.id));
       row.appendChild(obj);
       const other = el("div", "dl-lcell dl-lvia");
@@ -2810,6 +2863,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     depthHint: (max) => `\u041F\u043E\u0442\u043E\u0447\u043D\u0430 / \u0444\u0430\u043A\u0442\u0438\u0447\u043D\u0430 \u0433\u043B\u0438\u0431\u0438\u043D\u0430. \u0412\u0456\u0437\u0443\u0430\u043B \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A`,
     depthCut: (max) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A. \u0429\u043E\u0431 \u0456\u0442\u0438 \u0434\u0430\u043B\u0456, \u0437\u0440\u043E\u0431\u0456\u0442\u044C \u043A\u0440\u0430\u0439\u043D\u0456\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C (\u043A\u043B\u0456\u043A \u043F\u043E \u0439\u043E\u0433\u043E \xAB+N\xBB).`,
     tipCycle: (up) => `. \u041E\u0431'\u0454\u043A\u0442 \u0447\u0435\u0440\u0435\u0437 \u0446\u0438\u043A\u043B \u0454 \u0456 \u0434\u0436\u0435\u0440\u0435\u043B\u043E\u043C, \u0456 \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430; \u0446\u0435\u0439 \u0431\u0435\u0439\u0434\u0436 \u2014 \u0434\u043B\u044F ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445"}`,
+    tipSide: (n) => `\u0429\u0435 ${n} ${plural3(n, "\u0434\u0436\u0435\u0440\u0435\u043B\u043E", "\u0434\u0436\u0435\u0440\u0435\u043B\u0430", "\u0434\u0436\u0435\u0440\u0435\u043B")} \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430 \u043F\u043E\u0437\u0430 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u043E\u043C (\u0431\u0456\u0447\u043D\u0456 \u0432\u0445\u043E\u0434\u0438): \u0432\u043E\u043D\u0438 \u0434\u0430\u044E\u0442\u044C \u0434\u0430\u043D\u0456 \u0441\u044E\u0434\u0438, \u0430\u043B\u0435 \u043D\u0435 \u043F\u043E\u0432'\u044F\u0437\u0430\u043D\u0456 \u0437 \u0444\u043E\u043A\u0443\u0441\u043E\u043C. \u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0457\u0445 \u0443 \u0446\u0456\u0439 \u0441\u0430\u043C\u0456\u0439 \u043A\u043E\u043B\u043E\u043D\u0446\u0456`,
+    tipSideCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0441\u0445\u043E\u0432\u0430\u0442\u0438 \u0431\u0456\u0447\u043D\u0456 \u0432\u0445\u043E\u0434\u0438 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430",
+    tipSideNode: (host) => `\u0411\u0456\u0447\u043D\u0435 \u0434\u0436\u0435\u0440\u0435\u043B\u043E \u0434\u043B\u044F ${host}: \u043D\u0435 \u043D\u0430\u043B\u0435\u0436\u0438\u0442\u044C \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443 \u0444\u043E\u043A\u0443\u0441\u0430, \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u0435 \u043A\u043B\u0456\u043A\u043E\u043C \u043F\u043E \xAB+N\xBB \u0431\u0456\u043B\u044F ${host}`,
+    sidePill: "\u0431\u0456\u0447\u043D\u0435",
     tipCollapseNode: (up) => `\u041A\u043B\u0456\u043A \u2014 \u0441\u0445\u043E\u0432\u0430\u0442\u0438 \u0440\u043E\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0456 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
     emptyTitle: "\u041D\u0435\u043C\u0430\u0454 \u0434\u0430\u043D\u0438\u0445",
     promptTitle: "\u041E\u0431\u0435\u0440\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u0434\u043B\u044F \u0430\u043D\u0430\u043B\u0456\u0437\u0443",
@@ -2948,7 +3005,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       __publicField(this, "expandedLevels", /* @__PURE__ */ new Set());
       /** Точково розгорнуті об'єкти (кнопка «+N» біля об'єкта). */
       /** Точкові розгортання «+N» окремо для джерел (ліворуч) і залежних (праворуч). */
-      __publicField(this, "expandedNodes", { up: /* @__PURE__ */ new Set(), down: /* @__PURE__ */ new Set() });
+      __publicField(this, "expandedNodes", { up: /* @__PURE__ */ new Set(), down: /* @__PURE__ */ new Set(), side: /* @__PURE__ */ new Set() });
       /** Фокус зі звіту, якого немає в поточних даних (для повідомлення). */
       __publicField(this, "missingFocus", null);
       __publicField(this, "selected", /* @__PURE__ */ new Set());
@@ -3182,7 +3239,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const up = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.up, MAX_DEPTH);
       const down = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.down, MAX_DEPTH);
       this.lin = computeLineage(g, this.state.focus, up, down, this.expandedNodes, MAX_DEPTH);
-      for (const set of [this.expandedNodes.up, this.expandedNodes.down]) {
+      for (const set of [this.expandedNodes.up, this.expandedNodes.down, this.expandedNodes.side]) {
         set.forEach((id) => {
           if (!this.lin.level.has(id)) set.delete(id);
         });
@@ -3586,6 +3643,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     clearExpanded() {
       this.expandedNodes.up.clear();
       this.expandedNodes.down.clear();
+      this.expandedNodes.side.clear();
     }
     /** Чи увімкнено «Вибрати ланцюжок» (для узгодження з фільтром, збереженим у звіті). */
     isLineageSelected() {
@@ -4100,7 +4158,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       head.append(this.badge(n.type, "dl-type-badge dl-badge-lg"), titles);
       if (n.id === this.state.focus) head.appendChild(el2("span", "dl-tip-pill", UI_TEXT.tipFocus));
       if (n.deleted) head.appendChild(el2("span", "dl-tip-pill dl-tip-pill-del", UI_TEXT.tipDeleted));
+      const sideHost = this.lin && this.lin.side.get(n.id);
+      if (sideHost) head.appendChild(el2("span", "dl-tip-pill dl-tip-pill-side", UI_TEXT.sidePill));
       box.appendChild(head);
+      if (sideHost) box.appendChild(el2("div", "dl-tip-note", UI_TEXT.tipSideNode(sideHost)));
       let st = this.statsCache.get(n.id);
       if (!st) {
         st = nodeStats(this.graph, n.id);
@@ -4313,6 +4374,20 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       box.appendChild(el2("div", "dl-tip-foot", UI_TEXT.eFoot));
       return box;
     }
+    /** Підказка бейджа бічних входів: пояснення і назви джерел (до 8). */
+    sideTip(id, count) {
+      const box = el2("div", "dl-tip-simple");
+      box.appendChild(el2("div", void 0, UI_TEXT.tipSide(count)));
+      const n = this.graph.nodes.get(id);
+      const names = n ? Array.from(n.parents).filter((p) => !this.lin.level.has(p)).sort() : [];
+      names.slice(0, 8).forEach((p) => {
+        const it = el2("div", "dl-tip-item");
+        it.append(this.badge(this.graph.nodes.get(p).type, "dl-type-badge dl-badge-sm"), el2("span", "dl-tip-itemname", p));
+        box.appendChild(it);
+      });
+      if (names.length > 8) box.appendChild(el2("div", "dl-tip-muted", `\u2026 +${names.length - 8}`));
+      return box;
+    }
     simpleTip(text) {
       return el2("div", "dl-tip-simple", text);
     }
@@ -4442,6 +4517,38 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
             this.render(false);
           });
           g.appendChild(bg);
+        }
+        const sideHidden = this.lin.hiddenSide.get(n.id) || 0;
+        const sideOpen = !sideHidden && this.lin.expandedSide.has(n.id);
+        if (sideHidden || sideOpen) {
+          const sg = svg("g", {
+            class: "dl-beyond dl-side" + (sideOpen ? " dl-collapse" : ""),
+            // Угорі ліворуч, а не посередині: посередині лівого боку входять ребра ланцюжка.
+            transform: `translate(${p.x - 14},${p.y + 9})`,
+            "data-dir": "side"
+          });
+          const label = sideOpen ? "\u2212" : `+${sideHidden}`;
+          const bw = Math.max(22, label.length * 7 + 8);
+          sg.appendChild(svg("rect", {
+            x: -bw / 2,
+            y: -9,
+            width: bw,
+            height: 18,
+            rx: 4,
+            fill: this.pal.chipBg,
+            stroke: this.pal.chipStroke
+          }));
+          const st = svg("text", { "text-anchor": "middle", y: 4, "font-size": sideOpen ? 13 : 11, fill: this.pal.text2 });
+          st.textContent = label;
+          sg.appendChild(st);
+          this.bindTip(sg, () => sideOpen ? this.simpleTip(UI_TEXT.tipSideCollapse) : this.sideTip(n.id, sideHidden));
+          sg.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (sideOpen) this.expandedNodes.side.delete(n.id);
+            else this.expandedNodes.side.add(n.id);
+            this.render(false);
+          });
+          g.appendChild(sg);
         }
       });
       this.viewport.appendChild(g);
