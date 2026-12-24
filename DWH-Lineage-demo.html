@@ -3189,9 +3189,6 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     getState() {
       return { ...this.state };
     }
-    setSelection(ids) {
-      this.selected = new Set(ids);
-    }
     resize(width, height) {
       this.width = width;
       this.height = height;
@@ -3644,6 +3641,11 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.expandedNodes.up.clear();
       this.expandedNodes.down.clear();
       this.expandedNodes.side.clear();
+    }
+    /** Виділення вузлів ззовні (фільтр вузлів, відновлений зі звіту) — без повідомлення візуалу. */
+    setSelection(ids) {
+      this.selected = new Set(ids);
+      this.applySelectionStyles();
     }
     /** Чи увімкнено «Вибрати ланцюжок» (для узгодження з фільтром, збереженим у звіті). */
     isLineageSelected() {
