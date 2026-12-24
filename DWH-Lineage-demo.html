@@ -1212,6 +1212,17 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
 .dwh-lineage .dl-mcell.dl-mwrite {
   font-weight: 700;
 }
+/* Кнопка теми: лише іконка. */
+.dwh-lineage .dl-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 26px;
+}
+.dwh-lineage .dl-theme-btn svg {
+  display: block;
+}
 /* «Вибрати ланцюжок» передано вибором рядків, хоча поле «ІД зв'язку» підключено: пояснення в підказці кнопки. */
 .dl-btn.dl-warn {
   position: relative;
@@ -1494,8 +1505,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       if (id === focus || allUp.has(id)) n.parents.forEach((p) => {
         if (!level.has(p)) up++;
       });
-      if (id === focus || allDown.has(id)) n.children.forEach((c2) => {
-        if (!level.has(c2)) down++;
+      if (id === focus || allDown.has(id)) n.children.forEach((c) => {
+        if (!level.has(c)) down++;
       });
       if (up) hiddenUp.set(id, up);
       if (down) hiddenDown.set(id, down);
@@ -1586,14 +1597,14 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     return { hits: all.slice(0, limit), total: all.length };
   }
   function countByType(g, ids) {
-    const c2 = { T: 0, V: 0, P: 0, U: 0, total: 0 };
+    const c = { T: 0, V: 0, P: 0, U: 0, total: 0 };
     for (const id of ids) {
       const n = g.nodes.get(id);
       if (!n) continue;
-      c2[n.type]++;
-      c2.total++;
+      c[n.type]++;
+      c.total++;
     }
-    return c2;
+    return c;
   }
   function nodeStats(g, id) {
     const n = g.nodes.get(id);
@@ -1749,10 +1760,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     });
     let safety = null;
     if (opt.maxVisible > 0 && total > opt.maxVisible) {
-      const fits = (c2) => {
+      const fits = (c) => {
         let sum = 0;
         eff.forEach((e) => {
-          sum += Math.min(e, c2);
+          sum += Math.min(e, c);
         });
         return sum <= opt.maxVisible;
       };
@@ -1820,7 +1831,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         const dir = cv > cu ? 1 : cv < cu ? -1 : 0;
         const path = [u];
         if (dir !== 0) {
-          for (let c2 = cu + dir; c2 !== cv; c2 += dir) path.push(ensureDummy(`${dir > 0 ? "F" : "B"}${u}${c2}`, c2));
+          for (let c = cu + dir; c !== cv; c += dir) path.push(ensureDummy(`${dir > 0 ? "F" : "B"}${u}${c}`, c));
         }
         path.push(v);
         vedges.push({ key: edgeKey(u, v), source: u, target: v, path, dir });
@@ -1842,10 +1853,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       }
     }
     const pos = /* @__PURE__ */ new Map();
-    const setOrder = (c2) => columns[c2].forEach((id, i) => pos.set(id, i));
+    const setOrder = (c) => columns[c].forEach((id, i) => pos.set(id, i));
     const focusCol = colIndex.get(0) ?? 0;
     columns.forEach((col) => col.sort((a, b) => a.localeCompare(b)));
-    columns.forEach((_, c2) => setOrder(c2));
+    columns.forEach((_, c) => setOrder(c));
     const median = (id, side) => {
       const ps = Array.from(side.get(id), (m2) => pos.get(m2)).sort((a, b) => a - b);
       if (!ps.length) return -1;
@@ -1855,22 +1866,22 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const left = ps[m - 1] - ps[0], right = ps[ps.length - 1] - ps[m];
       return left + right === 0 ? (ps[m - 1] + ps[m]) / 2 : (ps[m - 1] * right + ps[m] * left) / (left + right);
     };
-    const orderColumn = (c2, side) => {
-      const col = columns[c2];
+    const orderColumn = (c, side) => {
+      const col = columns[c];
       const key = /* @__PURE__ */ new Map();
       col.forEach((id) => {
         const m = median(id, side);
         key.set(id, m < 0 ? pos.get(id) : m);
       });
       col.sort((a, b) => key.get(a) - key.get(b) || pos.get(a) - pos.get(b));
-      setOrder(c2);
+      setOrder(c);
     };
-    const crossBetween = (c2) => {
+    const crossBetween = (c) => {
       const pairs = [];
-      columns[c2].forEach((a) => nbRight.get(a).forEach((b) => pairs.push([pos.get(a), pos.get(b)])));
+      columns[c].forEach((a) => nbRight.get(a).forEach((b) => pairs.push([pos.get(a), pos.get(b)])));
       if (pairs.length < 2) return 0;
       pairs.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-      const n = columns[c2 + 1].length;
+      const n = columns[c + 1].length;
       const tree = new Array(n + 1).fill(0);
       let inv = 0, seen = 0;
       for (const [, b] of pairs) {
@@ -1884,19 +1895,19 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     };
     const totalCross = () => {
       let t = 0;
-      for (let c2 = 0; c2 + 1 < columns.length; c2++) t += crossBetween(c2);
+      for (let c = 0; c + 1 < columns.length; c++) t += crossBetween(c);
       return t;
     };
-    for (let c2 = focusCol + 1; c2 < columns.length; c2++) orderColumn(c2, nbLeft);
-    for (let c2 = focusCol - 1; c2 >= 0; c2--) orderColumn(c2, nbRight);
+    for (let c = focusCol + 1; c < columns.length; c++) orderColumn(c, nbLeft);
+    for (let c = focusCol - 1; c >= 0; c--) orderColumn(c, nbRight);
     const snapshot = () => columns.map((col) => col.slice());
     let best = snapshot();
     let bestCross = totalCross();
     let stale = 0;
     const sweeps = items.size > LARGE_ITEMS ? SWEEPS_LARGE : SWEEPS;
     for (let iter = 0; iter < sweeps && bestCross > 0 && stale < 3; iter++) {
-      if (iter % 2 === 0) for (let c2 = 1; c2 < columns.length; c2++) orderColumn(c2, nbLeft);
-      else for (let c2 = columns.length - 2; c2 >= 0; c2--) orderColumn(c2, nbRight);
+      if (iter % 2 === 0) for (let c = 1; c < columns.length; c++) orderColumn(c, nbLeft);
+      else for (let c = columns.length - 2; c >= 0; c--) orderColumn(c, nbRight);
       const cr = totalCross();
       if (cr < bestCross) {
         best = snapshot();
@@ -1904,9 +1915,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         stale = 0;
       } else stale++;
     }
-    best.forEach((col, c2) => {
-      columns[c2] = col;
-      setOrder(c2);
+    best.forEach((col, c) => {
+      columns[c] = col;
+      setOrder(c);
     });
     if (items.size <= TRANSPOSE_LIMIT && bestCross > 0) {
       const pairCross = (u, v) => {
@@ -1921,7 +1932,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       let improved = true;
       for (let round = 0; round < 6 && improved; round++) {
         improved = false;
-        columns.forEach((col, c2) => {
+        columns.forEach((col, c) => {
           for (let i = 0; i + 1 < col.length; i++) {
             const u = col[i], v = col[i + 1];
             if (pairCross(v, u) < pairCross(u, v)) {
@@ -1932,7 +1943,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
               improved = true;
             }
           }
-          setOrder(c2);
+          setOrder(c);
         });
       }
     }
@@ -1943,25 +1954,25 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       if (da || db) return LANE_NODE_GAP;
       return opt.rowGap;
     };
-    const colH = (c2) => {
-      const col = columns[c2];
+    const colH = (c) => {
+      const col = columns[c];
       let h = 0;
       col.forEach((id, i) => {
         h += itemH(id) + (i ? gapBetween(col[i - 1], id) : 0);
       });
-      if (hiddenCount.has(levels[c2])) h += PILL_H + opt.rowGap;
+      if (hiddenCount.has(levels[c])) h += PILL_H + opt.rowGap;
       return h;
     };
-    const maxH = Math.max(opt.nodeHeight, ...columns.map((_, c2) => colH(c2)));
+    const maxH = Math.max(opt.nodeHeight, ...columns.map((_, c) => colH(c)));
     const nodes = /* @__PURE__ */ new Map();
     const dummyY = /* @__PURE__ */ new Map();
     const pills = [];
     const headers = [];
-    const colX = (c2) => c2 * (opt.nodeWidth + opt.columnGap);
-    columns.forEach((col, c2) => {
-      const lv = levels[c2];
-      const x = colX(c2);
-      let y = HEADER_H + (maxH - colH(c2)) / 2;
+    const colX = (c) => c * (opt.nodeWidth + opt.columnGap);
+    columns.forEach((col, c) => {
+      const lv = levels[c];
+      const x = colX(c);
+      let y = HEADER_H + (maxH - colH(c)) / 2;
       col.forEach((id, i) => {
         if (i) y += gapBetween(col[i - 1], id);
         if (items.get(id).dummy) dummyY.set(id, y);
@@ -2028,10 +2039,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       pts.push([e.dir > 0 ? u.x + opt.nodeWidth : u.x, s.port]);
       for (let i = 1; i < e.path.length - 1; i++) {
         const d = e.path[i];
-        const c2 = items.get(d).col;
+        const c = items.get(d).col;
         const y = dummyY.get(d);
-        const enter = e.dir > 0 ? colX(c2) : colX(c2) + opt.nodeWidth;
-        const exit = e.dir > 0 ? colX(c2) + opt.nodeWidth : colX(c2);
+        const enter = e.dir > 0 ? colX(c) : colX(c) + opt.nodeWidth;
+        const exit = e.dir > 0 ? colX(c) + opt.nodeWidth : colX(c);
         straight.push(false);
         pts.push([enter, y]);
         straight.push(true);
@@ -2394,12 +2405,12 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       if (this.showModified) cols.push(["modified", TABLE_TEXT.colModified]);
       cols.push([null, TABLE_TEXT.colDegree]);
       cols.forEach(([key, label]) => {
-        const c2 = el("div", "dl-lcell", label);
-        if (key === "size") c2.classList.add("dl-lnum");
+        const c = el("div", "dl-lcell", label);
+        if (key === "size") c.classList.add("dl-lnum");
         if (key) {
-          c2.classList.add("dl-sortable");
-          c2.setAttribute("data-key", key);
-          c2.addEventListener("click", () => {
+          c.classList.add("dl-sortable");
+          c.setAttribute("data-key", key);
+          c.addEventListener("click", () => {
             if (this.sortKey === key) this.sortDir = this.sortDir === 1 ? -1 : 1;
             else {
               this.sortKey = key;
@@ -2408,7 +2419,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
             this.refresh();
           });
         }
-        this.head.appendChild(c2);
+        this.head.appendChild(c);
       });
     }
     /** Повторно застосовує фільтр і сортування (наприклад, після зміни фільтра типів). */
@@ -2442,10 +2453,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const total = this.totals;
       const shown = filtered.length === this.all.length ? total : impactCounts(filtered);
       this.countEl.textContent = TABLE_TEXT.count(shown.objects, total.objects, shown.links, total.links);
-      this.head.querySelectorAll(".dl-sortable").forEach((c2) => {
-        const on = c2.getAttribute("data-key") === this.sortKey;
-        c2.classList.toggle("dl-sorted", on);
-        c2.setAttribute("data-dir", on ? this.sortDir === 1 ? "\u25B2" : "\u25BC" : "");
+      this.head.querySelectorAll(".dl-sortable").forEach((c) => {
+        const on = c.getAttribute("data-key") === this.sortKey;
+        c.classList.toggle("dl-sorted", on);
+        c.setAttribute("data-dir", on ? this.sortDir === 1 ? "\u25B2" : "\u25BC" : "");
       });
       this.spacer.style.height = this.entries.length * ROW_H + "px";
       this.renderWindow();
@@ -2517,14 +2528,14 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       }
       row.appendChild(link);
       if (this.showSize) {
-        const c2 = el("div", "dl-lcell dl-lnum", r.sizeMb !== void 0 ? fmtSize(r.sizeMb) : "");
-        if (r.sizeMb !== void 0) c2.title = `${fmtInt(r.sizeMb)} \u041C\u0411`;
-        row.appendChild(c2);
+        const c = el("div", "dl-lcell dl-lnum", r.sizeMb !== void 0 ? fmtSize(r.sizeMb) : "");
+        if (r.sizeMb !== void 0) c.title = `${fmtInt(r.sizeMb)} \u041C\u0411`;
+        row.appendChild(c);
       }
       if (this.showModified) {
-        const c2 = el("div", "dl-lcell dl-lmuted", r.modified !== void 0 ? fmtDate(r.modified) : "");
-        if (r.modified !== void 0) c2.title = fmtAgo(r.modified);
-        row.appendChild(c2);
+        const c = el("div", "dl-lcell dl-lmuted", r.modified !== void 0 ? fmtDate(r.modified) : "");
+        if (r.modified !== void 0) c.title = fmtAgo(r.modified);
+        row.appendChild(c);
       }
       row.appendChild(el("div", "dl-lcell dl-lmuted dl-ldeg", `\u2191${r.directUp} \u2193${r.directDown}`));
       row.title = TABLE_TEXT.rowHint;
@@ -2728,8 +2739,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       writeTint: 0.3
     }
   };
-  function resolveColors(theme2, explicit) {
-    const out = { ...THEME_COLORS[theme2] };
+  function resolveColors(theme, explicit) {
+    const out = { ...THEME_COLORS[theme] };
     for (const p of COLOR_PROPS) {
       const v = explicit[p];
       if (typeof v === "string" && v) out[p] = v;
@@ -2740,14 +2751,14 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec((hex || "").trim());
     if (!m) return null;
     let h = m[1];
-    if (h.length === 3) h = h.split("").map((c2) => c2 + c2).join("");
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
     const n = parseInt(h, 16);
     return [n >> 16 & 255, n >> 8 & 255, n & 255];
   }
   function luminance(hex) {
-    const c2 = rgb(hex);
-    if (!c2) return 0;
-    const [r, g, b] = c2.map((v) => {
+    const c = rgb(hex);
+    if (!c) return 0;
+    const [r, g, b] = c.map((v) => {
       const s = v / 255;
       return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
     });
@@ -2808,6 +2819,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     deletedFocusTitle: (id) => `\u041E\u0431'\u0454\u043A\u0442 \xAB${id}\xBB \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E \u044F\u043A \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0438\u0439`,
     deletedFocusBody: "\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0437\u0430\u0440\u0430\u0437 \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E. \u0423\u0432\u0456\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456\xBB \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0456 \u0456\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u0456\u0432, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0439\u043E\u0433\u043E \u043B\u0430\u043D\u0446\u044E\u0436\u043E\u043A, \u0430\u0431\u043E \u043E\u0431\u0435\u0440\u0456\u0442\u044C \u0456\u043D\u0448\u0438\u0439 \u043E\u0431'\u0454\u043A\u0442.",
     deletedBtn: "\u0412\u0438\u0434\u0430\u043B\u0435\u043D\u0456",
+    themeToDark: "\u0422\u0435\u043C\u043D\u0430 \u0442\u0435\u043C\u0430",
+    themeToLight: "\u0421\u0432\u0456\u0442\u043B\u0430 \u0442\u0435\u043C\u0430",
+    themeHint: "\u0422\u0435\u043C\u0430 \u0437\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u0437\u0430\u0434\u0430\u0454\u0442\u044C\u0441\u044F \u0432 \u043F\u0430\u043D\u0435\u043B\u0456 \u0444\u043E\u0440\u043C\u0430\u0442\u0443\u0432\u0430\u043D\u043D\u044F: \xAB\u041A\u043E\u043B\u044C\u043E\u0440\u0438 \u2192 \u0422\u0435\u043C\u0430\xBB",
     deletedHint: (n, e) => `\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438 (${n}) \u0456 \u0457\u0445\u043D\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 (${e}). \u0417\u0430 \u0437\u0430\u043C\u043E\u0432\u0447\u0443\u0432\u0430\u043D\u043D\u044F\u043C \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E`,
     tipDeleted: "\u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E",
     tipDeletedEdge: "\u0417\u0432'\u044F\u0437\u043A\u0443 \u0432\u0436\u0435 \u043D\u0435\u043C\u0430\u0454: \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u043E Source \u0430\u0431\u043E Target",
@@ -2873,7 +2887,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     collapse: "\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438",
     collapseOver: (n) => `\u0437\u0433\u043E\u0440\u043D\u0443\u0442\u0438 \xB7 +${n} \u043F\u043E\u043D\u0430\u0434 \u043B\u0456\u043C\u0456\u0442`,
     safety: (shown, total, per) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${shown} \u0437 ${total} \u043E\u0431'\u0454\u043A\u0442\u0456\u0432: \u0443\u0432\u0456\u043C\u043A\u043D\u0435\u043D\u043E \u0437\u0430\u043F\u043E\u0431\u0456\u0436\u043D\u0438\u043A (\u0434\u043E ${per} \u0443 \u043A\u043E\u043B\u043E\u043D\u0446\u0456). \u0417\u043C\u0435\u043D\u0448\u0456\u0442\u044C \u0433\u043B\u0438\u0431\u0438\u043D\u0443 \u0430\u0431\u043E \u0437\u043C\u0456\u043D\u0456\u0442\u044C \xAB\u041C\u0430\u043A\u0441. \u0432\u0443\u0437\u043B\u0456\u0432 \u043D\u0430 \u0435\u043A\u0440\u0430\u043D\u0456\xBB \u0432 \u043D\u0430\u043B\u0430\u0448\u0442\u0443\u0432\u0430\u043D\u043D\u044F\u0445.`,
-    empty: "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u043E\u043B\u044F Source, Target \u0456 LineageType",
+    empty: "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u043E\u043B\u044F Source, Target, LineageType \u0456 \xAB\u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0443\xBB",
     notFound: "\u041D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u0437\u043D\u0430\u0439\u0434\u0435\u043D\u043E",
     objects: "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432",
     statsHint: (up, down) => `\u0423\u0441\u044C\u043E\u0433\u043E \u0432 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443 \u0431\u0435\u0437 \u043E\u0431\u043C\u0435\u0436\u0435\u043D\u043D\u044F \u0433\u043B\u0438\u0431\u0438\u043D\u0438: ${up} ${plural3(up, "\u0434\u0436\u0435\u0440\u0435\u043B\u043E", "\u0434\u0436\u0435\u0440\u0435\u043B\u0430", "\u0434\u0436\u0435\u0440\u0435\u043B")} \u0456 ${down} ${plural3(down, "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0439", "\u0437\u0430\u043B\u0435\u0436\u043D\u0456", "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445")}`,
@@ -2918,7 +2932,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     return d;
   }
   var LineageRenderer = class {
-    constructor(root2, settings, cb) {
+    constructor(root2, settings2, cb) {
       __publicField(this, "root");
       __publicField(this, "cb");
       __publicField(this, "graph", null);
@@ -2965,6 +2979,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       __publicField(this, "viewBtns", /* @__PURE__ */ new Map());
       __publicField(this, "fitBtn");
       __publicField(this, "selLinBtn");
+      __publicField(this, "themeBtn");
       __publicField(this, "lineageSelected", false);
       __publicField(this, "lineageSig", "");
       __publicField(this, "lineageNote", null);
@@ -3002,11 +3017,11 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       /** Кольори, які SVG і табличні вигляди беруть з теми. */
       __publicField(this, "pal", THEME_PALETTE.light);
       this.root = root2;
-      this.settings = settings;
+      this.settings = settings2;
       this.cb = cb;
       this.measureCtx = document.createElement("canvas").getContext("2d");
       this.buildDom();
-      this.setSettings(settings);
+      this.setSettings(settings2);
     }
     // ---------- публічний API ----------
     setGraph(graph) {
@@ -3039,15 +3054,47 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     }
     setSettings(s) {
       this.settings = s;
-      const theme2 = s.theme === "dark" ? "dark" : "light";
-      this.pal = THEME_PALETTE[theme2];
-      this.root.classList.toggle("dl-dark", theme2 === "dark");
+      const theme = s.theme === "dark" ? "dark" : "light";
+      this.pal = THEME_PALETTE[theme];
+      this.root.classList.toggle("dl-dark", theme === "dark");
+      this.drawThemeButton(theme);
+      if (s.showSelectLineage === false && this.lineageSelected) this.setLineageSelected(false);
+      if (this.selLinBtn) this.updateToolbar();
       this.typeChips.forEach((chip, t) => {
         const on = this.typeFilter.has(t);
         chip.style.background = on ? s.colors[t] : "";
         chip.style.borderColor = s.colors[t];
         chip.style.color = on ? readableOn(s.colors[t]) : s.colors[t];
       });
+    }
+    /** Іконка й підказка кнопки теми; без колбека onThemeChange кнопку сховано. */
+    drawThemeButton(theme) {
+      const b = this.themeBtn;
+      if (!b) return;
+      b.style.display = this.cb.onThemeChange ? "" : "none";
+      const label = theme === "dark" ? UI_TEXT.themeToLight : UI_TEXT.themeToDark;
+      b.title = label + ". " + UI_TEXT.themeHint;
+      b.setAttribute("aria-label", label);
+      while (b.firstChild) b.removeChild(b.firstChild);
+      const icon = svg("svg", { width: 14, height: 14, viewBox: "0 0 16 16", "aria-hidden": "true" });
+      if (theme === "dark") {
+        icon.appendChild(svg("circle", { cx: 8, cy: 8, r: 3.2, fill: "currentColor" }));
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4;
+          icon.appendChild(svg("line", {
+            x1: 8 + Math.cos(a) * 5,
+            y1: 8 + Math.sin(a) * 5,
+            x2: 8 + Math.cos(a) * 7,
+            y2: 8 + Math.sin(a) * 7,
+            stroke: "currentColor",
+            "stroke-width": 1.5,
+            "stroke-linecap": "round"
+          }));
+        }
+      } else {
+        icon.appendChild(svg("path", { d: "M10.8 1.6A6.6 6.6 0 1 0 14.4 10.3 5.4 5.4 0 0 1 10.8 1.6Z", fill: "currentColor" }));
+      }
+      b.appendChild(icon);
     }
     /** Обирає активний граф за режимом. Підграф наповнення рахується один раз на набір даних. */
     applyMode() {
@@ -3285,6 +3332,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       });
       this.fitBtn = el2("button", "dl-btn", UI_TEXT.fit);
       this.fitBtn.addEventListener("click", () => this.fit());
+      this.themeBtn = el2("button", "dl-btn dl-theme-btn");
+      this.themeBtn.addEventListener("click", () => {
+        if (this.cb.onThemeChange) this.cb.onThemeChange(this.settings.theme === "dark" ? "light" : "dark");
+      });
       this.selLinBtn = el2("button", "dl-btn dl-toggle", UI_TEXT.selectLineage);
       this.selLinBtn.title = UI_TEXT.selectLineageHint;
       this.selLinBtn.addEventListener("click", () => {
@@ -3343,7 +3394,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       document.addEventListener("mousedown", (e) => {
         if (this.schemaPanel.style.display === "block" && !schemaWrap.contains(e.target)) this.toggleSchemaPanel(false);
       });
-      this.toolbar.append(seg, searchWrap, typeWrap, schemaWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.delBtn, this.selLinBtn, this.fitBtn, this.stats);
+      this.toolbar.append(seg, searchWrap, typeWrap, schemaWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.delBtn, this.selLinBtn, this.fitBtn, this.themeBtn, this.stats);
       const canvasWrap = el2("div", "dl-canvas");
       this.canvasEl = canvasWrap;
       this.svgEl = svg("svg", { width: "100%", height: "100%" });
@@ -3451,7 +3502,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       if (this.zoomBox) this.zoomBox.style.display = st.view === "graph" && lin ? "flex" : "none";
       this.selLinBtn.classList.toggle("dl-on", this.lineageSelected);
       this.selLinBtn.setAttribute("aria-pressed", String(this.lineageSelected));
-      this.selLinBtn.style.display = this.cb.onSelectLineage ? "" : "none";
+      this.selLinBtn.style.display = this.cb.onSelectLineage && this.settings.showSelectLineage !== false ? "" : "none";
       const note = this.lineageSelected ? this.lineageNote : null;
       this.selLinBtn.classList.toggle("dl-warn", !!note && this.lineageWarn);
       this.selLinBtn.title = note ? UI_TEXT.selectLineageHint + "\n\n" + note : UI_TEXT.selectLineageHint;
@@ -4009,18 +4060,18 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       return b;
     }
     /** Рядок «прямі 5 · 3 T · 1 V · 1 P». */
-    countRow(label, c2, extra) {
+    countRow(label, c, extra) {
       const row = el2("div", "dl-tip-row");
-      row.append(el2("span", "dl-tip-rowlabel", label), el2("span", "dl-tip-total", String(c2.total)));
+      row.append(el2("span", "dl-tip-rowlabel", label), el2("span", "dl-tip-total", String(c.total)));
       const chips = el2("span", "dl-tip-chips");
-      if (!c2.total) {
+      if (!c.total) {
         chips.appendChild(el2("span", "dl-tip-muted", UI_TEXT.tipNone));
       } else {
         ["T", "V", "P", "U"].forEach((t) => {
-          if (!c2[t]) return;
+          if (!c[t]) return;
           const chip = el2("span", "dl-tip-chip");
           chip.title = UI_TEXT.typePlural[t];
-          chip.append(this.badge(t, "dl-type-badge dl-badge-sm"), el2("span", void 0, String(c2[t])));
+          chip.append(this.badge(t, "dl-type-badge dl-badge-sm"), el2("span", void 0, String(c[t])));
           chips.appendChild(chip);
         });
       }
@@ -4071,9 +4122,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         const e = this.graph.edges.get(edgeKey(p, n.id));
         if (e && e.kind === "write") writers.push([p, e.ops, e.modified]);
       });
-      n.children.forEach((c2) => {
-        const e = this.graph.edges.get(edgeKey(n.id, c2));
-        if (e && e.kind === "write") written.push([c2, e.ops, e.modified]);
+      n.children.forEach((c) => {
+        const e = this.graph.edges.get(edgeKey(n.id, c));
+        if (e && e.kind === "write") written.push([c, e.ops, e.modified]);
       });
       const byDate = (a, b) => (b[2] ?? -Infinity) - (a[2] ?? -Infinity) || a[0].localeCompare(b[0]);
       writers.sort(byDate);
@@ -4186,9 +4237,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     }
     /** Розшифровка LineageType: «TP — таблиця → процедура». */
     lineageText(code) {
-      return code.split(",").map((c2) => {
-        const a = UI_TEXT.eLetters[c2[0]], b = UI_TEXT.eLetters[c2[1]];
-        return a && b ? `${c2} \u2014 ${a} \u2192 ${b}` : c2;
+      return code.split(",").map((c) => {
+        const a = UI_TEXT.eLetters[c[0]], b = UI_TEXT.eLetters[c[1]];
+        return a && b ? `${c} \u2014 ${a} \u2192 ${b}` : c;
       }).join("; ");
     }
     edgeTip(e) {
@@ -4219,21 +4270,21 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const ops = e.ops;
       OP_ORDER.forEach(([bit, short]) => {
         if (!(ops & bit)) return;
-        const c2 = el2("span", "dl-etip-op");
+        const c = el2("span", "dl-etip-op");
         const col = bit === OP.S ? this.settings.colors.read : bit === OP.C ? this.settings.colors.call : this.settings.colors.modify;
-        c2.style.borderColor = col;
+        c.style.borderColor = col;
         const code = el2("b", void 0, short);
         code.style.color = col;
-        c2.append(code, el2("span", void 0, UI_TEXT.eOpWord[short]));
-        chips.appendChild(c2);
+        c.append(code, el2("span", void 0, UI_TEXT.eOpWord[short]));
+        chips.appendChild(c);
       });
       if (e.kind === "write" && !(ops & WRITE_OPS)) {
-        const c2 = el2("span", "dl-etip-op");
-        c2.style.borderColor = this.settings.colors.modify;
+        const c = el2("span", "dl-etip-op");
+        c.style.borderColor = this.settings.colors.modify;
         const code = el2("b", void 0, "M");
         code.style.color = this.settings.colors.modify;
-        c2.append(code, el2("span", void 0, UI_TEXT.eOpsWriteNoFlags));
-        chips.appendChild(c2);
+        c.append(code, el2("span", void 0, UI_TEXT.eOpsWriteNoFlags));
+        chips.appendChild(c);
       }
       if (chips.childNodes.length) opsSec.appendChild(chips);
       else opsSec.appendChild(el2("div", "dl-tip-muted", UI_TEXT.eOpsNone));
@@ -4253,7 +4304,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         lt.append(el2("span", "dl-tip-rowlabel", "LineageType"), el2("span", void 0, this.lineageText(e.lineageType)));
         data.appendChild(lt);
       }
-      const flippedCode = e.kind === "write" && src.type === "P" && tgt.type !== "P" ? e.lineageType.split(",").find((c2) => c2[1] === "P" && c2[0] !== "P") : void 0;
+      const flippedCode = e.kind === "write" && src.type === "P" && tgt.type !== "P" ? e.lineageType.split(",").find((c) => c[1] === "P" && c[0] !== "P") : void 0;
       if (flippedCode) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eFlipped(tgt.id, src.id, flippedCode)));
       if (alsoRead) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eAlsoReads));
       if (e.kind === "call" && this.graph.callsReversed) data.appendChild(el2("div", "dl-tip-note", UI_TEXT.eCallsReversed));
@@ -4280,7 +4331,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     }
     drawNodes() {
       const s = this.settings;
-      const c2 = s.colors;
+      const c = s.colors;
       const W = s.nodeWidth, H = s.nodeHeight;
       const g = svg("g", { class: "dl-nodes" });
       const badgeW = 22;
@@ -4288,7 +4339,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.layout.nodes.forEach((p) => {
         const n = this.graph.nodes.get(p.id);
         const isFocus = p.level === 0;
-        const color = c2[n.type];
+        const color = c[n.type];
         const rx = n.type === "V" ? 10 : 3;
         const ng = svg("g", { class: "dl-node", transform: `translate(${p.x},${p.y})`, "data-id": n.id });
         this.nodeEls.set(n.id, ng);
@@ -4302,7 +4353,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
           height: H,
           rx,
           fill: "none",
-          stroke: isFocus ? c2.focus : color,
+          stroke: isFocus ? c.focus : color,
           "stroke-width": isFocus ? 2.5 : 1
         }));
         ng.appendChild(svg("rect", { x: 4, y: (H - 18) / 2, width: badgeW - 4, height: 18, rx: 3, fill: color }));
@@ -4547,40 +4598,47 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
   };
 
   // demo/demo.ts
-  var theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
-  var c = resolveColors(theme, {});
-  if (theme === "dark") document.documentElement.classList.add("dl-page-dark");
+  var startTheme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+  function settings(theme) {
+    const c = resolveColors(theme, {});
+    document.documentElement.classList.toggle("dl-page-dark", theme === "dark");
+    return {
+      theme,
+      colors: {
+        T: c.table,
+        V: c.view,
+        P: c.procedure,
+        U: c.unknown,
+        focus: c.focusColor,
+        read: c.readEdge,
+        dep: c.depEdge,
+        call: c.callEdge,
+        modify: c.modifyEdge
+      },
+      nodeWidth: 190,
+      nodeHeight: 40,
+      columnGap: 70,
+      rowGap: 12,
+      maxPerColumn: 8,
+      maxVisible: 2e3,
+      fontSize: 12,
+      showSchema: true,
+      showOpLabels: true,
+      showLegend: true,
+      zoomSpeed: 25e-4,
+      showSize: true
+    };
+  }
   var rows = demoRows;
   var root = document.getElementById("app");
-  var renderer = new LineageRenderer(root, {
-    theme,
-    colors: {
-      T: c.table,
-      V: c.view,
-      P: c.procedure,
-      U: c.unknown,
-      focus: c.focusColor,
-      read: c.readEdge,
-      dep: c.depEdge,
-      call: c.callEdge,
-      modify: c.modifyEdge
-    },
-    nodeWidth: 190,
-    nodeHeight: 40,
-    columnGap: 70,
-    rowGap: 12,
-    maxPerColumn: 8,
-    maxVisible: 2e3,
-    fontSize: 12,
-    showSchema: true,
-    showOpLabels: true,
-    showLegend: true,
-    zoomSpeed: 25e-4,
-    showSize: true
-  }, {
+  var renderer = new LineageRenderer(root, settings(startTheme), {
     onStateChange: () => void 0,
     onSelect: () => void 0,
-    onSelectLineage: () => void 0
+    onSelectLineage: () => void 0,
+    onThemeChange: (theme) => {
+      renderer.setSettings(settings(theme));
+      renderer.render(false);
+    }
   });
   renderer.setGraph(buildGraph(rows));
   renderer.setState({ up: 2, down: 2, allLevels: false });
