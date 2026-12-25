@@ -1887,7 +1887,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
           if (opt.prefer && opt.prefer(id)) sc += 1e9;
           return sc + n.parents.size + n.children.size;
         };
-        const byScore = (a, b) => score(b) - score(a) || a.localeCompare(b);
+        const weight = /* @__PURE__ */ new Map();
+        for (const id of ids) weight.set(id, score(id));
+        const byScore = (a, b) => weight.get(b) - weight.get(a) || a.localeCompare(b);
         const byRecency = (a, b) => added.get(b) - added.get(a) || byScore(a, b);
         let keep;
         if (!added.size) {
@@ -2916,6 +2918,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
 
   // src/delay.ts
   var CLICK_DELAY_MS = 250;
+  var SEARCH_DELAY_MS = 150;
   var defaultTimer = {
     set: (fn, ms) => setTimeout(fn, ms),
     clear: (h) => clearTimeout(h)
@@ -3189,11 +3192,17 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         order: /* @__PURE__ */ new Map()
       });
       __publicField(this, "expandCounter", 0);
+      /** Номер графа: зростає з кожним новим об'єктом графа в setGraph (для drawKey). */
+      __publicField(this, "graphSeq", 0);
+      /** Ключ останнього успішного малювання (null — ще не малювали або малювання впало). */
+      __publicField(this, "lastDrawKey", null);
       /** Фокус зі звіту, якого немає в поточних даних (для повідомлення). */
       __publicField(this, "missingFocus", null);
       __publicField(this, "selected", /* @__PURE__ */ new Set());
       /** Одиночний клік по об'єкту чекає CLICK_DELAY_MS: подвійний клік його скасовує (граф, список, матриця). */
       __publicField(this, "clicks", new ClickGate((id, multi) => this.toggleSelect(id, multi), (id) => this.focusByDoubleClick(id)));
+      /** Пошук виконується через SEARCH_DELAY_MS після останньої літери, а не на кожну. */
+      __publicField(this, "searchDelay", new DelayedAction(SEARCH_DELAY_MS));
       __publicField(this, "lin", null);
       __publicField(this, "layout", null);
       __publicField(this, "uid", Array.from(window.crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16)).join(""));
@@ -3271,6 +3280,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     // ---------- публічний API ----------
     setGraph(graph) {
       if (graph !== this.baseGraph) {
+        this.graphSeq++;
         this.clicks.cancel();
         this.baseGraph = graph;
         this.fillGraph = null;
@@ -3393,7 +3403,44 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.root.style.width = width + "px";
       this.root.style.height = height + "px";
     }
+    /**
+     * Усе, що впливає на картинку: граф (новий об'єкт — нові дані), увесь ViewState зі схемами,
+     * налаштування вигляду з кольорами й темою, розмір, розгорнуті вузли й колонки, фільтр типів.
+     * Виділення, стан кнопки «Вибрати ланцюжок» і фільтр сюди не входять: їх оновлюють окремо.
+     */
+    drawKey() {
+      const e = this.expandedNodes;
+      return JSON.stringify([
+        this.graphSeq,
+        this.state,
+        this.settings,
+        this.width,
+        this.height,
+        Array.from(e.up),
+        Array.from(e.down),
+        Array.from(e.side),
+        Array.from(e.order.entries()),
+        Array.from(this.expandedLevels),
+        Array.from(this.typeFilter)
+      ]);
+    }
+    /**
+     * Намалювати, лише якщо з останнього малювання щось змінилося. Для visual.ts: Power BI після
+     * persistProperties повертає той самий стан, і малювати його вдруге (та ще й з fit) не треба.
+     * Нічого не змінилося — не малює й не чіпає масштаб. Повертає, чи малював.
+     */
+    renderIfChanged(fit = true) {
+      if (this.lastDrawKey !== null && this.drawKey() === this.lastDrawKey) return false;
+      this.render(fit);
+      return true;
+    }
+    /** Малює завжди (довідка й внутрішні дії рендера). Після помилки наступний renderIfChanged малює знову. */
     render(fit = true) {
+      this.lastDrawKey = null;
+      this.renderNow(fit);
+      this.lastDrawKey = this.drawKey();
+    }
+    renderNow(fit) {
       this.clearSvg();
       if (this.state.modificationsOnly && this.state.modsWithSources) this.applyMode();
       const g = this.graph;
@@ -3505,12 +3552,16 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.searchInput.setAttribute("aria-label", UI_TEXT.search);
       this.searchList = el2("div", "dl-search-list");
       searchWrap.append(this.searchInput, this.searchList);
-      this.searchInput.addEventListener("input", () => this.updateSearch());
+      this.searchInput.addEventListener("input", () => {
+        if (this.searchInput.value.trim()) this.searchDelay.schedule(() => this.updateSearch());
+        else this.searchNow();
+      });
       this.searchInput.addEventListener("focus", () => {
         this.searchInput.select();
-        if (this.isTypedQuery() || !this.allTypes() || this.state.schemas.length) this.updateSearch();
+        if (this.isTypedQuery() || !this.allTypes() || this.state.schemas.length) this.searchNow();
       });
       this.searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") this.searchDelay.flush();
         const items = this.searchList.querySelectorAll(".dl-search-item");
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
@@ -3522,11 +3573,13 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
           const pick = items[this.activeHit >= 0 ? this.activeHit : 0];
           if (pick) pick.click();
         } else if (e.key === "Escape") {
+          this.searchDelay.cancel();
           this.syncSearchInput(true);
           this.searchInput.blur();
         }
       });
       this.searchInput.addEventListener("blur", () => setTimeout(() => {
+        this.searchDelay.cancel();
         this.hideSearch();
         this.syncSearchInput(true);
       }, 150));
@@ -3929,6 +3982,11 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.lineageWarn = warn;
       this.updateToolbar();
     }
+    /** Передати ланцюжок ще раз, навіть якщо він не змінився (наприклад, у даних змінилися ІД зв'язків). */
+    refreshLineageSelection() {
+      this.lineageSig = "";
+      this.syncLineageSelection();
+    }
     syncLineageSelection() {
       if (!this.lineageSelected || !this.lin || !this.cb.onSelectLineage) return;
       const ids = Array.from(this.lin.level.keys());
@@ -4024,8 +4082,13 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       else if (this.state.view === "matrix") this.renderTables();
       if (this.state.view === "graph") {
         this.searchInput.focus();
-        this.updateSearch();
+        this.searchNow();
       }
+    }
+    /** Пошук одразу, без паузи (порожнє поле, T / V / P, клік у поле); відкладений скасовується. */
+    searchNow() {
+      this.searchDelay.cancel();
+      this.updateSearch();
     }
     updateSearch() {
       while (this.searchList.firstChild) this.searchList.removeChild(this.searchList.firstChild);
@@ -4061,6 +4124,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         if (n.id === this.state.focus) item.classList.add("dl-current");
         item.addEventListener("mousedown", (e) => e.preventDefault());
         item.addEventListener("click", () => {
+          this.searchDelay.cancel();
           this.hideSearch();
           this.changeFocus(n.id);
           this.syncSearchInput(true);
