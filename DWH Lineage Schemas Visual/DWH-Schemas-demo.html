@@ -230,134 +230,100 @@ h1{font-size:17px;margin:0 0 4px} .muted{color:#605E5C}
   text-align: right;
   color: var(--ds-muted);
 }
-svg.ds-flow {
+.ds-select {
+  font: inherit;
+  color: var(--ds-fg);
+  background: var(--ds-btn);
+  border: 1px solid var(--ds-line);
+  border-radius: 4px;
+  padding: 3px 4px;
+  max-width: 240px;
+}
+svg.ds-graph {
   display: block;
+  cursor: grab;
 }
-svg.ds-flow text {
-  fill: var(--ds-fg);
+svg.ds-graph:active {
+  cursor: grabbing;
 }
-.ds-lbl-small {
-  font-size: 10.5px;
-  fill: var(--ds-muted) !important;
-}
-.ds-lbl-note {
-  font-size: 10.5px;
-  fill: var(--ds-muted) !important;
-}
-.ds-lbl-sch {
-  font-size: 12px;
-  font-weight: 600;
-}
-.ds-band {
+.ds-g-lines {
   fill: none;
-  opacity: 0.3;
+  stroke: var(--ds-muted);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.ds-g-lines.dim {
+  opacity: 0.25;
+}
+.ds-g-hot {
+  fill: none;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.ds-g-node {
+  stroke: var(--ds-box);
+  stroke-width: 1;
   cursor: pointer;
   transition: opacity 0.12s;
 }
-.ds-band:hover,
-.ds-band.on {
-  opacity: 0.7;
+.lit .ds-g-node {
+  opacity: 0.18;
 }
-.ds-band.dim {
-  opacity: 0.06;
+.lit .ds-g-node.on {
+  opacity: 1;
 }
-.ds-box {
-  fill: var(--ds-box);
-  stroke: var(--ds-line);
+.ds-g-node.sel {
+  stroke: var(--ds-fg);
+  stroke-width: 2.5;
 }
-.ds-sch {
-  cursor: pointer;
-  outline: none;
-}
-.ds-sch:hover .ds-box,
-.ds-sch:focus-visible .ds-box {
-  stroke: var(--ds-hl);
-}
-.ds-sch.sel .ds-box,
-.ds-sch.pair .ds-box {
-  stroke: var(--ds-hl);
-  stroke-width: 2;
+.ds-g-note {
+  height: 20px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  color: var(--ds-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ds-html {
-  padding: 8px;
-}
-.ds-note {
-  color: var(--ds-muted);
-  font-size: 11px;
-  margin-top: 8px;
-}
-.ds-mx {
-  border-collapse: collapse;
-  font-size: 11px;
-}
-.ds-mx td {
-  min-width: 40px;
-  height: 24px;
-  text-align: center;
-  border: 1px solid var(--ds-line);
-  cursor: default;
-}
-.ds-mx td.strong {
-  color: #FFFFFF;
-}
-.ds-mx td.diag {
-  font-style: italic;
-  color: var(--ds-muted);
-}
-.ds-mx td.sel {
-  outline: 2px solid var(--ds-hl);
-  outline-offset: -2px;
-}
-.ds-mx th {
-  cursor: pointer;
-}
-.ds-mx th.ds-mx-row {
-  text-align: right;
-  padding-right: 8px;
-  white-space: nowrap;
-  font-weight: 600;
-}
-.ds-mx th.ds-mx-col {
-  height: 100px;
-  vertical-align: bottom;
-  padding: 0;
-  font-weight: 600;
-}
-.ds-mx th.ds-mx-col span {
-  display: inline-block;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  white-space: nowrap;
-  padding: 4px 0;
-}
-.ds-mx th.hl {
-  color: var(--ds-hl);
-}
-.ds-mx .ds-corner {
-  font-size: 10px;
-  color: var(--ds-muted);
-  font-weight: 400;
-  vertical-align: bottom;
-  text-align: right;
-  cursor: default;
-}
-.ds-mx .ds-mx-sum {
-  padding: 0 8px;
-  color: var(--ds-muted);
-  text-align: right;
-  font-weight: 600;
-  cursor: default;
+  padding: 0 8px 8px;
 }
 .ds-cards {
   border-collapse: collapse;
   width: 100%;
 }
 .ds-cards th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   text-align: left;
+  white-space: nowrap;
   color: var(--ds-muted);
+  background: var(--ds-panel);
   font-weight: 400;
-  padding: 3px 6px;
+  padding: 5px 6px;
   border-bottom: 1px solid var(--ds-line);
+}
+.ds-cards th.r {
+  text-align: right;
+}
+.ds-cards th button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.ds-cards th button.on {
+  color: var(--ds-fg);
+  font-weight: 600;
+}
+.ds-cards th button:hover {
+  text-decoration: underline;
 }
 .ds-cards td {
   padding: 4px 6px;
@@ -387,8 +353,25 @@ svg.ds-flow text {
   white-space: nowrap;
 }
 .ds-c-bar {
-  width: 24%;
-  min-width: 90px;
+  width: 26%;
+  min-width: 130px;
+}
+.ds-c-tot,
+.ds-half {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ds-c-tot b,
+.ds-half b {
+  font-weight: 400;
+  min-width: 34px;
+  text-align: right;
+}
+.ds-c-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
 }
 .ds-stack {
   display: flex;
@@ -400,36 +383,46 @@ svg.ds-flow text {
   display: block;
   height: 100%;
 }
-.ds-stack2 {
-  display: flex;
-  align-items: center;
-  height: 14px;
+.ds-c-half {
+  width: 13%;
+  min-width: 80px;
 }
-.ds-stack2 i {
-  width: 1px;
-  height: 14px;
-  background: var(--ds-fg);
-  flex: none;
+.ds-c-half.l {
+  border-right: 1px solid var(--ds-muted) !important;
+  padding-right: 0 !important;
 }
-.ds-stack2 b {
-  font-weight: 400;
-  font-size: 10.5px;
-  color: var(--ds-muted);
-  min-width: 30px;
-  padding: 0 3px;
+.ds-c-half.r {
+  padding-left: 0 !important;
 }
 .ds-half {
-  flex: 1;
-  display: flex;
-  align-items: center;
+  font-size: 10.5px;
+  color: var(--ds-muted);
 }
 .ds-half span {
   display: block;
   height: 9px;
   border-radius: 2px;
 }
-.ds-half.l b {
-  text-align: right;
+.ds-half.l .ds-c-track {
+  justify-content: flex-end;
+}
+.ds-half.r b {
+  text-align: left;
+}
+.ds-go {
+  font: inherit;
+  font-size: 11px;
+  color: var(--ds-hl);
+  background: transparent;
+  border: 1px solid var(--ds-line);
+  border-radius: 4px;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+.ds-go:hover,
+.ds-go:focus-visible {
+  border-color: var(--ds-hl);
+  outline: none;
 }
 .ds-tip {
   position: absolute;
@@ -453,14 +446,11 @@ svg.ds-flow text {
   margin-bottom: 2px;
   word-break: break-all;
 }
-.ds-band.back {
-  stroke-dasharray: 6 4;
-}
 </style></head>
 <body>
 <h1>DWH Lineage — Схеми <span class="muted">· демо в імітації Power BI · дані вигадані</span></h1>
 <div class="top">
-  <span class="seg" id="data"><button data-k="real" class="on">Реалістичний (ілюстративний)</button><button data-k="demo">Демо з DWH Lineage</button><button data-k="big">Великий синтетичний, 95 тис.</button></span>
+  <span class="seg" id="data"><button data-k="many" class="on">45 пов'язаних схем</button><button data-k="real">12 схем</button><button data-k="demo">Демо з DWH Lineage</button><button data-k="big">Великий синтетичний, 95 тис.</button></span>
   <label>Ширина візуалу <select id="width"><option value="1200" selected>1200</option><option value="960">960</option><option value="700">700</option></select></label>
   <button id="clear">Зняти фільтр ззовні</button>
   <span id="busy" class="muted" style="display:none">рахую…</span>
@@ -1438,12 +1428,17 @@ svg.ds-flow text {
 
   // src/analysis.ts
   var NO_SCHEMA = "(\u0431\u0435\u0437 \u0441\u0445\u0435\u043C\u0438)";
+  function sortSchemas(list, key) {
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    return list.slice().sort(key === "name" ? byName : (a, b) => b[key] - a[key] || b.total - a.total || byName(a, b));
+  }
   function schemaName(id) {
     return splitName(id).schema || NO_SCHEMA;
   }
   function sameSelection(a, b) {
     if (!a || !b) return a === b;
     if (a.kind === "schema" && b.kind === "schema") return a.name === b.name;
+    if (a.kind === "object" && b.kind === "object") return a.id === b.id;
     if (a.kind === "pair" && b.kind === "pair") return a.from === b.from && a.to === b.to;
     return false;
   }
@@ -1455,6 +1450,7 @@ svg.ds-flow text {
     try {
       const o = JSON.parse(v);
       if (o && o.kind === "schema" && typeof o.name === "string") return { kind: "schema", name: o.name };
+      if (o && o.kind === "object" && typeof o.id === "string") return { kind: "object", id: o.id };
       if (o && o.kind === "pair" && typeof o.from === "string" && typeof o.to === "string") return { kind: "pair", from: o.from, to: o.to };
     } catch {
     }
@@ -1512,20 +1508,16 @@ svg.ds-flow text {
     const st = (name) => {
       let s = sch.get(name);
       if (!s) {
-        s = { name, T: 0, V: 0, P: 0, U: 0, total: 0, internal: 0, out: 0, in: 0, depth: 0, layer: 0, depths: [] };
+        s = { name, T: 0, V: 0, P: 0, U: 0, total: 0, internal: 0, out: 0, in: 0, depth: 0, depths: [] };
         sch.set(name, s);
       }
       return s;
     };
-    const procSchemas = /* @__PURE__ */ new Set();
     g.nodes.forEach((n) => {
-      if (procsAsLinks && n.type === "P") {
-        procSchemas.add(n.schema || NO_SCHEMA);
-        return;
-      }
       const s = st(n.schema || NO_SCHEMA);
       s[n.type]++;
       s.total++;
+      if (procsAsLinks && n.type === "P") return;
       const d = depthOf.get(n.id);
       if (d >= 0) s.depths.push(d);
     });
@@ -1540,7 +1532,7 @@ svg.ds-flow text {
       const k = a + "" + b;
       let l = links2.get(k);
       if (!l) {
-        l = { from: a, to: b, count: 0, direct: 0, viaProc: 0, back: false };
+        l = { from: a, to: b, count: 0, direct: 0, viaProc: 0 };
         links2.set(k, l);
       }
       l.count++;
@@ -1565,57 +1557,20 @@ svg.ds-flow text {
     }
     const schemas = Array.from(sch.values()).map((s) => {
       const { depths: ds, ...rest } = s;
-      return { ...rest, depth: median(ds), layer: 0 };
+      return { ...rest, depth: median(ds) };
     });
     const linkList = Array.from(links2.values());
-    layerSchemas(schemas, linkList);
-    schemas.sort((a, b) => a.layer - b.layer || a.depth - b.depth || b.total - a.total || a.name.localeCompare(b.name));
-    const procOnly = procsAsLinks ? Array.from(procSchemas).filter((s) => !sch.has(s)).sort() : [];
+    const sorted = sortSchemas(schemas, "total");
+    const procOnly = procsAsLinks ? sorted.filter((s) => s.P === s.total).map((s) => s.name).sort() : [];
     return {
       procsAsLinks,
-      schemas,
+      schemas: sorted,
       links: linkList.sort((a, b) => b.count - a.count || a.from.localeCompare(b.from) || a.to.localeCompare(b.to)),
       objects: g.nodes.size,
       edges: g.edges.size,
       procOnly,
       ms: Date.now() - t0
     };
-  }
-  function layerSchemas(schemas, links2) {
-    const by = new Map(schemas.map((s) => [s.name, s]));
-    const count = new Map(links2.map((l) => [l.from + "" + l.to, l.count]));
-    const forward = (l) => {
-      const a = by.get(l.from), b = by.get(l.to);
-      if (a.depth !== b.depth) return a.depth < b.depth;
-      const rev = count.get(l.to + "" + l.from) || 0;
-      return l.count !== rev ? l.count > rev : l.from < l.to;
-    };
-    const out = /* @__PURE__ */ new Map();
-    const indeg = new Map(schemas.map((s) => [s.name, 0]));
-    for (const l of links2) {
-      l.back = !forward(l);
-      if (l.back) continue;
-      if (!out.has(l.from)) out.set(l.from, []);
-      out.get(l.from).push(l);
-      indeg.set(l.to, indeg.get(l.to) + 1);
-    }
-    const depthRank = new Map(Array.from(new Set(schemas.map((s) => s.depth))).sort((a, b) => a - b).map((d, i) => [d, i]));
-    schemas.forEach((s) => {
-      s.layer = depthRank.get(s.depth);
-    });
-    const queue = schemas.filter((s) => !indeg.get(s.name)).map((s) => s.name).sort();
-    const done = /* @__PURE__ */ new Set();
-    for (let h = 0; h < queue.length; h++) {
-      const v = queue[h];
-      done.add(v);
-      for (const l of out.get(v) || []) {
-        const t = by.get(l.to);
-        t.layer = Math.max(t.layer, by.get(v).layer + 1);
-        indeg.set(l.to, indeg.get(l.to) - 1);
-        if (!indeg.get(l.to)) queue.push(l.to);
-      }
-    }
-    for (const l of links2) if (!l.back && (!done.has(l.from) || !done.has(l.to))) l.back = true;
   }
   function pairKey(a, b) {
     return a < b ? a + "" + b : b + "" + a;
@@ -1663,6 +1618,7 @@ svg.ds-flow text {
   }
   function rowPicker(g, sel, procsAsLinks) {
     if (sel.kind === "schema") return (r) => schemaName(r.source) === sel.name || schemaName(r.target) === sel.name;
+    if (sel.kind === "object") return (r) => r.source === sel.id || r.target === sel.id;
     const keys = new Set(pairDetail(g, sel.from, sel.to, procsAsLinks).edges.map(([a, b]) => pairKey(a, b)));
     return (r) => keys.has(pairKey(r.source, r.target));
   }
@@ -1672,38 +1628,46 @@ svg.ds-flow text {
   var Card = FormattingSettingsComponents_exports.SimpleCard;
   var Model2 = FormattingSettingsComponents_exports.Model;
   var VIEW_ITEMS = [
-    { value: "flow", displayName: "\u041F\u043E\u0442\u0456\u043A \u043C\u0456\u0436 \u0441\u0445\u0435\u043C\u0430\u043C\u0438" },
-    { value: "matrix", displayName: "\u041C\u0430\u0442\u0440\u0438\u0446\u044F \u0437\u0432'\u044F\u0437\u043A\u0456\u0432" },
-    { value: "cards", displayName: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C" }
+    { value: "cards", displayName: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C" },
+    { value: "graph", displayName: "\u0413\u0440\u0430\u0444 \u0441\u0445\u0435\u043C\u0438" }
+  ];
+  var SORT_ITEMS = [
+    { value: "total", displayName: "\u0417\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044E \u043E\u0431'\u0454\u043A\u0442\u0456\u0432" },
+    { value: "in", displayName: "\u0417\u0430 \u0437\u0432'\u044F\u0437\u043A\u0430\u043C\u0438 \u0437 \u0456\u043D\u0448\u0438\u0445 \u0441\u0445\u0435\u043C" },
+    { value: "out", displayName: "\u0417\u0430 \u0437\u0432'\u044F\u0437\u043A\u0430\u043C\u0438 \u0432 \u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438" },
+    { value: "name", displayName: "\u0417\u0430 \u043D\u0430\u0437\u0432\u043E\u044E" }
   ];
   var THEME_ITEMS = [
     { value: "light", displayName: "\u0421\u0432\u0456\u0442\u043B\u0430" },
     { value: "dark", displayName: "\u0422\u0435\u043C\u043D\u0430" }
   ];
   var ACCENT = { light: THEME_COLORS.light.procedure, dark: THEME_COLORS.dark.procedure };
-  var MIN_LINKS_MAX = 1e3;
+  var NODES_DEFAULT = 500;
+  var NODES_MIN = 20;
+  var NODES_MAX = 1500;
   var SchemasCard = class extends Card {
     constructor() {
       super(...arguments);
       __publicField(this, "view", new FormattingSettingsComponents_exports.ItemDropdown({ name: "view", displayName: "\u0412\u0438\u0433\u043B\u044F\u0434", items: VIEW_ITEMS, value: VIEW_ITEMS[0] }));
       __publicField(this, "procsAsLinks", new FormattingSettingsComponents_exports.ToggleSwitch({
         name: "procsAsLinks",
-        displayName: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u2014 \u044F\u043A \u0441\u0442\u0440\u0456\u043B\u043A\u0438 \u043C\u0456\u0436 \u0441\u0445\u0435\u043C\u0430\u043C\u0438",
+        displayName: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C: \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u2014 \u044F\u043A \u0441\u0442\u0440\u0456\u043B\u043A\u0438",
         value: true
       }));
-      __publicField(this, "minLinks", new FormattingSettingsComponents_exports.NumUpDown({
-        name: "minLinks",
-        displayName: `\u041C\u0456\u043D. \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 \u0434\u043B\u044F \u0441\u043C\u0443\u0433\u0438 (1\u2013${MIN_LINKS_MAX})`,
-        value: 1,
+      __publicField(this, "sort", new FormattingSettingsComponents_exports.ItemDropdown({ name: "sort", displayName: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C: \u043F\u043E\u0440\u044F\u0434\u043E\u043A", items: SORT_ITEMS, value: SORT_ITEMS[0] }));
+      __publicField(this, "maxNodes", new FormattingSettingsComponents_exports.NumUpDown({
+        name: "maxNodes",
+        displayName: `\u0413\u0440\u0430\u0444 \u0441\u0445\u0435\u043C\u0438: \u043D\u0430\u0439\u0431\u0456\u043B\u044C\u0448\u0435 \u043E\u0431'\u0454\u043A\u0442\u0456\u0432 (${NODES_MIN}\u2013${NODES_MAX})`,
+        value: NODES_DEFAULT,
         options: {
-          minValue: { type: pbi_shim_default.visuals.ValidatorType.Min, value: 1 },
-          maxValue: { type: pbi_shim_default.visuals.ValidatorType.Max, value: MIN_LINKS_MAX }
+          minValue: { type: pbi_shim_default.visuals.ValidatorType.Min, value: NODES_MIN },
+          maxValue: { type: pbi_shim_default.visuals.ValidatorType.Max, value: NODES_MAX }
         }
       }));
       __publicField(this, "showSide", new FormattingSettingsComponents_exports.ToggleSwitch({ name: "showSide", displayName: "\u041F\u0430\u043D\u0435\u043B\u044C \u043F\u043E\u0434\u0440\u043E\u0431\u0438\u0446\u044C \u043F\u0440\u0430\u0432\u043E\u0440\u0443\u0447", value: true }));
       __publicField(this, "name", "schemas");
       __publicField(this, "displayName", "\u0421\u0445\u0435\u043C\u0438");
-      __publicField(this, "slices", [this.view, this.procsAsLinks, this.minLinks, this.showSide]);
+      __publicField(this, "slices", [this.view, this.sort, this.procsAsLinks, this.maxNodes, this.showSide]);
     }
   };
   var GraphCard = class extends Card {
@@ -1732,7 +1696,7 @@ svg.ds-flow text {
       __publicField(this, "table", new FormattingSettingsComponents_exports.ColorPicker({ name: "table", displayName: "\u0422\u0430\u0431\u043B\u0438\u0446\u0456", value: { value: THEME_COLORS.light.table } }));
       __publicField(this, "view", new FormattingSettingsComponents_exports.ColorPicker({ name: "view", displayName: "View", value: { value: THEME_COLORS.light.view } }));
       __publicField(this, "procedure", new FormattingSettingsComponents_exports.ColorPicker({ name: "procedure", displayName: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", value: { value: THEME_COLORS.light.procedure } }));
-      __publicField(this, "accent", new FormattingSettingsComponents_exports.ColorPicker({ name: "accent", displayName: "\u041F\u043E\u0442\u043E\u043A\u0438 \u0439 \u043C\u0430\u0442\u0440\u0438\u0446\u044F", value: { value: ACCENT.light } }));
+      __publicField(this, "accent", new FormattingSettingsComponents_exports.ColorPicker({ name: "accent", displayName: "\u0412\u0438\u0434\u0456\u043B\u0435\u043D\u043D\u044F", value: { value: ACCENT.light } }));
       __publicField(this, "name", "colors");
       __publicField(this, "displayName", "\u041A\u043E\u043B\u044C\u043E\u0440\u0438");
       __publicField(this, "slices", [this.theme, this.table, this.view, this.procedure, this.accent]);
@@ -1748,25 +1712,196 @@ svg.ds-flow text {
     }
   };
 
+  // src/schemagraph.ts
+  var VIA_PAIRS_LIMIT = 400;
+  var schemaOf = (g, id) => g.nodes.get(id).schema || NO_SCHEMA;
+  function schemaSizes(g) {
+    const m = /* @__PURE__ */ new Map();
+    g.nodes.forEach((n) => {
+      const s = n.schema || NO_SCHEMA;
+      m.set(s, (m.get(s) || 0) + 1);
+    });
+    return Array.from(m.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }
+  function schemaGraph(g, schema, limit) {
+    const all = [];
+    g.nodes.forEach((n) => {
+      if ((n.schema || NO_SCHEMA) !== schema) return;
+      const near = /* @__PURE__ */ new Set([...n.parents, ...n.children]);
+      near.delete(n.id);
+      let inner = 0;
+      const ext = /* @__PURE__ */ new Map();
+      near.forEach((o) => {
+        const s = schemaOf(g, o);
+        if (s === schema) inner++;
+        else ext.set(s, (ext.get(s) || 0) + 1);
+      });
+      all.push({
+        id: n.id,
+        name: n.name,
+        type: n.type,
+        total: near.size,
+        inner,
+        outer: near.size - inner,
+        ins: n.parents.size - (n.parents.has(n.id) ? 1 : 0),
+        outs: n.children.size - (n.children.has(n.id) ? 1 : 0),
+        ext: Array.from(ext.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      });
+    });
+    all.sort((a, b) => b.total - a.total || a.id.localeCompare(b.id));
+    const nodes = all.slice(0, Math.max(1, limit));
+    const index = new Map(nodes.map((n, i) => [n.id, i]));
+    const links2 = /* @__PURE__ */ new Map();
+    const add = (a, b, via) => {
+      if (a === b) return;
+      const k = a + ">" + b, old = links2.get(k);
+      if (!old) links2.set(k, { a, b, via });
+      else if (!via) old.via = false;
+    };
+    const procs = /* @__PURE__ */ new Set();
+    nodes.forEach((n, i) => {
+      const v = g.nodes.get(n.id);
+      v.children.forEach((c) => {
+        const j = index.get(c);
+        if (j !== void 0) add(i, j, false);
+      });
+      const isExtProc = (o) => g.nodes.get(o).type === "P" && schemaOf(g, o) !== schema;
+      v.children.forEach((c) => {
+        if (isExtProc(c)) procs.add(c);
+      });
+    });
+    let skippedProcs = 0;
+    procs.forEach((p) => {
+      const v = g.nodes.get(p);
+      const ins = [], outs = [];
+      v.parents.forEach((o) => {
+        const i = index.get(o);
+        if (i !== void 0) ins.push(i);
+      });
+      v.children.forEach((o) => {
+        const i = index.get(o);
+        if (i !== void 0) outs.push(i);
+      });
+      if (!ins.length || !outs.length) return;
+      if (ins.length * outs.length > VIA_PAIRS_LIMIT) {
+        skippedProcs++;
+        return;
+      }
+      ins.forEach((a) => outs.forEach((b) => add(a, b, true)));
+    });
+    return { schema, nodes, links: Array.from(links2.values()), objects: all.length, skippedProcs };
+  }
+  function radii(sg) {
+    const max = Math.max(1, ...sg.nodes.map((n2) => n2.total));
+    const n = sg.nodes.length;
+    const big = n > 400 ? 46 : n > 120 ? 38 : 32;
+    return sg.nodes.map((x) => 3.5 + (big - 3.5) * Math.pow(x.total / max, 0.68));
+  }
+  function layoutSchema(sg, aspect) {
+    const n = sg.nodes.length;
+    const r = radii(sg);
+    const pad = 7;
+    const ring = [];
+    let area = 0;
+    for (let i = 0; i < n; i++) {
+      const rr = r[i] + pad / 2;
+      ring.push(i ? Math.sqrt((area + rr * rr / 2) / 0.72) : 0);
+      area += rr * rr;
+    }
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    const x = new Float64Array(n), y = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      x[i] = ring[i] * Math.cos(i * GOLDEN);
+      y[i] = ring[i] * Math.sin(i * GOLDEN);
+    }
+    const deg = new Array(n).fill(0);
+    sg.links.forEach((l) => {
+      deg[l.a]++;
+      deg[l.b]++;
+    });
+    const maxR = Math.max(1, ...r) + pad;
+    const cell = 2 * maxR;
+    const collide = (k) => {
+      const grid = /* @__PURE__ */ new Map();
+      const key = (cx, cy) => (cx + 5e3) * 10007 + cy + 5e3;
+      for (let i = 0; i < n; i++) {
+        const q = key(Math.floor(x[i] / cell), Math.floor(y[i] / cell));
+        const a = grid.get(q);
+        if (a) a.push(i);
+        else grid.set(q, [i]);
+      }
+      for (let i = 0; i < n; i++) {
+        const cx = Math.floor(x[i] / cell), cy = Math.floor(y[i] / cell);
+        for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) {
+          for (const j of grid.get(key(gx, gy)) || []) {
+            if (j <= i) continue;
+            let dx = x[j] - x[i], dy = y[j] - y[i];
+            const need = r[i] + r[j] + pad;
+            let d2 = dx * dx + dy * dy;
+            if (d2 >= need * need) continue;
+            if (d2 < 1e-6) {
+              dx = Math.cos(j);
+              dy = Math.sin(j);
+              d2 = 1;
+            }
+            const d = Math.sqrt(d2), push = k * (need - d) / d;
+            const wi = r[j] * r[j] / (r[i] * r[i] + r[j] * r[j]), wj = 1 - wi;
+            x[i] -= dx * push * wi;
+            y[i] -= dy * push * wi;
+            x[j] += dx * push * wj;
+            y[j] += dy * push * wj;
+          }
+        }
+      }
+    };
+    const steps = n > 1e3 ? 60 : n > 400 ? 90 : 140;
+    for (let t = 0; t < steps; t++) {
+      const k = 1 - t / steps;
+      for (const l of sg.links) {
+        const f = 0.2 * k / Math.min(deg[l.a], deg[l.b]);
+        const dx = x[l.b] - x[l.a], dy = y[l.b] - y[l.a];
+        const wa = deg[l.b] / (deg[l.a] + deg[l.b]);
+        x[l.a] += dx * f * wa;
+        y[l.a] += dy * f * wa;
+        x[l.b] -= dx * f * (1 - wa);
+        y[l.b] -= dy * f * (1 - wa);
+      }
+      for (let i = 0; i < n; i++) {
+        const d = Math.hypot(x[i], y[i]) || 1e-6;
+        const m = 1 + 0.35 * (ring[i] / d - 1);
+        x[i] *= m;
+        y[i] *= m;
+      }
+      collide(0.8);
+    }
+    for (let t = 0; t < 40; t++) collide(0.9);
+    const s = Math.max(1, Math.min(1.9, aspect));
+    return Array.from({ length: n }, (_, i) => ({ x: x[i] * s, y: y[i], r: r[i] }));
+  }
+
   // src/view.ts
   var SVGNS = "http://www.w3.org/2000/svg";
   var TYPE_TEXT = { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u0456", V: "view", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", U: "\u0456\u043D\u0448\u0435" };
-  var VIEW_TEXT = { flow: "\u041F\u043E\u0442\u0456\u043A \u043C\u0456\u0436 \u0441\u0445\u0435\u043C\u0430\u043C\u0438", matrix: "\u041C\u0430\u0442\u0440\u0438\u0446\u044F \u0437\u0432'\u044F\u0437\u043A\u0456\u0432", cards: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C" };
+  var TYPE_ONE = { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u044F", V: "view", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430", U: "\u043E\u0431'\u0454\u043A\u0442" };
+  var VIEW_TEXT = { cards: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C", graph: "\u0413\u0440\u0430\u0444 \u0441\u0445\u0435\u043C\u0438" };
   var SIDE_W = 250;
   var SIDE_MIN_WIDTH = 720;
   var UI_TEXT = {
     needFields: "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u043E\u043B\u044F Source, Target \u0456 \xAB\u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0443\xBB \u2014 \u044F\u043A \u0432 \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u043C\u0443 \u0432\u0456\u0437\u0443\u0430\u043B\u0456 DWH Lineage.",
     noRows: "\u041D\u0435\u043C\u0430\u0454 \u0440\u044F\u0434\u043A\u0456\u0432 \u0437\u0456 Source, Target \u0456 \xAB\u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0443\xBB.",
     procsAsLinks: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u044F\u043A \u0441\u0442\u0440\u0456\u043B\u043A\u0438",
-    procsAsLinksTip: "\u0422\u0430\u0431\u043B\u0438\u0446\u044F \u2192 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F \u0440\u0430\u0445\u0443\u0454\u0442\u044C\u0441\u044F \u044F\u043A \u0437\u0432'\u044F\u0437\u043E\u043A \u0442\u0430\u0431\u043B\u0438\u0446\u044F \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C, \u0449\u043E\u0431 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u044F\u043A \u043E\u0431'\u0454\u043A\u0442\u0438 \u0441\u0432\u043E\u0457\u0445 \u0441\u0445\u0435\u043C.",
-    minLinks: "\u043C\u0456\u043D. \u0437\u0432'\u044F\u0437\u043A\u0456\u0432",
+    procsAsLinksTip: "\u0422\u0430\u0431\u043B\u0438\u0446\u044F \u2192 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F \u0440\u0430\u0445\u0443\u0454\u0442\u044C\u0441\u044F \u044F\u043A \u0437\u0432'\u044F\u0437\u043E\u043A \u0442\u0430\u0431\u043B\u0438\u0446\u044F \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C, \u0449\u043E\u0431 \u0440\u0430\u0445\u0443\u0432\u0430\u0442\u0438 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0441\u0430\u043C\u0438\u0445 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440 \u0437\u0430 \u0457\u0445\u043D\u0456\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438.",
+    schema: "\u0441\u0445\u0435\u043C\u0430",
+    fit: "\u0412\u043C\u0456\u0441\u0442\u0438\u0442\u0438",
+    openGraph: "\u0433\u0440\u0430\u0444",
     clear: "\u0417\u043D\u044F\u0442\u0438 \u0432\u0438\u0431\u0456\u0440",
-    clickHint: "\u041A\u043B\u0456\u043A \u043F\u043E \u0441\u0445\u0435\u043C\u0456 \u0447\u0438 \u043F\u043E\u0442\u043E\u043A\u0443 \u2014 \u043F\u043E\u0434\u0440\u043E\u0431\u0438\u0446\u0456 \u0442\u0443\u0442 \u0456 \u0444\u0456\u043B\u044C\u0442\u0440 \u0434\u043B\u044F \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432. \u041A\u043B\u0456\u043A \u043F\u043E \u043F\u043E\u0440\u043E\u0436\u043D\u044C\u043E\u043C\u0443 \u043C\u0456\u0441\u0446\u044E \u2014 \u0437\u043D\u044F\u0442\u0438."
+    clickHint: "\u041A\u043B\u0456\u043A \u043F\u043E \u0441\u0445\u0435\u043C\u0456 \u2014 \u043F\u043E\u0434\u0440\u043E\u0431\u0438\u0446\u0456 \u0442\u0443\u0442 \u0456 \u0444\u0456\u043B\u044C\u0442\u0440 \u0434\u043B\u044F \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432. \u041A\u043B\u0456\u043A \u043F\u043E \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0443 \u043A\u043E\u043B\u043E\u043D\u043A\u0438 \u2014 \u043F\u043E\u0440\u044F\u0434\u043E\u043A. \xAB\u0433\u0440\u0430\u0444\xBB \u2014 \u043E\u0431'\u0454\u043A\u0442\u0438 \u0441\u0445\u0435\u043C\u0438.",
+    graphHint: "\u041A\u043B\u0456\u043A \u043F\u043E \u043A\u043E\u043B\u0443 \u0447\u0438 \u043D\u0430\u0437\u0432\u0456 \u2014 \u0437\u0432'\u044F\u0437\u043A\u0438 \u043E\u0431'\u0454\u043A\u0442\u0430 \u0456 \u0444\u0456\u043B\u044C\u0442\u0440 \u0434\u043B\u044F \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432. \u041A\u043E\u043B\u0456\u0449\u0430\u0442\u043A\u043E \u2014 \u043C\u0430\u0441\u0448\u0442\u0430\u0431, \u043F\u0435\u0440\u0435\u0442\u044F\u0433\u0443\u0432\u0430\u043D\u043D\u044F \u2014 \u0437\u0441\u0443\u0432."
   };
-  function el(tag, cls, text2) {
+  function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (text2 !== void 0) e.textContent = text2;
+    if (text !== void 0) e.textContent = text;
     return e;
   }
   function svg(tag, attrs = {}, parent) {
@@ -1774,20 +1909,6 @@ svg.ds-flow text {
     for (const k of Object.keys(attrs)) e.setAttribute(k, String(attrs[k]));
     if (parent) parent.appendChild(e);
     return e;
-  }
-  function text(x, y, s, cls, parent, attrs = {}) {
-    const t = svg("text", { x, y, class: cls, ...attrs }, parent);
-    t.textContent = s;
-    return t;
-  }
-  function rgba(hex, a) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
-    const n = m ? parseInt(m[1], 16) : 7231183;
-    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
-  }
-  function fit(s, px, charW = 6.6) {
-    const n = Math.max(3, Math.floor(px / charW));
-    return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
   }
   var links = (n) => `${fmtInt(n)} ${plural(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`;
   var objects = (n) => `${fmtInt(n)} ${plural(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")}`;
@@ -1807,6 +1928,12 @@ svg.ds-flow text {
       __publicField(this, "s");
       __publicField(this, "sel", null);
       __publicField(this, "note", null);
+      __publicField(this, "sg", null);
+      __publicField(this, "sizes", null);
+      __publicField(this, "zoom", { key: "", k: 1, x: 0, y: 0 });
+      /** Підсвітити об'єкт на графі (наведення на список праворуч); null — повернути як було. */
+      __publicField(this, "lightNode", () => {
+      });
       __publicField(this, "width", 800);
       __publicField(this, "height", 500);
       this.cb = cb;
@@ -1869,9 +1996,8 @@ svg.ds-flow text {
       this.side.style.display = this.sideShown() ? "block" : "none";
       this.side.style.width = SIDE_W + "px";
       this.stage.replaceChildren();
-      if (this.s.view === "matrix") this.renderMatrix();
-      else if (this.s.view === "cards") this.renderCards();
-      else this.renderFlow();
+      if (this.s.view === "graph") this.renderGraph();
+      else this.renderCards();
       this.renderSide();
     }
     // ---------- панель інструментів ----------
@@ -1879,7 +2005,7 @@ svg.ds-flow text {
       this.bar.replaceChildren();
       if (withViews) {
         const seg = el("div", "ds-seg");
-        ["flow", "matrix", "cards"].forEach((v) => {
+        ["cards", "graph"].forEach((v) => {
           const b = el("button", v === this.s.view ? "on" : "", VIEW_TEXT[v]);
           b.type = "button";
           b.setAttribute("aria-pressed", String(v === this.s.view));
@@ -1889,27 +2015,8 @@ svg.ds-flow text {
           seg.appendChild(b);
         });
         this.bar.appendChild(seg);
-        const lab = el("label", "ds-check");
-        lab.title = UI_TEXT.procsAsLinksTip;
-        const cb = el("input");
-        cb.type = "checkbox";
-        cb.checked = this.s.procsAsLinks;
-        cb.addEventListener("change", () => this.cb.onProcsAsLinks(cb.checked));
-        lab.append(cb, document.createTextNode(UI_TEXT.procsAsLinks));
-        this.bar.appendChild(lab);
-        if (this.s.view === "flow") {
-          const ml = el("label", "ds-num");
-          const inp = el("input");
-          inp.type = "number";
-          inp.min = "1";
-          inp.value = String(this.s.minLinks);
-          inp.addEventListener("change", () => {
-            const v = Math.max(1, Math.round(Number(inp.value) || 1));
-            this.cb.onMinLinks(v);
-          });
-          ml.append(document.createTextNode(UI_TEXT.minLinks + " "), inp);
-          this.bar.appendChild(ml);
-        }
+        if (this.s.view === "graph") this.renderGraphBar();
+        else this.renderCardsBar();
         if (this.sel) {
           const chip = el("span", "ds-chip", this.selText(this.sel));
           const x = el("button", "ds-x", "\u2715");
@@ -1930,7 +2037,7 @@ svg.ds-flow text {
       this.bar.append(spacer, th);
     }
     selText(sel) {
-      return sel.kind === "schema" ? sel.name : `${sel.from} \u2192 ${sel.to}`;
+      return sel.kind === "schema" ? sel.name : sel.kind === "object" ? sel.id : `${sel.from} \u2192 ${sel.to}`;
     }
     toggle(sel) {
       this.cb.onSelect(sameSelection(this.sel, sel) ? null : sel);
@@ -1948,10 +2055,6 @@ svg.ds-flow text {
     hideTip() {
       this.tip.style.display = "none";
     }
-    hover(e, lines) {
-      e.addEventListener("mousemove", (ev) => this.showTip(ev, lines()));
-      e.addEventListener("mouseleave", () => this.hideTip());
-    }
     schemaTip(s) {
       const comp = TYPE_ORDER.filter((t) => s[t]).map((t) => `${TYPE_TEXT[t]} ${fmtInt(s[t])}`).join(" \xB7 ");
       return [
@@ -1961,197 +2064,23 @@ svg.ds-flow text {
         `\u0422\u0438\u043F\u043E\u0432\u0430 \u0432\u0456\u0434\u0441\u0442\u0430\u043D\u044C \u0432\u0456\u0434 \u043F\u0435\u0440\u0432\u0438\u043D\u043D\u0438\u0445 \u0434\u0436\u0435\u0440\u0435\u043B: ${s.depth} ${plural(s.depth, "\u043A\u0440\u043E\u043A", "\u043A\u0440\u043E\u043A\u0438", "\u043A\u0440\u043E\u043A\u0456\u0432")}`
       ];
     }
-    linkTip(l) {
-      const out = [`${l.from} \u2192 ${l.to}`, links(l.count)];
-      if (this.model && this.model.procsAsLinks && l.viaProc) {
-        out.push(`\u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438: ${fmtInt(l.viaProc)}${l.direct ? `, \u043D\u0430\u043F\u0440\u044F\u043C\u0443 (view \u0442\u043E\u0449\u043E): ${fmtInt(l.direct)}` : ""}`);
-      }
-      return out;
-    }
-    // ---------- потік між схемами ----------
-    visibleLinks() {
-      return this.model.links.filter((l) => l.count >= this.s.minLinks);
-    }
-    renderFlow() {
-      const m = this.model;
-      const c = this.s.colors;
-      const { w: sw, h: sh } = this.stageSize();
-      const layers = Array.from(new Set(m.schemas.map((s) => s.layer))).sort((a, b) => a - b);
-      const colOf = new Map(layers.map((l, i) => [l, i]));
-      const cols = layers.map(() => []);
-      m.schemas.forEach((s) => cols[colOf.get(s.layer)].push(s));
-      const colW = Math.max(120, (sw - 24) / cols.length);
-      const boxW = Math.min(180, colW - 36);
-      const W = Math.max(sw, 24 + colW * cols.length);
-      const top = 26, bottom = 22, gap = 10;
-      const maxTotal = Math.max(1, ...m.schemas.map((s) => s.total));
-      let H = sh;
-      const heights = cols.map((ss) => {
-        const hs = ss.map((s) => Math.max(34, 130 * Math.sqrt(s.total / maxTotal)));
-        const sum = hs.reduce((a, b) => a + b, 0), gaps = gap * Math.max(0, ss.length - 1);
-        const room = sh - top - bottom - gaps;
-        const k = sum > room ? Math.max(30 / Math.max(...hs), room / sum) : 1;
-        const out = hs.map((h) => Math.max(30, h * k));
-        H = Math.max(H, top + bottom + out.reduce((a, b) => a + b, 0) + gaps);
-        return out;
-      });
-      const pos = /* @__PURE__ */ new Map();
-      cols.forEach((ss, i) => {
-        const total = heights[i].reduce((a, b) => a + b, 0) + gap * Math.max(0, ss.length - 1);
-        let y = top + Math.max(0, (H - top - bottom - total) / 2);
-        ss.forEach((s, j) => {
-          pos.set(s.name, { x: 12 + i * colW + (colW - boxW) / 2, y, h: heights[i][j] });
-          y += heights[i][j] + gap;
-        });
-      });
-      const root = svg("svg", { width: W, height: H, class: "ds-flow", role: "img", "aria-label": VIEW_TEXT.flow });
-      root.addEventListener("click", (ev) => {
-        if (ev.target === root) this.cb.onSelect(null);
-      });
-      layers.forEach((l, i) => text(12 + i * colW + colW / 2, 14, i === 0 ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : `\u0440\u0456\u0432\u0435\u043D\u044C ${i}`, "ds-lbl-small", root, { "text-anchor": "middle" }));
-      const sel = this.sel;
-      const vis = this.visibleLinks();
-      const maxL = Math.max(1, ...vis.map((l) => l.count));
-      const ge = svg("g", {}, root);
-      const outN = /* @__PURE__ */ new Map(), inN = /* @__PURE__ */ new Map();
-      for (const l of vis) {
-        const a = pos.get(l.from), b = pos.get(l.to);
-        if (!a || !b) continue;
-        const w = 1.5 + 14 * Math.sqrt(l.count / maxL);
-        const oa = outN.get(l.from) || 0, ib = inN.get(l.to) || 0;
-        outN.set(l.from, oa + 1);
-        inN.set(l.to, ib + 1);
-        const y1 = a.y + Math.min(a.h - 5, 9 + oa * 6), y2 = b.y + Math.min(b.h - 5, 9 + ib * 6);
-        let d;
-        if (b.x > a.x + 1) {
-          const x1 = a.x + boxW, x2 = b.x;
-          d = `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`;
-        } else {
-          const x1 = a.x + boxW, x2 = b.x + boxW, bulge = 40 + Math.abs(y2 - y1) / 5;
-          d = `M${x1},${y1} C${x1 + bulge},${y1} ${x2 + bulge},${y2} ${x2},${y2}`;
-        }
-        let cls = "ds-band" + (l.back ? " back" : "");
-        if (sel) {
-          const on = sel.kind === "schema" ? l.from === sel.name || l.to === sel.name : l.from === sel.from && l.to === sel.to;
-          cls += on ? " on" : " dim";
-        }
-        const p = svg("path", { d, class: cls, stroke: c.accent, "stroke-width": w.toFixed(1), "data-f": l.from, "data-t": l.to }, ge);
-        this.hover(p, () => this.linkTip(l));
-        p.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          this.toggle({ kind: "pair", from: l.from, to: l.to });
-        });
-      }
-      const gn = svg("g", {}, root);
-      for (const s of m.schemas) {
-        const p = pos.get(s.name);
-        const on = sel && sel.kind === "schema" && sel.name === s.name;
-        const pairOn = sel && sel.kind === "pair" && (sel.from === s.name || sel.to === s.name);
-        const g = svg("g", {
-          class: "ds-sch" + (on ? " sel" : "") + (pairOn ? " pair" : ""),
-          transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`,
-          tabindex: 0,
-          role: "button",
-          "aria-label": `${s.name}, ${objects(s.total)}`
-        }, gn);
-        svg("rect", { width: boxW, height: p.h.toFixed(1), rx: 5, class: "ds-box" }, g);
-        const num = fmtInt(s.total);
-        text(8, 16, fit(s.name, boxW - 22 - num.length * 6), "ds-lbl-sch", g);
-        text(boxW - 8, 16, num, "ds-lbl-small", g, { "text-anchor": "end" });
-        let x = 8;
-        const bw = boxW - 16;
-        for (const t of TYPE_ORDER) {
-          const w = s.total ? bw * s[t] / s.total : 0;
-          if (w > 0) svg("rect", { x: x.toFixed(1), y: 22, width: w.toFixed(1), height: 6, fill: c[t] }, g);
-          x += w;
-        }
-        this.hover(g, () => this.schemaTip(s));
-        g.addEventListener("mouseenter", () => {
-          if (this.sel) return;
-          ge.querySelectorAll("path").forEach((e) => e.classList.toggle("dim", e.getAttribute("data-f") !== s.name && e.getAttribute("data-t") !== s.name));
-        });
-        g.addEventListener("mouseleave", () => {
-          if (!this.sel) ge.querySelectorAll("path").forEach((e) => e.classList.remove("dim"));
-        });
-        g.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          this.toggle({ kind: "schema", name: s.name });
-        });
-        g.addEventListener("keydown", (ev) => {
-          const k = ev.key;
-          if (k === "Enter" || k === " ") {
-            ev.preventDefault();
-            this.toggle({ kind: "schema", name: s.name });
-          }
-        });
-      }
-      const hidden = m.links.length - vis.length;
-      const note = (sw >= 900 ? "\u0417\u043B\u0456\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043E \u2014 \u0437\u0430 \u043D\u0430\u043F\u0440\u044F\u043C\u043A\u043E\u043C \u043F\u043E\u0442\u043E\u043A\u0456\u0432 \u0432\u0456\u0434 \u043F\u0435\u0440\u0432\u0438\u043D\u043D\u0438\u0445 \u0434\u0436\u0435\u0440\u0435\u043B. " : "") + "\u0422\u043E\u0432\u0449\u0438\u043D\u0430 \u0441\u043C\u0443\u0433\u0438 \u2014 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0437\u0432'\u044F\u0437\u043A\u0456\u0432, \u043F\u0443\u043D\u043A\u0442\u0438\u0440 \u2014 \u0437\u0432\u043E\u0440\u043E\u0442\u043D\u0456 \u043F\u043E\u0442\u043E\u043A\u0438." + (hidden ? ` \u0421\u0445\u043E\u0432\u0430\u043D\u043E ${fmtInt(hidden)} \u0441\u043B\u0430\u0431\u0448\u0438\u0445 \u043F\u043E\u0442\u043E\u043A\u0456\u0432 (\u043C\u0435\u043D\u0448\u0435 ${fmtInt(this.s.minLinks)}).` : "");
-      text(8, H - 7, note, "ds-lbl-note", root);
-      this.stage.appendChild(root);
-    }
-    // ---------- матриця ----------
-    renderMatrix() {
-      const m = this.model;
-      const names = m.schemas.map((s) => s.name);
-      const counts = new Map(m.links.map((l) => [l.from + "" + l.to, l]));
-      const internal = new Map(m.schemas.map((s) => [s.name, s.internal]));
-      const max = Math.max(1, ...m.links.map((l) => l.count));
-      const maxI = Math.max(1, ...m.schemas.map((s) => s.internal));
-      const sel = this.sel;
-      const wrap = el("div", "ds-html");
-      const tbl = el("table", "ds-mx");
-      const head = el("tr");
-      head.appendChild(el("th", "ds-corner", "\u0437 \u2193  \u0443 \u2192"));
-      names.forEach((n) => {
-        const th = el("th", "ds-mx-col" + (this.inSel(n) ? " hl" : ""));
-        th.title = n;
-        th.appendChild(el("span", "", fit(n, 120)));
-        th.addEventListener("click", () => this.toggle({ kind: "schema", name: n }));
-        head.appendChild(th);
-      });
-      head.appendChild(el("th", "ds-mx-sum", "\u0443\u0441\u044C\u043E\u0433\u043E \u0432 \u0456\u043D\u0448\u0456"));
-      tbl.appendChild(head);
-      names.forEach((a) => {
-        const tr = el("tr");
-        const th = el("th", "ds-mx-row" + (this.inSel(a) ? " hl" : ""), a);
-        th.addEventListener("click", () => this.toggle({ kind: "schema", name: a }));
-        tr.appendChild(th);
-        let sum = 0;
-        names.forEach((b) => {
-          const td = el("td");
-          const l = a === b ? null : counts.get(a + "" + b);
-          const v = a === b ? internal.get(a) || 0 : l ? l.count : 0;
-          if (a !== b) sum += v;
-          if (v) {
-            td.textContent = fmtInt(v);
-            const k = Math.log1p(v) / Math.log1p(a === b ? maxI : max);
-            td.style.background = a === b ? `rgba(128,128,128,${(0.1 + 0.35 * k).toFixed(3)})` : rgba(this.s.colors.accent, 0.08 + 0.72 * k);
-            if (k > 0.6 && a !== b) td.classList.add("strong");
-          }
-          if (a === b) td.classList.add("diag");
-          if (sel && sel.kind === "pair" && sel.from === a && sel.to === b) td.classList.add("sel");
-          td.addEventListener("mousemove", (ev) => this.showTip(ev, a === b ? [`${a}: \u0443\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0456 \u0441\u0445\u0435\u043C\u0438`, links(v)] : l ? this.linkTip(l) : [`${a} \u2192 ${b}`, "\u043D\u0435\u043C\u0430\u0454 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432"]));
-          td.addEventListener("mouseleave", () => this.hideTip());
-          td.addEventListener("click", () => {
-            if (a === b) this.toggle({ kind: "schema", name: a });
-            else if (v) this.toggle({ kind: "pair", from: a, to: b });
-          });
-          tr.appendChild(td);
-        });
-        tr.appendChild(el("td", "ds-mx-sum", fmtInt(sum)));
-        tbl.appendChild(tr);
-      });
-      wrap.appendChild(tbl);
-      wrap.appendChild(el("div", "ds-note", "\u0420\u044F\u0434\u043E\u043A \u2014 \u0437\u0432\u0456\u0434\u043A\u0438 \u0439\u0434\u0443\u0442\u044C \u0434\u0430\u043D\u0456, \u043A\u043E\u043B\u043E\u043D\u043A\u0430 \u2014 \u043A\u0443\u0434\u0438. \u0421\u0456\u0440\u0430 \u0434\u0456\u0430\u0433\u043E\u043D\u0430\u043B\u044C \u2014 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0432\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0456 \u0441\u0445\u0435\u043C\u0438. \u041F\u043E\u0440\u044F\u0434\u043E\u043A \u2014 \u0437\u0430 \u043F\u043E\u0442\u043E\u043A\u043E\u043C \u0434\u0430\u043D\u0438\u0445 (\u0432\u0456\u0434 \u0434\u0436\u0435\u0440\u0435\u043B)."));
-      this.stage.appendChild(wrap);
-    }
     inSel(name) {
       const s = this.sel;
       if (!s) return false;
+      if (s.kind === "object") return schemaName(s.id) === name;
       return s.kind === "schema" ? s.name === name : s.from === name || s.to === name;
     }
     // ---------- склад схем ----------
+    renderCardsBar() {
+      const lab = el("label", "ds-check");
+      lab.title = UI_TEXT.procsAsLinksTip;
+      const cb = el("input");
+      cb.type = "checkbox";
+      cb.checked = this.s.procsAsLinks;
+      cb.addEventListener("change", () => this.cb.onProcsAsLinks(cb.checked));
+      lab.append(cb, document.createTextNode(UI_TEXT.procsAsLinks));
+      this.bar.appendChild(lab);
+    }
     renderCards() {
       const m = this.model;
       const c = this.s.colors;
@@ -2173,15 +2102,39 @@ svg.ds-flow text {
       const wrap = el("div", "ds-html");
       const tbl = el("table", "ds-cards");
       const hr = el("tr");
-      ["\u0421\u0445\u0435\u043C\u0430", "\u041E\u0431'\u0454\u043A\u0442\u0438: \u0442\u0430\u0431\u043B\u0438\u0446\u0456 \xB7 view \xB7 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", "", "\u0417\u0432'\u044F\u0437\u043A\u0438 \u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438: \u0437 \u043D\u0438\u0445 \u2190 \xB7 \u0432 \u043D\u0438\u0445 \u2192", "\u0413\u043E\u043B\u043E\u0432\u043D\u0456 \u043F\u0430\u0440\u0442\u043D\u0435\u0440\u0438"].forEach((h) => hr.appendChild(el("th", "", h)));
+      const head = (label, key, cls = "", tip = "") => {
+        const th = el("th", cls);
+        if (key) {
+          const on = this.s.sort === key;
+          const b = el("button", on ? "on" : "", label + (on ? key === "name" ? " \u25B2" : " \u25BC" : ""));
+          b.type = "button";
+          b.title = tip;
+          b.addEventListener("click", () => {
+            if (!on) this.cb.onSort(key);
+          });
+          th.setAttribute("aria-sort", on ? key === "name" ? "ascending" : "descending" : "none");
+          th.appendChild(b);
+        } else th.textContent = label;
+        hr.appendChild(th);
+      };
+      head("\u0421\u0445\u0435\u043C\u0430", "name", "", "\u0417\u0430 \u043D\u0430\u0437\u0432\u043E\u044E");
+      head("\u041E\u0431'\u0454\u043A\u0442\u0438", "total", "", "\u0417\u0430 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044E \u043E\u0431'\u0454\u043A\u0442\u0456\u0432, \u0432\u0456\u0434 \u0431\u0456\u043B\u044C\u0448\u043E\u0457");
+      head("\u0442\u0430\u0431\u043B\u0438\u0446\u0456 \xB7 view \xB7 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", null);
+      head("\u2190 \u0437 \u0456\u043D\u0448\u0438\u0445 \u0441\u0445\u0435\u043C", "in", "r", "\u0417\u0430 \u0437\u0432'\u044F\u0437\u043A\u0430\u043C\u0438 \u0437 \u0456\u043D\u0448\u0438\u0445 \u0441\u0445\u0435\u043C, \u0432\u0456\u0434 \u0431\u0456\u043B\u044C\u0448\u043E\u0457");
+      head("\u0432 \u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438 \u2192", "out", "", "\u0417\u0430 \u0437\u0432'\u044F\u0437\u043A\u0430\u043C\u0438 \u0432 \u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438, \u0432\u0456\u0434 \u0431\u0456\u043B\u044C\u0448\u043E\u0457");
+      const wide = this.stageSize().w >= 820;
+      if (wide) head("\u0413\u043E\u043B\u043E\u0432\u043D\u0456 \u043F\u0430\u0440\u0442\u043D\u0435\u0440\u0438", null);
+      head("", null);
       tbl.appendChild(hr);
-      for (const s of m.schemas) {
+      for (const s of sortSchemas(m.schemas, this.s.sort)) {
         const tr = el("tr", this.inSel(s.name) ? "sel" : "");
         tr.tabIndex = 0;
         tr.appendChild(el("td", "ds-c-name", s.name));
         const comp = el("td", "ds-c-bar");
+        const box = el("div", "ds-c-tot");
+        const track = el("div", "ds-c-track");
         const st = el("div", "ds-stack");
-        st.style.width = Math.max(3, 100 * s.total / maxT) + "%";
+        st.style.width = Math.max(1.5, 100 * s.total / maxT) + "%";
         for (const t of TYPE_ORDER) {
           if (!s[t]) continue;
           const sg = el("span");
@@ -2189,25 +2142,39 @@ svg.ds-flow text {
           sg.style.background = c[t];
           st.appendChild(sg);
         }
-        comp.appendChild(st);
+        track.appendChild(st);
+        box.append(el("b", "", fmtInt(s.total)), track);
+        comp.appendChild(box);
         tr.appendChild(comp);
-        tr.appendChild(el("td", "ds-c-num", `${fmtInt(s.total)}  (${fmtInt(s.T)} \xB7 ${fmtInt(s.V)} \xB7 ${fmtInt(s.P)})`));
-        const lk = el("td", "ds-c-bar");
-        const w2 = el("div", "ds-stack2");
-        const inn = el("span"), out = el("span");
-        inn.style.width = 50 * s.in / maxL + "%";
-        inn.style.background = c.in;
-        inn.style.marginLeft = "auto";
-        out.style.width = 50 * s.out / maxL + "%";
-        out.style.background = c.out;
-        const left = el("div", "ds-half l"), right = el("div", "ds-half r");
-        left.append(el("b", "", fmtInt(s.in)), inn);
-        right.append(out, el("b", "", fmtInt(s.out)));
-        w2.append(left, el("i"), right);
-        lk.appendChild(w2);
-        tr.appendChild(lk);
-        const p = Array.from((partners.get(s.name) || /* @__PURE__ */ new Map()).entries()).sort((a, b) => b[1] - a[1]).slice(0, 3);
-        tr.appendChild(el("td", "ds-c-part", p.map(([n, v]) => `${n} ${fmtInt(v)}`).join(" \xB7 ")));
+        tr.appendChild(el("td", "ds-c-num", `${fmtInt(s.T)} \xB7 ${fmtInt(s.V)} \xB7 ${fmtInt(s.P)}`));
+        const half = (n, color, side) => {
+          const td = el("td", "ds-c-half " + side);
+          const h = el("div", "ds-half " + side);
+          const b = el("b", "", fmtInt(n)), track2 = el("div", "ds-c-track"), f = el("span");
+          f.style.width = 100 * n / maxL + "%";
+          f.style.background = color;
+          track2.appendChild(f);
+          if (side === "l") h.append(b, track2);
+          else h.append(track2, b);
+          td.appendChild(h);
+          return td;
+        };
+        tr.append(half(s.in, c.in, "l"), half(s.out, c.out, "r"));
+        if (wide) {
+          const p = Array.from((partners.get(s.name) || /* @__PURE__ */ new Map()).entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+          tr.appendChild(el("td", "ds-c-part", m.procOnly.includes(s.name) ? "\u043B\u0438\u0448\u0435 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438" : p.map(([n, v]) => `${n} ${fmtInt(v)}`).join(" \xB7 ")));
+        }
+        const go = el("td");
+        const gb = el("button", "ds-go", UI_TEXT.openGraph);
+        gb.type = "button";
+        gb.title = `\u0413\u0440\u0430\u0444 \u0441\u0445\u0435\u043C\u0438 ${s.name}`;
+        gb.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          this.cb.onOpenGraph(s.name);
+        });
+        gb.addEventListener("keydown", (ev) => ev.stopPropagation());
+        go.appendChild(gb);
+        tr.appendChild(go);
         tr.addEventListener("mousemove", (ev) => this.showTip(ev, this.schemaTip(s)));
         tr.addEventListener("mouseleave", () => this.hideTip());
         tr.addEventListener("click", () => this.toggle({ kind: "schema", name: s.name }));
@@ -2220,8 +2187,244 @@ svg.ds-flow text {
         tbl.appendChild(tr);
       }
       wrap.appendChild(tbl);
-      wrap.appendChild(el("div", "ds-note", "\u0417\u0432\u0435\u0440\u0445\u0443 \u2014 \u0441\u0445\u0435\u043C\u0438 \u0431\u043B\u0438\u0436\u0447\u0456 \u0434\u043E \u043F\u0435\u0440\u0432\u0438\u043D\u043D\u0438\u0445 \u0434\u0436\u0435\u0440\u0435\u043B, \u0437\u043D\u0438\u0437\u0443 \u2014 \u0434\u043E \u0432\u0456\u0442\u0440\u0438\u043D \u0456 \u0437\u0432\u0456\u0442\u0456\u0432. \u041B\u0456\u0432\u0430 \u0441\u043C\u0443\u0433\u0430 \u2014 \u0441\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C\u0438, \u043F\u0440\u0430\u0432\u0430 \u2014 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438: \u043B\u0456\u0432\u043E\u0440\u0443\u0447 \u0432\u0456\u0434 \u043E\u0441\u0456 \u0434\u0430\u043D\u0456 \u043F\u0440\u0438\u0445\u043E\u0434\u044F\u0442\u044C, \u043F\u0440\u0430\u0432\u043E\u0440\u0443\u0447 \u2014 \u0456\u0434\u0443\u0442\u044C."));
       this.stage.appendChild(wrap);
+    }
+    // ---------- граф схеми ----------
+    schemaList() {
+      if (!this.sizes || this.sizes.graph !== this.graph) this.sizes = { graph: this.graph, list: schemaSizes(this.graph) };
+      return this.sizes.list;
+    }
+    /** Схема графа: збережена, а якщо її немає в даних — найбільша. */
+    graphSchemaName() {
+      const list = this.schemaList();
+      return list.some(([n]) => n === this.s.graphSchema) ? this.s.graphSchema : list[0][0];
+    }
+    renderGraphBar() {
+      const cur = this.graphSchemaName();
+      const lab = el("label", "ds-num", UI_TEXT.schema + " ");
+      const list = el("select", "ds-select");
+      this.schemaList().forEach(([n, k]) => {
+        const o = el("option", "", `${n} (${fmtInt(k)})`);
+        o.value = n;
+        o.selected = n === cur;
+        list.appendChild(o);
+      });
+      list.addEventListener("change", () => this.cb.onOpenGraph(list.value));
+      lab.appendChild(list);
+      const fitB = el("button", "ds-theme", UI_TEXT.fit);
+      fitB.type = "button";
+      fitB.addEventListener("click", () => {
+        this.zoom.key = "";
+        this.render();
+      });
+      this.bar.append(lab, fitB);
+    }
+    /** Дані й розкладка рахуються один раз на схему, ліміт і форму області. */
+    graphData() {
+      const { w, h } = this.stageSize();
+      const aspect = Math.round(4 * w / h) / 4;
+      const key = JSON.stringify([this.graphSchemaName(), this.s.maxNodes, aspect]);
+      if (!this.sg || this.sg.graph !== this.graph || this.sg.key !== key) {
+        const g = schemaGraph(this.graph, this.graphSchemaName(), this.s.maxNodes);
+        this.sg = { graph: this.graph, key, g, pts: layoutSchema(g, aspect) };
+        this.zoom.key = "";
+      }
+      return this.sg;
+    }
+    nodeTip(n) {
+      const out = [
+        n.id,
+        `${TYPE_ONE[n.type]} \xB7 ${links(n.total)}: \u0443 \u0441\u0445\u0435\u043C\u0456 ${fmtInt(n.inner)}, \u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438 ${fmtInt(n.outer)}`,
+        `\u0414\u0436\u0435\u0440\u0435\u043B ${fmtInt(n.ins)}, \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445 ${fmtInt(n.outs)}`
+      ];
+      if (n.ext.length) out.push("\u0406\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438: " + n.ext.slice(0, 4).map(([s, k]) => `${s} ${fmtInt(k)}`).join(", ") + (n.ext.length > 4 ? " \u2026" : ""));
+      return out;
+    }
+    renderGraph() {
+      const { g, pts } = this.graphData();
+      const { w, h } = this.stageSize();
+      const c = this.s.colors;
+      const H = h - 22;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      pts.forEach((p) => {
+        x0 = Math.min(x0, p.x - p.r);
+        x1 = Math.max(x1, p.x + p.r);
+        y0 = Math.min(y0, p.y - p.r);
+        y1 = Math.max(y1, p.y + p.r);
+      });
+      const zk = `${this.sg.key}|${w}|${H}`;
+      if (this.zoom.key !== zk) {
+        const k = Math.min(1.6, (w - 24) / (x1 - x0), (H - 20) / (y1 - y0));
+        this.zoom = { key: zk, k, x: w / 2 - k * (x0 + x1) / 2, y: H / 2 - k * (y0 + y1) / 2 };
+      }
+      const root = svg("svg", { width: w, height: H, class: "ds-graph", role: "img", "aria-label": `${UI_TEXT.schema} ${g.schema}, ${objects(g.objects)}` });
+      const world = svg("g", {}, root);
+      const place = () => world.setAttribute("transform", `translate(${this.zoom.x.toFixed(1)},${this.zoom.y.toFixed(1)}) scale(${this.zoom.k.toFixed(4)})`);
+      place();
+      const line = (a, b) => `M${pts[a].x.toFixed(1)},${pts[a].y.toFixed(1)}L${pts[b].x.toFixed(1)},${pts[b].y.toFixed(1)}`;
+      const base = svg("path", {
+        class: "ds-g-lines",
+        d: g.links.map((l) => line(l.a, l.b)).join(""),
+        "stroke-opacity": Math.max(0.1, Math.min(0.4, 0.08 + 60 / Math.max(1, g.links.length))).toFixed(2)
+      }, world);
+      const hot = svg("g", {}, world);
+      const index = new Map(g.nodes.map((n, i) => [n.id, i]));
+      const near = /* @__PURE__ */ new Map();
+      const at = (i) => {
+        let v = near.get(i);
+        if (!v) {
+          v = { ins: [], outs: [] };
+          near.set(i, v);
+        }
+        return v;
+      };
+      g.links.forEach((l) => {
+        at(l.a).outs.push(l.b);
+        at(l.b).ins.push(l.a);
+      });
+      const circles = [];
+      const selId = this.sel && this.sel.kind === "object" ? this.sel.id : null;
+      const light = (id) => {
+        const i = id === null ? void 0 : index.get(id);
+        hot.replaceChildren();
+        root.classList.toggle("lit", i !== void 0);
+        base.classList.toggle("dim", i !== void 0);
+        const on = /* @__PURE__ */ new Set();
+        if (i !== void 0) {
+          const v = at(i);
+          on.add(i);
+          [...v.ins, ...v.outs].forEach((j) => on.add(j));
+          svg("path", { class: "ds-g-hot", stroke: c.in, d: v.ins.map((j) => line(j, i)).join("") }, hot);
+          svg("path", { class: "ds-g-hot", stroke: c.out, d: v.outs.map((j) => line(i, j)).join("") }, hot);
+        }
+        circles.forEach((e, j) => {
+          e.classList.toggle("on", on.has(j));
+          e.classList.toggle("sel", j === i);
+        });
+      };
+      this.lightNode = (id) => light(id === null ? selId : id);
+      let moved = false;
+      g.nodes.forEach((n, i) => {
+        const e = svg("circle", { cx: pts[i].x.toFixed(1), cy: pts[i].y.toFixed(1), r: pts[i].r.toFixed(1), fill: c[n.type], class: "ds-g-node", "data-id": n.id }, world);
+        e.addEventListener("mouseenter", () => this.lightNode(n.id));
+        e.addEventListener("mousemove", (ev) => this.showTip(ev, this.nodeTip(n)));
+        e.addEventListener("mouseleave", () => {
+          this.hideTip();
+          this.lightNode(null);
+        });
+        e.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (!moved) this.toggle({ kind: "object", id: n.id });
+        });
+        circles.push(e);
+      });
+      light(selId);
+      root.addEventListener("click", () => {
+        if (!moved && this.sel) this.cb.onSelect(null);
+      });
+      root.addEventListener("wheel", (ev) => {
+        const e = ev;
+        e.preventDefault();
+        const b = root.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top, z = this.zoom;
+        const k = Math.max(0.1, Math.min(8, z.k * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 4e-3)));
+        z.x = mx - (mx - z.x) * k / z.k;
+        z.y = my - (my - z.y) * k / z.k;
+        z.k = k;
+        place();
+      }, { passive: false });
+      root.addEventListener("mousedown", (ev) => {
+        const e = ev;
+        if (e.button) return;
+        const sx = e.clientX, sy = e.clientY, zx = this.zoom.x, zy = this.zoom.y;
+        moved = false;
+        const move = (q) => {
+          if (!moved && Math.hypot(q.clientX - sx, q.clientY - sy) < 4) return;
+          moved = true;
+          this.zoom.x = zx + q.clientX - sx;
+          this.zoom.y = zy + q.clientY - sy;
+          place();
+        };
+        const up = () => {
+          window.removeEventListener("mousemove", move);
+          window.removeEventListener("mouseup", up);
+        };
+        window.addEventListener("mousemove", move);
+        window.addEventListener("mouseup", up);
+      });
+      this.stage.appendChild(root);
+      const cutText = g.nodes.length < g.objects ? `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E ${fmtInt(g.nodes.length)} \u043D\u0430\u0439\u0437\u0432'\u044F\u0437\u0430\u043D\u0456\u0448\u0438\u0445 \u0456\u0437 ${fmtInt(g.objects)}. ` : "";
+      const skipText = g.skippedProcs ? ` \u0411\u0435\u0437 \u043B\u0456\u043D\u0456\u0439 \u0447\u0435\u0440\u0435\u0437 ${fmtInt(g.skippedProcs)} ${plural(g.skippedProcs, "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0443", "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440")} \u0456\u0437 \u0441\u043E\u0442\u043D\u044F\u043C\u0438 \u043F\u0430\u0440.` : "";
+      const note = el("div", "ds-g-note", `${cutText}\u0429\u043E \u0431\u0456\u043B\u044C\u0448\u0435 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 (\u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438 \u0442\u0435\u0436), \u0442\u043E \u0431\u0456\u043B\u044C\u0448\u0435 \u043A\u043E\u043B\u043E \u0456 \u0431\u043B\u0438\u0436\u0447\u0435 \u0434\u043E \u0446\u0435\u043D\u0442\u0440\u0443.${skipText}`);
+      note.title = note.textContent || "";
+      this.stage.appendChild(note);
+    }
+    renderGraphSide(id) {
+      const { g } = this.graphData();
+      const side = this.side, c = this.s.colors;
+      const h = (t) => {
+        side.appendChild(el("h4", "", t));
+      };
+      if (id !== null) {
+        this.renderObjectSide(id, g);
+        return;
+      }
+      side.appendChild(el("h3", "", g.schema));
+      side.appendChild(el("div", "ds-muted", objects(g.objects)));
+      const types = { T: 0, V: 0, P: 0, U: 0 };
+      this.graph.nodes.forEach((n) => {
+        if (schemaName(n.id) === g.schema) types[n.type]++;
+      });
+      for (const t of TYPE_ORDER) if (types[t] || t !== "U") side.appendChild(this.bar2(TYPE_TEXT[t], types[t], g.objects, c[t]));
+      h("\u041D\u0430\u0439\u0437\u0432'\u044F\u0437\u0430\u043D\u0456\u0448\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438");
+      const max = Math.max(1, g.nodes[0].total);
+      g.nodes.slice(0, 20).forEach((n) => {
+        const r = this.bar2(n.name, n.total, max, c[n.type], () => this.toggle({ kind: "object", id: n.id }));
+        r.title = this.nodeTip(n).join("\n");
+        r.addEventListener("mouseenter", () => this.lightNode(n.id));
+        r.addEventListener("mouseleave", () => this.lightNode(null));
+        side.appendChild(r);
+      });
+      const ext = /* @__PURE__ */ new Map();
+      g.nodes.forEach((n) => n.ext.forEach(([s, k]) => ext.set(s, (ext.get(s) || 0) + k)));
+      this.schemaBars("\u041F\u043E\u0432'\u044F\u0437\u0430\u043D\u0456 \u0441\u0445\u0435\u043C\u0438", Array.from(ext.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+      side.appendChild(el("div", "ds-muted small", UI_TEXT.graphHint));
+    }
+    /** Список схем зі смужками; клік відкриває граф схеми. */
+    schemaBars(title, list) {
+      if (!list.length) return;
+      this.side.appendChild(el("h4", "", title));
+      list.slice(0, 8).forEach(([s, k]) => this.side.appendChild(this.bar2(s, k, list[0][1], void 0, () => this.cb.onOpenGraph(s))));
+      if (list.length > 8) this.side.appendChild(el("div", "ds-muted small", `\u0456 \u0449\u0435 ${fmtInt(list.length - 8)}`));
+    }
+    renderObjectSide(id, shown) {
+      const side = this.side;
+      side.appendChild(el("h3", "", id));
+      const v = this.graph && this.graph.nodes.get(id);
+      if (!v) {
+        side.appendChild(el("div", "ds-muted", "\u041E\u0431'\u0454\u043A\u0442\u0430 \u043D\u0435\u043C\u0430\u0454 \u0432 \u043F\u043E\u0442\u043E\u0447\u043D\u0438\u0445 \u0434\u0430\u043D\u0438\u0445."));
+        return;
+      }
+      const n = shown && shown.nodes.find((x) => x.id === id) || schemaGraph(this.graph, schemaName(id), Infinity).nodes.find((x) => x.id === id);
+      side.appendChild(el("div", "ds-muted", `${TYPE_ONE[n.type]} \xB7 ${links(n.total)}`));
+      const mx = Math.max(1, n.total);
+      side.append(this.bar2("\u0443 \u0441\u0432\u043E\u0457\u0439 \u0441\u0445\u0435\u043C\u0456", n.inner, mx), this.bar2("\u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438", n.outer, mx));
+      const near = (title, ids, color) => {
+        const list = Array.from(ids).filter((o) => o !== id).map((o) => this.graph.nodes.get(o)).sort((a, b) => b.parents.size + b.children.size - (a.parents.size + a.children.size) || a.id.localeCompare(b.id));
+        if (!list.length) return;
+        const h = el("h4", "", `${title} (${fmtInt(list.length)})`);
+        h.style.color = color;
+        side.appendChild(h);
+        list.slice(0, 12).forEach((o) => {
+          const r = el("div", "ds-row", o.id);
+          r.addEventListener("mouseenter", () => this.lightNode(o.id));
+          r.addEventListener("mouseleave", () => this.lightNode(null));
+          side.appendChild(r);
+        });
+        if (list.length > 12) side.appendChild(el("div", "ds-muted small", `\u0456 \u0449\u0435 ${fmtInt(list.length - 12)}`));
+      };
+      near("\u0414\u0436\u0435\u0440\u0435\u043B\u0430", v.parents, this.s.colors.in);
+      near("\u0417\u0430\u043B\u0435\u0436\u043D\u0456", v.children, this.s.colors.out);
+      this.schemaBars("\u041F\u043E\u0432'\u044F\u0437\u0430\u043D\u0456 \u0441\u0445\u0435\u043C\u0438", n.ext);
     }
     // ---------- панель подробиць ----------
     bar2(label, n, max, color, onClick) {
@@ -2234,7 +2437,17 @@ svg.ds-flow text {
       f.style.background = color || this.s.colors.accent;
       t.appendChild(f);
       r.append(l, t, el("span", "ds-bar2-n", fmtInt(n)));
-      if (onClick) r.addEventListener("click", onClick);
+      if (onClick) {
+        r.tabIndex = 0;
+        r.setAttribute("role", "button");
+        r.addEventListener("click", onClick);
+        r.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            onClick();
+          }
+        });
+      }
       return r;
     }
     renderSide() {
@@ -2246,6 +2459,14 @@ svg.ds-flow text {
       };
       const sel = this.sel;
       if (this.note) side.appendChild(el("div", "ds-filter" + (this.note.warn ? " warn" : ""), this.note.text));
+      if (this.s.view === "graph" && !(sel && sel.kind === "pair")) {
+        this.renderGraphSide(sel && sel.kind === "object" ? sel.id : null);
+        return;
+      }
+      if (sel && sel.kind === "object") {
+        this.renderObjectSide(sel.id, null);
+        return;
+      }
       if (sel && sel.kind === "schema") {
         const s = m.schemas.find((x) => x.name === sel.name);
         side.appendChild(el("h3", "", sel.name));
@@ -2281,8 +2502,8 @@ svg.ds-flow text {
         if (m.procsAsLinks) {
           side.append(this.bar2("\u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", l.viaProc, l.count), this.bar2("\u043D\u0430\u043F\u0440\u044F\u043C\u0443", l.direct, l.count));
         }
-        const back2 = m.links.find((x) => x.from === sel.to && x.to === sel.from);
-        if (back2) side.appendChild(el("div", "ds-row link", `\u0417\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u0439 \u043F\u043E\u0442\u0456\u043A: ${sel.to} \u2192 ${sel.from}, ${links(back2.count)}`)).addEventListener("click", () => this.cb.onSelect({ kind: "pair", from: sel.to, to: sel.from }));
+        const back = m.links.find((x) => x.from === sel.to && x.to === sel.from);
+        if (back) side.appendChild(el("div", "ds-row link", `\u0417\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u0439 \u043F\u043E\u0442\u0456\u043A: ${sel.to} \u2192 ${sel.from}, ${links(back.count)}`)).addEventListener("click", () => this.cb.onSelect({ kind: "pair", from: sel.to, to: sel.from }));
         if (this.graph) {
           const d = pairDetail(this.graph, sel.from, sel.to, m.procsAsLinks);
           if (d.procs.length) {
@@ -2319,19 +2540,14 @@ svg.ds-flow text {
           () => this.cb.onSelect({ kind: "pair", from: l.from, to: l.to })
         )));
       }
-      const back = m.links.filter((l) => l.back);
-      if (back.length) {
-        h("\u041F\u043E\u0442\u043E\u043A\u0438 \xAB\u043D\u0430\u0437\u0430\u0434\xBB (\u0434\u043E \u0441\u0445\u0435\u043C\u0438 \u0431\u043B\u0438\u0436\u0447\u043E\u0457 \u0434\u043E \u0434\u0436\u0435\u0440\u0435\u043B)");
-        back.slice(0, 5).forEach((l) => side.appendChild(el("div", "ds-row link", `${l.from} \u2192 ${l.to} \u2014 ${fmtInt(l.count)}`)).addEventListener("click", () => this.cb.onSelect({ kind: "pair", from: l.from, to: l.to })));
-      }
       const onlyOut = m.schemas.filter((s) => !s.in && s.out), onlyIn = m.schemas.filter((s) => s.in && !s.out);
-      const isolated = m.schemas.filter((s) => !s.in && !s.out);
+      const isolated = m.schemas.filter((s) => !s.in && !s.out && !m.procOnly.includes(s.name));
       if (onlyOut.length || onlyIn.length || isolated.length) h("\u0429\u043E \u0432\u0438\u0434\u043D\u043E \u043E\u0434\u0440\u0430\u0437\u0443");
       if (onlyOut.length) side.appendChild(el("div", "ds-row", `\u041B\u0438\u0448\u0435 \u0432\u0456\u0434\u0434\u0430\u044E\u0442\u044C \u0434\u0430\u043D\u0456: ${onlyOut.map((s) => s.name).join(", ")}`));
       if (onlyIn.length) side.appendChild(el("div", "ds-row", `\u041B\u0438\u0448\u0435 \u043F\u0440\u0438\u0439\u043C\u0430\u044E\u0442\u044C: ${onlyIn.map((s) => s.name).join(", ")}`));
       if (isolated.length) side.appendChild(el("div", "ds-row", `\u0411\u0435\u0437 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 \u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438: ${isolated.map((s) => s.name).join(", ")}`));
       if (m.procOnly.length) {
-        side.appendChild(el("div", "ds-muted small", `\u041B\u0438\u0448\u0435 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 (\u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u044F\u043A \u0441\u0442\u0440\u0456\u043B\u043A\u0438): ${m.procOnly.join(", ")}. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB${UI_TEXT.procsAsLinks}\xBB, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0457\u0445 \u044F\u043A \u0441\u0445\u0435\u043C\u0438.`));
+        side.appendChild(el("div", "ds-muted small", `\u041B\u0438\u0448\u0435 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438: ${m.procOnly.join(", ")}. \u0407\u0445\u043D\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043C\u0456\u0436 \u0441\u0445\u0435\u043C\u0430\u043C\u0438, \u0437 \u044F\u043A\u0438\u0445 \u0432\u043E\u043D\u0438 \u0447\u0438\u0442\u0430\u044E\u0442\u044C \u0456 \u0432 \u044F\u043A\u0456 \u043F\u0438\u0448\u0443\u0442\u044C. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB${UI_TEXT.procsAsLinks}\xBB, \u0449\u043E\u0431 \u0440\u0430\u0445\u0443\u0432\u0430\u0442\u0438 \u0457\u0445 \u0437\u0430 \u0441\u0430\u043C\u043E\u044E \u0441\u0445\u0435\u043C\u043E\u044E.`));
       }
       side.appendChild(el("div", "ds-muted small", UI_TEXT.clickHint));
     }
@@ -2346,8 +2562,11 @@ svg.ds-flow text {
     return v && typeof v === "object" ? String(v.value) : String(v || "");
   }
   function readView(v) {
+    return enumValue(v) === "graph" ? "graph" : "cards";
+  }
+  function readSort(v) {
     const s = enumValue(v);
-    return s === "matrix" || s === "cards" ? s : "flow";
+    return s === "in" || s === "out" || s === "name" ? s : "total";
   }
   var Visual = class {
     constructor(options) {
@@ -2369,6 +2588,8 @@ svg.ds-flow text {
       __publicField(this, "modelKey", "");
       __publicField(this, "theme", "light");
       __publicField(this, "sel", null);
+      /** Схема, яку показує «Граф схеми» (порожньо — найбільша). */
+      __publicField(this, "graphSchema", "");
       __publicField(this, "width", 800);
       __publicField(this, "height", 500);
       __publicField(this, "lastDrawKey", "");
@@ -2386,9 +2607,10 @@ svg.ds-flow text {
         onProcsAsLinks: (v) => this.setProp("schemas", "procsAsLinks", v, () => {
           this.settings.schemas.procsAsLinks.value = v;
         }),
-        onMinLinks: (v) => this.setProp("schemas", "minLinks", Math.min(MIN_LINKS_MAX, v), () => {
-          this.settings.schemas.minLinks.value = Math.min(MIN_LINKS_MAX, v);
+        onSort: (k) => this.setProp("schemas", "sort", k, () => {
+          this.settings.schemas.sort.value = SORT_ITEMS.find((i) => i.value === k);
         }),
+        onOpenGraph: (name) => this.openGraph(name),
         onTheme: (t) => this.setProp("colors", "theme", t, () => {
           this.settings.colors.theme.value = THEME_ITEMS.find((i) => i.value === t);
         })
@@ -2409,6 +2631,7 @@ svg.ds-flow text {
         this.settings = this.settingsService.populateFormattingSettingsModel(SchemasSettingsModel, dv);
         this.dataView = dv || null;
         this.applyTheme(dv);
+        this.readGraphSchema(dv);
         const change = this.snap && !(options.type & UPDATE_DATA) ? "none" : this.detect(dv);
         if (change !== "none") {
           const r = readEdgeRows(dv);
@@ -2492,7 +2715,9 @@ svg.ds-flow text {
         },
         view: readView(s.view.value),
         procsAsLinks: s.procsAsLinks.value,
-        minLinks: Math.max(1, Math.min(MIN_LINKS_MAX, Math.round(Number(s.minLinks.value) || 1))),
+        sort: readSort(s.sort.value),
+        maxNodes: Math.max(NODES_MIN, Math.min(NODES_MAX, Math.round(Number(s.maxNodes.value) || NODES_DEFAULT))),
+        graphSchema: this.graphSchema,
         showSide: s.showSide.value
       };
     }
@@ -2521,9 +2746,30 @@ svg.ds-flow text {
     // ---------- вибір і фільтр ----------
     select(sel) {
       this.sel = sel;
+      if (sel && sel.kind === "schema") this.graphSchema = sel.name;
       this.applyFilter();
-      this.host.persistProperties({ merge: [{ objectName: "state", selector: null, properties: { selection: encodeSelection(sel) } }] });
+      this.persistState([]);
       this.draw();
+    }
+    /** Показати граф схеми (з таблиці, списку схем чи панелі). Вибраний об'єкт іншої схеми знімається. */
+    openGraph(name) {
+      this.graphSchema = name;
+      if (this.sel && !(this.sel.kind === "schema" && this.sel.name === name)) {
+        this.sel = null;
+        this.applyFilter();
+      }
+      this.settings.schemas.view.value = VIEW_ITEMS.find((i) => i.value === "graph");
+      this.persistState([{ objectName: "schemas", selector: null, properties: { view: "graph" } }]);
+      this.draw();
+    }
+    persistState(more) {
+      const properties = { selection: encodeSelection(this.sel), graphSchema: this.graphSchema };
+      this.host.persistProperties({ merge: [{ objectName: "state", selector: null, properties }, ...more] });
+    }
+    readGraphSchema(dv) {
+      const o = dv && dv.metadata && dv.metadata.objects;
+      const v = o && o.state && o.state.graphSchema;
+      if (typeof v === "string") this.graphSchema = v;
     }
     /** Фільтр за вибраним: рядки схеми або потоку → один фільтр за «ІД зв'язку». */
     applyFilter() {
@@ -2535,7 +2781,7 @@ svg.ds-flow text {
       if (!this.host.hostCapabilities.allowInteractions) return;
       const plan = planLinks(this.graphRows, rowPicker(this.graph, this.sel, this.settings.schemas.procsAsLinks.value));
       this.filter.apply(this.linkTarget, plan.values);
-      this.view.setNote(plan.shared ? { text: `${fmtInt(plan.shared)} \u0406\u0414 \u0442\u0440\u0430\u043F\u043B\u044F\u044E\u0442\u044C\u0441\u044F \u0439 \u043F\u043E\u0437\u0430 \u0432\u0438\u0431\u0440\u0430\u043D\u0438\u043C\u0438 \u0440\u044F\u0434\u043A\u0430\u043C\u0438 (\u043D\u0430\u043F\u0440\u0438\u043A\u043B\u0430\u0434, ${plan.examples.join(", ")}): \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u043F\u043E\u043A\u0430\u0436\u0443\u0442\u044C \u0456 \u0446\u0456 \u0440\u044F\u0434\u043A\u0438.`, warn: true } : plan.values.length ? { text: `\u0424\u0456\u043B\u044C\u0442\u0440 \u0434\u043B\u044F \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432: ${fmtInt(plan.values.length)} \u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 (${fmtInt(plan.rows)} \u0440\u044F\u0434\u043A\u0456\u0432).`, warn: false } : null);
+      this.view.setNote(plan.shared ? { text: `${fmtInt(plan.shared)} \u0406\u0414 \u0442\u0440\u0430\u043F\u043B\u044F\u044E\u0442\u044C\u0441\u044F \u0439 \u043F\u043E\u0437\u0430 \u0432\u0438\u0431\u0440\u0430\u043D\u0438\u043C\u0438 \u0440\u044F\u0434\u043A\u0430\u043C\u0438 (\u043D\u0430\u043F\u0440\u0438\u043A\u043B\u0430\u0434, ${plan.examples.join(", ")}): \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u043F\u043E\u043A\u0430\u0436\u0443\u0442\u044C \u0456 \u0446\u0456 \u0440\u044F\u0434\u043A\u0438.`, warn: true } : plan.values.length ? { text: `\u0424\u0456\u043B\u044C\u0442\u0440 \u0434\u043B\u044F \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432: ${fmtInt(plan.values.length)} \u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 (${fmtInt(plan.rows)} ${plural(plan.rows, "\u0440\u044F\u0434\u043E\u043A", "\u0440\u044F\u0434\u043A\u0438", "\u0440\u044F\u0434\u043A\u0456\u0432")}).`, warn: false } : null);
     }
     refreshFilter() {
       if (this.sel && this.filter.active) this.applyFilter();
@@ -3139,6 +3385,88 @@ svg.ds-flow text {
       };
     });
   }
+  function manySchemasRows(seed = 11) {
+    let s = seed >>> 0;
+    const rnd = () => {
+      s = s * 1103515245 + 12345 & 2147483647;
+      return s / 2147483647;
+    };
+    const names = [
+      "dwh",
+      "core",
+      "sales",
+      "finance",
+      "crm",
+      "erp",
+      "logistics",
+      "hr",
+      "marketing",
+      "risk",
+      "treasury",
+      "billing",
+      "pricing",
+      "stock",
+      "procurement",
+      "loyalty",
+      "web",
+      "mobile",
+      "support",
+      "contracts",
+      "partners",
+      "claims",
+      "audit",
+      "planning",
+      "budget",
+      "reporting",
+      "mart_sales",
+      "mart_fin",
+      "mart_ops",
+      "mart_hr",
+      "stage",
+      "landing",
+      "ref",
+      "geo",
+      "calendar",
+      "etl",
+      "util",
+      "archive",
+      "ml",
+      "scoring",
+      "kpi",
+      "exports",
+      "fraud",
+      "tax",
+      "assets"
+    ];
+    const T = [], P = [], V = [];
+    names.forEach((sch, i) => {
+      const size = Math.round(12 + 900 / Math.pow(i + 1, 0.85));
+      const nt = Math.round(size * (0.35 + 0.25 * rnd())), np = Math.round(size * (0.2 + 0.15 * rnd()));
+      T.push(Array.from({ length: nt }, (_, k) => `${sch}.${sch}_table_${k + 1}`));
+      P.push(Array.from({ length: np }, (_, k) => `${sch}.usp_${sch}_${k + 1}`));
+      V.push(Array.from({ length: Math.max(1, size - nt - np) }, (_, k) => `${sch}.v_${sch}_${k + 1}`));
+    });
+    const hub = (a) => a[Math.floor(Math.pow(rnd(), 2.6) * a.length)];
+    const other = (i) => rnd() < 0.55 ? i : Math.floor(Math.pow(rnd(), 1.4) * names.length);
+    const rows = [];
+    const add = (source, target, lineageType, ops) => {
+      rows.push({ source, target, lineageType, ops, rowIndex: rows.length, linkId: rows.length + 1 });
+    };
+    names.forEach((_, i) => {
+      for (const p of P[i]) {
+        const n = 2 + Math.floor(rnd() * 6);
+        for (let k = 0; k < n; k++) add(hub(T[other(i)]), p, "TP", OP.S);
+        if (rnd() < 0.3) add(hub(V[other(i)]), p, "VP", OP.S);
+        add(T[i][Math.floor(rnd() * T[i].length)], p, "TP", rnd() < 0.5 ? OP.I | OP.U : OP.TR | OP.I);
+        if (rnd() < 0.15) add(p, hub(P[other(i)]), "PP", OP.C);
+      }
+      for (const v of V[i]) {
+        const n = 1 + Math.floor(rnd() * 4);
+        for (let k = 0; k < n; k++) add(hub(T[other(i)]), v, "TV", 0);
+      }
+    });
+    return rows;
+  }
 
   // ../dwhLineage/src/graph.ts
   var OP2 = { S: 1, I: 2, U: 4, D: 8, TR: 16, C: 32 };
@@ -3255,6 +3583,7 @@ svg.ds-flow text {
   var $ = (id) => document.getElementById(id);
   function rowsFor(k) {
     if (k === "big") return syntheticRows();
+    if (k === "many") return toFakeRows(manySchemasRows());
     if (k === "demo") return demoRows.map((r, i) => ({
       source: r.source,
       target: r.target,
@@ -3272,7 +3601,7 @@ svg.ds-flow text {
     return toFakeRows(realisticRows());
   }
   var report = null;
-  var kind = "real";
+  var kind = "many";
   function renderRows() {
     const box = $("rows");
     box.replaceChildren();
@@ -3283,7 +3612,7 @@ svg.ds-flow text {
     const head = document.createElement("div");
     head.className = "rows-head";
     if (!vals) {
-      head.textContent = "\u0424\u0456\u043B\u044C\u0442\u0440\u0430 \u043D\u0435\u043C\u0430\u0454: \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u043F\u043E\u043A\u0430\u0437\u0443\u044E\u0442\u044C \u0443\u0441\u0456 \u0440\u044F\u0434\u043A\u0438. \u041A\u043B\u0456\u043A\u043D\u0456\u0442\u044C \u0441\u0445\u0435\u043C\u0443 \u0447\u0438 \u043F\u043E\u0442\u0456\u043A.";
+      head.textContent = "\u0424\u0456\u043B\u044C\u0442\u0440\u0430 \u043D\u0435\u043C\u0430\u0454: \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u043F\u043E\u043A\u0430\u0437\u0443\u044E\u0442\u044C \u0443\u0441\u0456 \u0440\u044F\u0434\u043A\u0438. \u041A\u043B\u0456\u043A\u043D\u0456\u0442\u044C \u0441\u0445\u0435\u043C\u0443 \u0447\u0438 \u043E\u0431'\u0454\u043A\u0442.";
       box.appendChild(head);
       return;
     }
