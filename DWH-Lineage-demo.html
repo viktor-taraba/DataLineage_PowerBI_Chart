@@ -1226,6 +1226,12 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
   font-size: 10px;
   line-height: 15px;
 }
+/* «Тільки модифікації» і «+ джерела» переносяться разом. */
+.dwh-lineage .dl-mod-grp {
+  display: inline-flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
 /* Кнопка теми: лише іконка. */
 .dwh-lineage .dl-theme-btn {
   display: inline-flex;
@@ -1571,23 +1577,29 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       maxDown
     };
   }
-  function fillChainGraph(g) {
+  function fillChainGraph(g, seeds = []) {
     const reach = /* @__PURE__ */ new Set();
     const stack = [];
-    g.edges.forEach((e) => {
-      if (e.kind === "write" && !reach.has(e.source)) {
-        reach.add(e.source);
-        stack.push(e.source);
+    const seed = (id) => {
+      if (!reach.has(id) && g.nodes.has(id)) {
+        reach.add(id);
+        stack.push(id);
       }
+    };
+    g.edges.forEach((e) => {
+      if (e.kind === "write") seed(e.source);
     });
+    for (const id of seeds) seed(id);
     while (stack.length) {
       const cur = stack.pop();
-      g.nodes.get(cur).parents.forEach((p) => {
-        if (!reach.has(p)) {
-          reach.add(p);
-          stack.push(p);
-        }
-      });
+      const n = g.nodes.get(cur);
+      n.parents.forEach((p) => seed(p));
+      if (g.callsReversed) {
+        n.children.forEach((c) => {
+          const e = g.edges.get(edgeKey(cur, c));
+          if (e && e.kind === "call") seed(c);
+        });
+      }
     }
     const nodes = /* @__PURE__ */ new Map();
     g.nodes.forEach((n) => {
@@ -2858,6 +2870,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     tipManyEdges: (n) => `\u0422\u0443\u0442 \u043F\u0440\u043E\u0445\u043E\u0434\u044F\u0442\u044C ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`,
     tipLevels: (n) => `${n} ${plural3(n, "\u0440\u0456\u0432\u0435\u043D\u044C", "\u0440\u0456\u0432\u043D\u0456", "\u0440\u0456\u0432\u043D\u0456\u0432")}`,
     tipMode: "\u0420\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB: \u0432\u0440\u0430\u0445\u043E\u0432\u0430\u043D\u043E \u043B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F",
+    tipModeSources: "\u0420\u0435\u0436\u0438\u043C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457 + \u0434\u0436\u0435\u0440\u0435\u043B\u0430\xBB: \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F \u0456 \u0434\u0436\u0435\u0440\u0435\u043B\u0430 \u0444\u043E\u043A\u0443\u0441\u0430",
     tipHint: "\u041F\u043E\u0434\u0432\u0456\u0439\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \xB7 Ctrl+\u043A\u043B\u0456\u043A \u2014 \u0432\u0438\u0431\u0440\u0430\u0442\u0438 \u043A\u0456\u043B\u044C\u043A\u0430",
     tipBeyond: (n, up) => `\u0429\u0435 ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")} \u0437\u0430 \u043C\u0435\u0436\u0435\u044E \u0433\u043B\u0438\u0431\u0438\u043D\u0438. \u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0456"} \u043B\u0438\u0448\u0435 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430`,
     tipAtLimit: (n, max) => `\u0429\u0435 ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}, \u0430\u043B\u0435 \u0446\u0435 \u043C\u0435\u0436\u0430 \u0432\u0456\u0437\u0443\u0430\u043B\u0443 \u2014 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0456\u0434 \u0444\u043E\u043A\u0443\u0441\u0430. \u041A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \u0456 \u0439\u0442\u0438 \u0434\u0430\u043B\u0456 \u0432\u0456\u0434 \u043D\u044C\u043E\u0433\u043E`,
@@ -2935,7 +2948,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     selectLineageHint: "\u0424\u0456\u043B\u044C\u0442\u0440\u0443\u0454 \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u0437\u0432\u0456\u0442\u0443 \u0434\u043E \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 \u043F\u043E\u0442\u043E\u0447\u043D\u043E\u0433\u043E \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0430 (\u043E\u0431\u0438\u0434\u0432\u0430 \u043A\u0456\u043D\u0446\u0456 \u0432 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0443). \u0417\u0432\u0456\u0434\u0442\u0438 \u0457\u0445 \u043C\u043E\u0436\u043D\u0430 \u0432\u0438\u0432\u0430\u043D\u0442\u0430\u0436\u0438\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 \xABExport data\xBB. \u041F\u043E\u0432\u0442\u043E\u0440\u043D\u0438\u0439 \u043A\u043B\u0456\u043A \u2014 \u0441\u043A\u0438\u043D\u0443\u0442\u0438",
     modOnly: "\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457",
     modOnlyHint: "\u041B\u0438\u0448\u0435 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F \u0442\u0430\u0431\u043B\u0438\u0446\u044C: \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457 \u0442\u0430 \u0442\u0435, \u0449\u043E \u0432\u0435\u0434\u0435 \u0434\u043E \u043D\u0438\u0445. \u0427\u0438\u0441\u0442\u0456 \u0447\u0438\u0442\u0430\u043D\u043D\u044F \u0439 \u0437\u0432\u0456\u0442\u043D\u0456 views \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E.",
-    notInFill: "\u0426\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u043D\u0435 \u0431\u0435\u0440\u0435 \u0443\u0447\u0430\u0441\u0442\u0456 \u0432 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u0456 \u0442\u0430\u0431\u043B\u0438\u0446\u044C. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0432\u0441\u0456 \u0437\u0432'\u044F\u0437\u043A\u0438.",
+    modSources: "+ \u0434\u0436\u0435\u0440\u0435\u043B\u0430",
+    modSourcesHint: "\u0414\u043E\u0434\u0430\u0442\u0438 \u0434\u043E \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u0456\u0432 \u043D\u0430\u043F\u043E\u0432\u043D\u0435\u043D\u043D\u044F \u0434\u0436\u0435\u0440\u0435\u043B\u0430 \u0444\u043E\u043A\u0443\u0441\u0430: \u0437\u0432\u0456\u0434\u043A\u0438 \u0432\u0456\u043D \u0431\u0435\u0440\u0435 \u0434\u0430\u043D\u0456 \u0456 \u044F\u043A \u0446\u0456 \u0434\u0436\u0435\u0440\u0435\u043B\u0430 \u043D\u0430\u043F\u043E\u0432\u043D\u044E\u044E\u0442\u044C\u0441\u044F \u2014 \u043D\u0430\u0432\u0456\u0442\u044C \u044F\u043A\u0449\u043E \u0441\u0430\u043C \u0444\u043E\u043A\u0443\u0441 \u043D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454.",
+    notInFill: "\u041E\u0431'\u0454\u043A\u0442 \u043D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454 \u0456 \u043D\u0435 \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440, \u0449\u043E \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u044E\u0442\u044C, \u0442\u043E\u043C\u0443 \u0432 \u0440\u0435\u0436\u0438\u043C\u0456 \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB \u0439\u043E\u0433\u043E \u0437\u0432'\u044F\u0437\u043A\u0438, \u0437\u043E\u043A\u0440\u0435\u043C\u0430 \u0437 \u0434\u0436\u0435\u0440\u0435\u043B\u0430\u043C\u0438, \u043F\u0440\u0438\u0445\u043E\u0432\u0430\u043D\u043E. \u0423\u0432\u0456\u043C\u043A\u043D\u0456\u0442\u044C \xAB+ \u0434\u0436\u0435\u0440\u0435\u043B\u0430\xBB, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438, \u0437\u0432\u0456\u0434\u043A\u0438 \u0432\u0456\u043D \u0431\u0435\u0440\u0435 \u0434\u0430\u043D\u0456 \u0456 \u044F\u043A \u0432\u043E\u043D\u0438 \u043D\u0430\u043F\u043E\u0432\u043D\u044E\u044E\u0442\u044C\u0441\u044F, \u0430\u0431\u043E \u0432\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB.",
+    notInFillSources: "\u041E\u0431'\u0454\u043A\u0442 \u043D\u0456\u0447\u043E\u0433\u043E \u043D\u0435 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454, \u043D\u0435 \u0432\u0438\u043A\u043B\u0438\u043A\u0430\u0454 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440, \u0449\u043E \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u044E\u0442\u044C, \u0456 \u043D\u0435 \u043C\u0430\u0454 \u0434\u0436\u0435\u0440\u0435\u043B. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB\u0422\u0456\u043B\u044C\u043A\u0438 \u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0430\u0446\u0456\u0457\xBB, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0432\u0441\u0456 \u0439\u043E\u0433\u043E \u0437\u0432'\u044F\u0437\u043A\u0438.",
     fit: "\u0412\u043C\u0456\u0441\u0442\u0438\u0442\u0438",
     zoomIn: "\u0417\u0431\u0456\u043B\u044C\u0448\u0438\u0442\u0438",
     zoomOut: "\u0417\u043C\u0435\u043D\u0448\u0438\u0442\u0438",
@@ -2995,10 +3011,24 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       __publicField(this, "cb");
       __publicField(this, "graph", null);
       __publicField(this, "settings");
-      __publicField(this, "state", { focus: null, up: 2, down: 2, allLevels: false, modificationsOnly: false, view: "graph", schemas: [], showDeleted: false });
+      __publicField(this, "state", {
+        focus: null,
+        up: 2,
+        down: 2,
+        allLevels: false,
+        modificationsOnly: false,
+        modsWithSources: false,
+        view: "graph",
+        schemas: [],
+        showDeleted: false
+      });
       /** Повний граф із даних. this.graph — активний: повний або підграф наповнення. */
       __publicField(this, "baseGraph", null);
       __publicField(this, "fillGraph", null);
+      /** Підграф «тільки модифікації + джерела» для поточного фокуса. */
+      __publicField(this, "fillSrcGraph", null);
+      __publicField(this, "fillSrcFrom", null);
+      __publicField(this, "fillSrcFocus", null);
       /** Граф, з якого порахований fillGraph (з видаленими або без них). */
       __publicField(this, "fillFrom", null);
       __publicField(this, "delBtn");
@@ -3038,6 +3068,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       __publicField(this, "fitBtn");
       __publicField(this, "selLinBtn");
       __publicField(this, "themeBtn");
+      __publicField(this, "modSrcBtn");
       __publicField(this, "lineageSelected", false);
       __publicField(this, "lineageSig", "");
       __publicField(this, "lineageNote", null);
@@ -3086,6 +3117,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       if (graph !== this.baseGraph) {
         this.baseGraph = graph;
         this.fillGraph = null;
+        this.fillSrcGraph = null;
         this.fillFrom = null;
         if (this.delBtn) this.delBtn.title = "";
         this.updateSchemaButton();
@@ -3158,7 +3190,14 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     applyMode() {
       if (!this.baseGraph) return;
       let g = this.activeBase();
-      if (this.state.modificationsOnly) {
+      if (this.state.modificationsOnly && this.state.modsWithSources && this.state.focus) {
+        if (!this.fillSrcGraph || this.fillSrcFrom !== g || this.fillSrcFocus !== this.state.focus) {
+          this.fillSrcGraph = fillChainGraph(g, [this.state.focus]);
+          this.fillSrcFrom = g;
+          this.fillSrcFocus = this.state.focus;
+        }
+        g = this.fillSrcGraph;
+      } else if (this.state.modificationsOnly) {
         if (!this.fillGraph || this.fillFrom !== g) {
           this.fillGraph = fillChainGraph(g);
           this.fillFrom = g;
@@ -3175,12 +3214,13 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     setState(s) {
       const prevFocus = this.state.focus;
       const prevMode = this.state.modificationsOnly;
+      const prevSrc = this.state.modsWithSources;
       const prevDel = this.state.showDeleted;
       if (s.focus) this.missingFocus = null;
       this.state = { ...this.state, ...s };
       if (s.schemas && this.schemaBtn) this.updateSchemaButton();
       if (this.state.showDeleted !== prevDel && this.schemaBtn && this.baseGraph) this.updateSchemaButton();
-      if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode || this.state.showDeleted !== prevDel) {
+      if (this.state.focus !== prevFocus || this.state.modificationsOnly !== prevMode || this.state.showDeleted !== prevDel || this.state.modsWithSources !== prevSrc) {
         this.expandedLevels.clear();
         this.clearExpanded();
       }
@@ -3198,6 +3238,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     }
     render(fit = true) {
       this.clearSvg();
+      if (this.state.modificationsOnly && this.state.modsWithSources) this.applyMode();
       const g = this.graph;
       if (!g || g.nodes.size === 0) {
         this.lin = null;
@@ -3253,7 +3294,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         this.renderTables();
         this.updateToolbar();
         this.syncSearchInput();
-        const note2 = this.state.modificationsOnly && !inFillChain(this.graph, this.state.focus) ? UI_TEXT.notInFill : "";
+        const note2 = this.modeNote();
         this.notice.textContent = note2;
         this.notice.style.display = note2 ? "block" : "none";
         return;
@@ -3283,7 +3324,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const cutUp = this.lin.maxUp > MAX_DEPTH && (this.state.allLevels || this.state.up >= MAX_DEPTH);
       const cutDown = this.lin.maxDown > MAX_DEPTH && (this.state.allLevels || this.state.down >= MAX_DEPTH);
       if (cutUp || cutDown) note = (note ? note + " " : "") + UI_TEXT.depthCut(MAX_DEPTH);
-      if (this.state.modificationsOnly && !inFillChain(this.graph, this.state.focus)) note = UI_TEXT.notInFill;
+      const mn = this.modeNote();
+      if (mn) note = mn;
       this.notice.textContent = note;
       this.notice.style.display = note ? "block" : "none";
       if (fit) this.fit();
@@ -3374,6 +3416,17 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         this.applyMode();
         this.commit();
       });
+      this.modSrcBtn = el2("button", "dl-btn dl-toggle", UI_TEXT.modSources);
+      this.modSrcBtn.title = UI_TEXT.modSourcesHint;
+      this.modSrcBtn.addEventListener("click", () => {
+        this.state.modsWithSources = !this.state.modsWithSources;
+        this.expandedLevels.clear();
+        this.clearExpanded();
+        this.applyMode();
+        this.commit();
+      });
+      const modGrp = el2("span", "dl-mod-grp");
+      modGrp.append(this.modBtn, this.modSrcBtn);
       this.delBtn = el2("button", "dl-btn dl-toggle dl-del-btn", UI_TEXT.deletedBtn);
       this.delBtn.style.display = "none";
       this.delBtn.addEventListener("click", () => {
@@ -3449,7 +3502,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       document.addEventListener("mousedown", (e) => {
         if (this.schemaPanel.style.display === "block" && !schemaWrap.contains(e.target)) this.toggleSchemaPanel(false);
       });
-      this.toolbar.append(seg, searchWrap, typeWrap, schemaWrap, this.backBtn, upGrp, downGrp, this.allBtn, this.modBtn, this.delBtn, this.selLinBtn, this.fitBtn, this.themeBtn, this.stats);
+      this.toolbar.append(seg, searchWrap, typeWrap, schemaWrap, this.backBtn, upGrp, downGrp, this.allBtn, modGrp, this.delBtn, this.selLinBtn, this.fitBtn, this.themeBtn, this.stats);
       const canvasWrap = el2("div", "dl-canvas");
       this.canvasEl = canvasWrap;
       this.svgEl = svg("svg", { width: "100%", height: "100%" });
@@ -3577,6 +3630,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         this.delBtn.title = UI_TEXT.deletedHint(dn, de);
       }
       this.modBtn.setAttribute("aria-pressed", String(st.modificationsOnly));
+      this.modSrcBtn.style.display = st.modificationsOnly ? "" : "none";
+      this.modSrcBtn.classList.toggle("dl-on", !!st.modsWithSources);
+      this.modSrcBtn.setAttribute("aria-pressed", String(!!st.modsWithSources));
       this.backBtn.disabled = this.history.length === 0;
       this.stats.textContent = lin ? `\u2191 ${lin.totalUp} \xB7 \u2193 ${lin.totalDown}` : "";
       this.stats.title = lin ? UI_TEXT.statsHint(lin.totalUp, lin.totalDown) : "";
@@ -3648,6 +3704,11 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.selected = new Set(ids);
       this.applySelectionStyles();
     }
+    /** Пояснення для фокуса поза ланцюжками наповнення в режимі «Тільки модифікації». */
+    modeNote() {
+      if (!this.state.modificationsOnly || !this.state.focus || inFillChain(this.graph, this.state.focus)) return "";
+      return this.state.modsWithSources ? UI_TEXT.notInFillSources : UI_TEXT.notInFill;
+    }
     /** Чи увімкнено «Вибрати ланцюжок» (для узгодження з фільтром, збереженим у звіті). */
     isLineageSelected() {
       return this.lineageSelected;
@@ -3687,7 +3748,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         }
         h ^= 124;
       }
-      const sig = this.state.focus + "|" + ids.length + ":" + (h >>> 0) + "|" + this.state.modificationsOnly + "|" + this.state.up + "|" + this.state.down + "|" + this.state.allLevels + "|" + this.state.showDeleted;
+      const sig = this.state.focus + "|" + ids.length + ":" + (h >>> 0) + "|" + this.state.modificationsOnly + "|" + !!this.state.modsWithSources + "|" + this.state.up + "|" + this.state.down + "|" + this.state.allLevels + "|" + this.state.showDeleted;
       if (sig === this.lineageSig) return;
       this.lineageSig = sig;
       this.cb.onSelectLineage(ids, this.state.showDeleted);
@@ -4221,7 +4282,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       };
       opsSection(UI_TEXT.tipModifiedBy, writers);
       opsSection(UI_TEXT.tipModifies, written);
-      if (this.state.modificationsOnly) box.appendChild(el2("div", "dl-tip-note", UI_TEXT.tipMode));
+      if (this.state.modificationsOnly) {
+        box.appendChild(el2("div", "dl-tip-note", this.state.modsWithSources ? UI_TEXT.tipModeSources : UI_TEXT.tipMode));
+      }
       box.appendChild(el2("div", "dl-tip-foot", UI_TEXT.tipHint));
       return box;
     }
