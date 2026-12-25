@@ -540,6 +540,16 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
   background: var(--dl-on-bg);
   color: var(--dl-on-text);
 }
+.dwh-lineage .dl-tnotice {
+  display: none;
+  flex: none;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--dl-warn-border);
+  background: var(--dl-warn-bg);
+  color: var(--dl-warn-text);
+  font-size: 12px;
+  line-height: 1.35;
+}
 .dwh-lineage .dl-list,
 .dwh-lineage .dl-matrix {
   position: absolute;
@@ -1481,6 +1491,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     const expandedDown = /* @__PURE__ */ new Set();
     const expandedSide = /* @__PURE__ */ new Set();
     const side = /* @__PURE__ */ new Map();
+    const added = /* @__PURE__ */ new Map();
     const lin = { level, crossLevel };
     if (expanded) {
       const legacy = expanded instanceof Set;
@@ -1492,10 +1503,16 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         sets.down.forEach((id) => pending.push([id, "down"]));
         if (sets.side) sets.side.forEach((id) => pending.push([id, "side"]));
       }
+      const order = sets && sets.order;
+      const seqOf = (id, d, i) => {
+        const k = order && d ? order.get(d + ":" + id) : void 0;
+        return k !== void 0 ? k : i;
+      };
       let changed = pending.length > 0;
       while (changed) {
         changed = false;
-        for (const [id, d] of pending) {
+        for (let pi = 0; pi < pending.length; pi++) {
+          const [id, d] = pending[pi];
           const placed = level.get(id);
           if (placed === void 0) continue;
           if (d === "side") {
@@ -1507,6 +1524,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
               if (!level.has(m)) {
                 level.set(m, placed);
                 side.set(m, id);
+                added.set(m, seqOf(id, "side", pi));
                 changed = true;
               }
             });
@@ -1525,6 +1543,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
           (dir === "up" ? n.parents : n.children).forEach((m) => {
             if (!level.has(m)) {
               level.set(m, dir === "up" ? lv - 1 : lv + 1);
+              added.set(m, seqOf(id, d, pi));
               setCross(m);
               changed = true;
             }
@@ -1571,6 +1590,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       hiddenSide,
       expandedSide,
       side,
+      added,
       totalUp: allUp.size,
       totalDown: allDown.size,
       maxUp,
@@ -1801,15 +1821,29 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       byLevel.get(lv).push(id);
     });
     const levels = Array.from(byLevel.keys()).sort((a, b) => a - b);
-    const userCap = (lv) => opt.maxPerColumn > 0 && !opt.expandedLevels.has(lv) ? opt.maxPerColumn : Infinity;
+    const added = lin.added || /* @__PURE__ */ new Map();
+    const sources = /* @__PURE__ */ new Set();
+    for (const set of [lin.expandedUp, lin.expandedDown, lin.expandedSide]) if (set) set.forEach((id) => sources.add(id));
+    const capped = (lv) => opt.maxPerColumn > 0 && !opt.expandedLevels.has(lv);
+    const userEff = (lv) => {
+      const ids = byLevel.get(lv);
+      if (!capped(lv)) return { total: ids.length, base: ids.length };
+      let nAdded = 0;
+      for (const id of ids) if (added.has(id)) nAdded++;
+      const base = Math.min(ids.length - nAdded, opt.maxPerColumn);
+      const extra = Math.min(nAdded, 2 * opt.maxPerColumn - base);
+      return { total: base + extra, base };
+    };
     const eff = /* @__PURE__ */ new Map();
+    const baseEff = /* @__PURE__ */ new Map();
     let total = 0;
     let lineageTotal = 0;
     levels.forEach((lv) => {
       const n = byLevel.get(lv).length;
-      const e = Math.min(n, userCap(lv));
-      eff.set(lv, e);
-      total += e;
+      const e = userEff(lv);
+      eff.set(lv, e.total);
+      baseEff.set(lv, e.base);
+      total += e.total;
       lineageTotal += n;
     });
     let safety = null;
@@ -1848,14 +1882,30 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
           let sc = 0;
           const nb = lv < 0 ? n.children : n.parents;
           nb.forEach((m) => {
-            if (lin.level.get(m) === inner) sc += 10;
+            if (lin.level.get(m) === inner && !added.has(m)) sc += 10;
           });
           if (opt.prefer && opt.prefer(id)) sc += 1e9;
           return sc + n.parents.size + n.children.size;
         };
-        ids.sort((a, b) => score(b) - score(a) || a.localeCompare(b));
-        hiddenCount.set(lv, ids.length - cap);
-        byLevel.set(lv, ids.slice(0, cap));
+        const byScore = (a, b) => score(b) - score(a) || a.localeCompare(b);
+        const byRecency = (a, b) => added.get(b) - added.get(a) || byScore(a, b);
+        let keep;
+        if (!added.size) {
+          ids.sort(byScore);
+          keep = ids.slice(0, cap);
+        } else if (safety) {
+          const tier = (id) => sources.has(id) ? 2 : added.has(id) ? 1 : 0;
+          ids.sort((a, b) => tier(b) - tier(a) || (added.has(a) && added.has(b) ? byRecency(a, b) : byScore(a, b)));
+          keep = ids.slice(0, cap);
+        } else {
+          const src = (id) => sources.has(id) ? 1 : 0;
+          const baseIds = ids.filter((id) => !added.has(id)).sort((x, y) => src(y) - src(x) || byScore(x, y));
+          const addedIds = ids.filter((id) => added.has(id)).sort(byRecency);
+          const nBase = Math.min(baseEff.get(lv), cap);
+          keep = baseIds.slice(0, nBase).concat(addedIds.slice(0, cap - nBase));
+        }
+        hiddenCount.set(lv, ids.length - keep.length);
+        byLevel.set(lv, keep);
       } else if (opt.expandedLevels.has(lv) && opt.maxPerColumn > 0 && ids.length > opt.maxPerColumn) {
         hiddenCount.set(lv, 0);
       }
@@ -2297,6 +2347,12 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     matrixProcs: 100,
     matrixObjects: 50
   };
+  function depthCut(maxUp, maxDown, req) {
+    const max = LIMITS.maxDepth;
+    const up = maxUp > max && (req.allLevels || req.up >= max);
+    const down = maxDown > max && (req.allLevels || req.down >= max);
+    return { up, down, any: up || down };
+  }
 
   // src/format.ts
   function plural(n, one, few, many) {
@@ -2398,12 +2454,17 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     cellModifies: "\u043C\u043E\u0434\u0438\u0444\u0456\u043A\u0443\u0454"
   };
   var ROW_H = 28;
+  function setNotice(e, text) {
+    e.textContent = text;
+    e.style.display = text ? "block" : "none";
+  }
   var ListView = class {
     constructor(host) {
       __publicField(this, "root");
       __publicField(this, "host");
       __publicField(this, "filterInput");
       __publicField(this, "countEl");
+      __publicField(this, "noticeEl");
       __publicField(this, "head");
       __publicField(this, "body");
       __publicField(this, "spacer");
@@ -2428,6 +2489,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.filterInput.addEventListener("input", () => this.refresh());
       this.countEl = el("span", "dl-tbar-info");
       bar.append(this.filterInput, this.countEl);
+      this.noticeEl = el("div", "dl-tnotice");
       this.head = el("div", "dl-lrow dl-lhead");
       this.body = el("div", "dl-lbody");
       this.spacer = el("div", "dl-lspacer");
@@ -2437,7 +2499,11 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         cancelAnimationFrame(this.frame);
         this.frame = requestAnimationFrame(() => this.renderWindow());
       });
-      this.root.append(bar, this.head, this.body);
+      this.root.append(bar, this.noticeEl, this.head, this.body);
+    }
+    /** Плашка окремим рядком між панеллю фільтра й заголовками; порожній текст — сховати. */
+    setNotice(text) {
+      setNotice(this.noticeEl, text);
     }
     setData(rows2) {
       this.all = rows2;
@@ -2523,6 +2589,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.renderWindow();
     }
     /** Віртуальне прокручування: малюємо лише видимі рядки (плюс запас). */
+    /** Оновити виділення рядків після застосованого кліку. */
+    updateSelection() {
+      this.renderWindow();
+    }
     renderWindow() {
       while (this.win.firstChild) this.win.removeChild(this.win.firstChild);
       const top = this.body.scrollTop;
@@ -2605,10 +2675,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       }
       row.appendChild(el("div", "dl-lcell dl-lmuted dl-ldeg", `\u2191${r.directUp} \u2193${r.directDown}`));
       row.title = TABLE_TEXT.rowHint;
-      row.addEventListener("click", (ev) => {
-        this.host.select(r.id, ev.ctrlKey || ev.metaKey);
-        this.renderWindow();
-      });
+      row.addEventListener("click", (ev) => this.host.select(r.id, ev.ctrlKey || ev.metaKey));
       row.addEventListener("dblclick", () => this.host.focus(r.id));
       return row;
     }
@@ -2618,6 +2685,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       __publicField(this, "root");
       __publicField(this, "host");
       __publicField(this, "info");
+      __publicField(this, "noticeEl");
       __publicField(this, "scroll");
       __publicField(this, "legend");
       this.host = host;
@@ -2625,9 +2693,14 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const bar = el("div", "dl-tbar");
       this.info = el("span", "dl-tbar-info");
       bar.appendChild(this.info);
+      this.noticeEl = el("div", "dl-tnotice");
       this.scroll = el("div", "dl-mscroll");
       this.legend = el("div", "dl-mlegend", TABLE_TEXT.matrixLegend);
-      this.root.append(bar, this.scroll, this.legend);
+      this.root.append(bar, this.noticeEl, this.scroll, this.legend);
+    }
+    /** Плашка окремим рядком між панеллю й таблицею; порожній текст — сховати. */
+    setNotice(text) {
+      setNotice(this.noticeEl, text);
     }
     setData(m) {
       while (this.scroll.firstChild) this.scroll.removeChild(this.scroll.firstChild);
@@ -2695,12 +2768,14 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       table.appendChild(tbody);
       this.scroll.appendChild(table);
     }
+    /** Оновити виділення заголовків після застосованого кліку. */
+    updateSelection() {
+      this.root.querySelectorAll("[data-id]").forEach((c) => c.classList.toggle("dl-lselected", this.host.isSelected(c.getAttribute("data-id"))));
+    }
     bindObject(cell, id) {
       this.host.bindTip(cell, () => this.host.nodeTip(id));
-      cell.addEventListener("click", (ev) => {
-        this.host.select(id, ev.ctrlKey || ev.metaKey);
-        cell.classList.toggle("dl-lselected", this.host.isSelected(id));
-      });
+      cell.setAttribute("data-id", id);
+      cell.addEventListener("click", (ev) => this.host.select(id, ev.ctrlKey || ev.metaKey));
       cell.addEventListener("dblclick", () => this.host.focus(id));
     }
     cellTip(p, o, bits) {
@@ -2839,6 +2914,74 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     return contrast("#FFFFFF", bg) >= contrast(DARK_INK, bg) ? "#FFFFFF" : DARK_INK;
   }
 
+  // src/delay.ts
+  var CLICK_DELAY_MS = 250;
+  var defaultTimer = {
+    set: (fn, ms) => setTimeout(fn, ms),
+    clear: (h) => clearTimeout(h)
+  };
+  var DelayedAction = class {
+    constructor(ms, timer = defaultTimer) {
+      this.ms = ms;
+      this.timer = timer;
+      __publicField(this, "handle", null);
+      __publicField(this, "action", null);
+    }
+    /** Чи є дія, що чекає. */
+    get pending() {
+      return this.action !== null;
+    }
+    /** Поставити дію в чергу; дія, що вже чекала, відкидається без виконання. */
+    schedule(action) {
+      this.cancel();
+      this.action = action;
+      this.handle = this.timer.set(() => this.flush(), this.ms);
+    }
+    /** Виконати дію, що чекає, негайно. Повертає, чи була така дія. */
+    flush() {
+      const a = this.action;
+      if (!a) return false;
+      this.clearTimer();
+      this.action = null;
+      a();
+      return true;
+    }
+    /** Відкинути дію, що чекає. Повертає, чи була така дія. */
+    cancel() {
+      const had = this.action !== null;
+      this.clearTimer();
+      this.action = null;
+      return had;
+    }
+    clearTimer() {
+      if (this.handle !== null) this.timer.clear(this.handle);
+      this.handle = null;
+    }
+  };
+  var ClickGate = class {
+    constructor(applyClick, applyDouble, ms = CLICK_DELAY_MS, timer) {
+      this.applyClick = applyClick;
+      this.applyDouble = applyDouble;
+      __publicField(this, "delay");
+      this.delay = new DelayedAction(ms, timer);
+    }
+    get pending() {
+      return this.delay.pending;
+    }
+    click(id, multi) {
+      if (multi) this.delay.flush();
+      this.delay.schedule(() => this.applyClick(id, multi));
+    }
+    dblclick(id) {
+      this.delay.cancel();
+      this.applyDouble(id);
+    }
+    /** Скасувати клік, що чекає (кнопка «Вибрати ланцюжок», порожнє місце, зміна фокуса чи вигляду, нові дані). */
+    cancel() {
+      return this.delay.cancel();
+    }
+  };
+
   // src/renderer.ts
   var SVG_NS = "http://www.w3.org/2000/svg";
   var FONT = "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif";
@@ -2876,6 +3019,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     tipAtLimit: (n, max) => `\u0429\u0435 ${n} ${plural3(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}, \u0430\u043B\u0435 \u0446\u0435 \u043C\u0435\u0436\u0430 \u0432\u0456\u0437\u0443\u0430\u043B\u0443 \u2014 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0432\u0456\u0434 \u0444\u043E\u043A\u0443\u0441\u0430. \u041A\u043B\u0456\u043A \u2014 \u0437\u0440\u043E\u0431\u0438\u0442\u0438 \u0446\u0435\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C \u0456 \u0439\u0442\u0438 \u0434\u0430\u043B\u0456 \u0432\u0456\u0434 \u043D\u044C\u043E\u0433\u043E`,
     depthHint: (max) => `\u041F\u043E\u0442\u043E\u0447\u043D\u0430 / \u0444\u0430\u043A\u0442\u0438\u0447\u043D\u0430 \u0433\u043B\u0438\u0431\u0438\u043D\u0430. \u0412\u0456\u0437\u0443\u0430\u043B \u043F\u043E\u043A\u0430\u0437\u0443\u0454 \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A`,
     depthCut: (max) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A. \u0429\u043E\u0431 \u0456\u0442\u0438 \u0434\u0430\u043B\u0456, \u0437\u0440\u043E\u0431\u0456\u0442\u044C \u043A\u0440\u0430\u0439\u043D\u0456\u0439 \u043E\u0431'\u0454\u043A\u0442 \u0444\u043E\u043A\u0443\u0441\u043E\u043C (\u043A\u043B\u0456\u043A \u043F\u043E \u0439\u043E\u0433\u043E \xAB+N\xBB).`,
+    depthCutTable: (max) => `\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0440\u0456\u0432\u043D\u0456\u0432 \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A. \u0429\u043E\u0431 \u0456\u0442\u0438 \u0434\u0430\u043B\u0456, \u0434\u0432\u0456\u0447\u0456 \u043A\u043B\u0430\u0446\u043D\u0456\u0442\u044C \u043E\u0431'\u0454\u043A\u0442 \u043A\u0440\u0430\u0439\u043D\u044C\u043E\u0433\u043E \u0440\u0456\u0432\u043D\u044F`,
+    lineageDepthCut: (max) => `\u041F\u0435\u0440\u0435\u0434\u0430\u043D\u043E \u043B\u0438\u0448\u0435 \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u0456 \u0440\u0456\u0432\u043D\u0456: \u043D\u0435 \u0431\u0456\u043B\u044C\u0448\u0435 ${max} \u0443 \u043A\u043E\u0436\u0435\u043D \u0431\u0456\u043A`,
     tipCycle: (up) => `. \u041E\u0431'\u0454\u043A\u0442 \u0447\u0435\u0440\u0435\u0437 \u0446\u0438\u043A\u043B \u0454 \u0456 \u0434\u0436\u0435\u0440\u0435\u043B\u043E\u043C, \u0456 \u0437\u0430\u043B\u0435\u0436\u043D\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0430; \u0446\u0435\u0439 \u0431\u0435\u0439\u0434\u0436 \u2014 \u0434\u043B\u044F ${up ? "\u0434\u0436\u0435\u0440\u0435\u043B" : "\u0437\u0430\u043B\u0435\u0436\u043D\u0438\u0445"}`,
     tipSide: (n) => `\u0429\u0435 ${n} ${plural3(n, "\u0434\u0436\u0435\u0440\u0435\u043B\u043E", "\u0434\u0436\u0435\u0440\u0435\u043B\u0430", "\u0434\u0436\u0435\u0440\u0435\u043B")} \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430 \u043F\u043E\u0437\u0430 \u043B\u0430\u043D\u0446\u044E\u0436\u043A\u043E\u043C (\u0431\u0456\u0447\u043D\u0456 \u0432\u0445\u043E\u0434\u0438): \u0432\u043E\u043D\u0438 \u0434\u0430\u044E\u0442\u044C \u0434\u0430\u043D\u0456 \u0441\u044E\u0434\u0438, \u0430\u043B\u0435 \u043D\u0435 \u043F\u043E\u0432'\u044F\u0437\u0430\u043D\u0456 \u0437 \u0444\u043E\u043A\u0443\u0441\u043E\u043C. \u041A\u043B\u0456\u043A \u2014 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u0457\u0445 \u0443 \u0446\u0456\u0439 \u0441\u0430\u043C\u0456\u0439 \u043A\u043E\u043B\u043E\u043D\u0446\u0456`,
     tipSideCollapse: "\u041A\u043B\u0456\u043A \u2014 \u0441\u0445\u043E\u0432\u0430\u0442\u0438 \u0431\u0456\u0447\u043D\u0456 \u0432\u0445\u043E\u0434\u0438 \u0446\u044C\u043E\u0433\u043E \u043E\u0431'\u0454\u043A\u0442\u0430",
@@ -3036,10 +3181,19 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       __publicField(this, "expandedLevels", /* @__PURE__ */ new Set());
       /** Точково розгорнуті об'єкти (кнопка «+N» біля об'єкта). */
       /** Точкові розгортання «+N» окремо для джерел (ліворуч) і залежних (праворуч). */
-      __publicField(this, "expandedNodes", { up: /* @__PURE__ */ new Set(), down: /* @__PURE__ */ new Set(), side: /* @__PURE__ */ new Set() });
+      __publicField(this, "expandedNodes", {
+        up: /* @__PURE__ */ new Set(),
+        down: /* @__PURE__ */ new Set(),
+        side: /* @__PURE__ */ new Set(),
+        /** Порядок розгортань ("down:id" → номер): об'єкти з останнього «+N» розкладка показує першими. */
+        order: /* @__PURE__ */ new Map()
+      });
+      __publicField(this, "expandCounter", 0);
       /** Фокус зі звіту, якого немає в поточних даних (для повідомлення). */
       __publicField(this, "missingFocus", null);
       __publicField(this, "selected", /* @__PURE__ */ new Set());
+      /** Одиночний клік по об'єкту чекає CLICK_DELAY_MS: подвійний клік його скасовує (граф, список, матриця). */
+      __publicField(this, "clicks", new ClickGate((id, multi) => this.toggleSelect(id, multi), (id) => this.focusByDoubleClick(id)));
       __publicField(this, "lin", null);
       __publicField(this, "layout", null);
       __publicField(this, "uid", Array.from(window.crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16)).join(""));
@@ -3072,6 +3226,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       __publicField(this, "lineageSelected", false);
       __publicField(this, "lineageSig", "");
       __publicField(this, "lineageNote", null);
+      /** Чи обрізано поточний ланцюжок межею рівнів (для плашки й підказки «Вибрати ланцюжок»). */
+      __publicField(this, "cut", { up: false, down: false, any: false });
       __publicField(this, "lineageWarn", false);
       __publicField(this, "listView");
       __publicField(this, "matrixView");
@@ -3115,6 +3271,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     // ---------- публічний API ----------
     setGraph(graph) {
       if (graph !== this.baseGraph) {
+        this.clicks.cancel();
         this.baseGraph = graph;
         this.fillGraph = null;
         this.fillSrcGraph = null;
@@ -3242,6 +3399,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const g = this.graph;
       if (!g || g.nodes.size === 0) {
         this.lin = null;
+        this.cut = { up: false, down: false, any: false };
         this.svgEl.style.display = "none";
         this.listView.root.style.display = "none";
         this.matrixView.root.style.display = "none";
@@ -3256,6 +3414,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       }
       if (!this.state.focus) {
         this.lin = null;
+        this.cut = { up: false, down: false, any: false };
         this.layout = null;
         this.svgEl.style.display = "none";
         this.listView.root.style.display = "none";
@@ -3278,9 +3437,13 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       const up = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.up, MAX_DEPTH);
       const down = Math.min(this.state.allLevels ? MAX_DEPTH : this.state.down, MAX_DEPTH);
       this.lin = computeLineage(g, this.state.focus, up, down, this.expandedNodes, MAX_DEPTH);
-      for (const set of [this.expandedNodes.up, this.expandedNodes.down, this.expandedNodes.side]) {
+      this.cut = depthCut(this.lin.maxUp, this.lin.maxDown, this.state);
+      for (const [dir, set] of [["up", this.expandedNodes.up], ["down", this.expandedNodes.down], ["side", this.expandedNodes.side]]) {
         set.forEach((id) => {
-          if (!this.lin.level.has(id)) set.delete(id);
+          if (!this.lin.level.has(id)) {
+            set.delete(id);
+            this.expandedNodes.order.delete(dir + ":" + id);
+          }
         });
       }
       this.syncLineageSelection();
@@ -3294,9 +3457,9 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         this.renderTables();
         this.updateToolbar();
         this.syncSearchInput();
-        const note2 = this.modeNote();
-        this.notice.textContent = note2;
-        this.notice.style.display = note2 ? "block" : "none";
+        const note2 = this.modeNote() || (this.cut.any ? UI_TEXT.depthCutTable(MAX_DEPTH) : "");
+        this.notice.style.display = "none";
+        (view === "list" ? this.listView : this.matrixView).setNotice(note2);
         return;
       }
       const s = this.settings;
@@ -3321,9 +3484,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.drawLegend();
       const sf = this.layout.safety;
       let note = sf ? UI_TEXT.safety(sf.shown, sf.total, sf.perColumn) : "";
-      const cutUp = this.lin.maxUp > MAX_DEPTH && (this.state.allLevels || this.state.up >= MAX_DEPTH);
-      const cutDown = this.lin.maxDown > MAX_DEPTH && (this.state.allLevels || this.state.down >= MAX_DEPTH);
-      if (cutUp || cutDown) note = (note ? note + " " : "") + UI_TEXT.depthCut(MAX_DEPTH);
+      if (this.cut.any) note = (note ? note + " " : "") + UI_TEXT.depthCut(MAX_DEPTH);
       const mn = this.modeNote();
       if (mn) note = mn;
       this.notice.textContent = note;
@@ -3447,6 +3608,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.selLinBtn = el2("button", "dl-btn dl-toggle", UI_TEXT.selectLineage);
       this.selLinBtn.title = UI_TEXT.selectLineageHint;
       this.selLinBtn.addEventListener("click", () => {
+        this.clicks.cancel();
         this.lineageSelected = !this.lineageSelected;
         this.lineageSig = "";
         if (this.lineageSelected) {
@@ -3466,6 +3628,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         b.title = UI_TEXT.viewHint[m];
         b.addEventListener("click", () => {
           if (this.state.view === m) return;
+          this.clicks.cancel();
           this.state.view = m;
           this.commit();
         });
@@ -3519,8 +3682,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         nodeTip: (id) => this.nodeTip(this.graph.nodes.get(id)),
         typeOf: (id) => this.graph.nodes.get(id).type,
         isSelected: (id) => this.selected.has(id),
-        select: (id, multi) => this.toggleSelect(id, multi),
-        focus: (id) => this.changeFocus(id),
+        select: (id, multi) => this.clicks.click(id, multi),
+        focus: (id) => this.clicks.dblclick(id),
         typeFilter: () => this.allTypes() ? null : this.typeFilter,
         schemaFilter: () => this.schemaSet(),
         edgeModified: (a, b) => {
@@ -3613,7 +3776,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.selLinBtn.style.display = this.cb.onSelectLineage && this.settings.showSelectLineage !== false ? "" : "none";
       const note = this.lineageSelected ? this.lineageNote : null;
       this.selLinBtn.classList.toggle("dl-warn", !!note && this.lineageWarn);
-      this.selLinBtn.title = note ? UI_TEXT.selectLineageHint + "\n\n" + note : UI_TEXT.selectLineageHint;
+      const cutNote = this.lineageSelected && lin && this.cut.any ? UI_TEXT.lineageDepthCut(MAX_DEPTH) : null;
+      this.selLinBtn.title = [UI_TEXT.selectLineageHint, note, cutNote].filter(Boolean).join("\n\n");
       this.modBtn.classList.toggle("dl-on", st.modificationsOnly);
       const bg = this.baseGraph;
       this.delBtn.style.display = bg && bg.hasDeleted ? "" : "none";
@@ -3653,6 +3817,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
     }
     changeFocus(id, pushHistory = true) {
       if (id === this.state.focus) return;
+      this.clicks.cancel();
       if (pushHistory && this.state.focus) {
         this.history.push(this.state.focus);
         if (this.history.length > 50) this.history.shift();
@@ -3662,6 +3827,20 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.expandedLevels.clear();
       this.clearExpanded();
       this.commit();
+    }
+    /**
+     * Подвійний клік по об'єкту лише змінює фокус. Увімкнене «Вибрати ланцюжок» лишається ввімкненим
+     * (фільтр один раз перераховується для нового ланцюжка під час commit). Якщо кнопку вимкнено, а вузли
+     * вибрано, вибір і фільтр знімаються один раз. По об'єкту у фокусі — нічого.
+     */
+    focusByDoubleClick(id) {
+      if (id === this.state.focus) return;
+      if (!this.lineageSelected && this.selected.size) {
+        this.selected.clear();
+        this.cb.onSelect([]);
+        this.applySelectionStyles();
+      }
+      this.changeFocus(id);
     }
     toggleSelect(id, multi) {
       if (this.lineageSelected) {
@@ -3698,6 +3877,19 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
       this.expandedNodes.up.clear();
       this.expandedNodes.down.clear();
       this.expandedNodes.side.clear();
+      this.expandedNodes.order.clear();
+    }
+    /** Розгорнути («+N») або згорнути («−») об'єкт у напрямку й запам'ятати порядок розгортань. */
+    toggleExpanded(dir, id, open) {
+      const set = this.expandedNodes[dir];
+      const key = dir + ":" + id;
+      if (open) {
+        set.add(id);
+        this.expandedNodes.order.set(key, ++this.expandCounter);
+      } else {
+        set.delete(id);
+        this.expandedNodes.order.delete(key);
+      }
     }
     /** Виділення вузлів ззовні (фільтр вузлів, відновлений зі звіту) — без повідомлення візуалу. */
     setSelection(ids) {
@@ -3919,10 +4111,13 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         this.svgEl.releasePointerCapture(e.pointerId);
         if (moved) {
           this.commitTransform();
-        } else if (this.selected.size) {
-          this.selected.clear();
-          this.cb.onSelect([]);
-          this.applySelectionStyles();
+        } else {
+          this.clicks.cancel();
+          if (this.selected.size) {
+            this.selected.clear();
+            this.cb.onSelect([]);
+            this.applySelectionStyles();
+          }
         }
       });
       this.svgEl.addEventListener("wheel", (e) => {
@@ -4534,10 +4729,10 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
           ng.appendChild(schT);
         }
         ng.setAttribute("aria-label", `${n.id}, ${UI_TEXT.typeName[n.type]}`);
-        ng.addEventListener("click", (e) => this.toggleSelect(n.id, e.ctrlKey || e.metaKey));
+        ng.addEventListener("click", (e) => this.clicks.click(n.id, e.ctrlKey || e.metaKey));
         ng.addEventListener("dblclick", (e) => {
           e.stopPropagation();
-          this.changeFocus(n.id);
+          this.clicks.dblclick(n.id);
         });
         this.bindTip(ng, () => this.nodeTip(n), () => this.highlight(n.id), () => this.highlight(null));
         g.appendChild(ng);
@@ -4577,9 +4772,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
               this.changeFocus(n.id);
               return;
             }
-            const set = up ? this.expandedNodes.up : this.expandedNodes.down;
-            if (expanded) set.delete(n.id);
-            else set.add(n.id);
+            this.toggleExpanded(up ? "up" : "down", n.id, !expanded);
             this.render(false);
           });
           g.appendChild(bg);
@@ -4610,8 +4803,7 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
           this.bindTip(sg, () => sideOpen ? this.simpleTip(UI_TEXT.tipSideCollapse) : this.sideTip(n.id, sideHidden));
           sg.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (sideOpen) this.expandedNodes.side.delete(n.id);
-            else this.expandedNodes.side.add(n.id);
+            this.toggleExpanded("side", n.id, !sideOpen);
             this.render(false);
           });
           g.appendChild(sg);
@@ -4712,6 +4904,8 @@ html.dl-page-dark body{background:#111} html.dl-page-dark .frame{border-color:#3
         ng.classList.toggle("dl-selected", this.selected.has(id));
         ng.classList.toggle("dl-unselected", has && !this.selected.has(id));
       });
+      if (this.state.view === "list") this.listView.updateSelection();
+      else if (this.state.view === "matrix") this.matrixView.updateSelection();
     }
     /** Підсвічує всі видимі ланцюжки, що проходять через вузол. */
     /**
