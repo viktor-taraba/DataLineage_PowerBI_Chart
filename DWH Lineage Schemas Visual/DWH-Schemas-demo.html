@@ -1,0 +1,3347 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><title>DWH Lineage — Схеми: демо</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:14px 18px;background:#F3F2F1;color:#252423;font:13px 'Segoe UI',helvetica,arial,sans-serif}
+h1{font-size:17px;margin:0 0 4px} .muted{color:#605E5C}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 10px}
+.seg{display:inline-flex;border:1px solid #C8C6C4;border-radius:5px;overflow:hidden}
+.seg button{font:inherit;border:0;border-right:1px solid #C8C6C4;background:#fff;padding:5px 10px;cursor:pointer}
+.seg button:last-child{border-right:0} .seg button.on{background:#6E56CF;color:#fff}
+#visual{background:#fff;border:1px solid #E1DFDD;border-radius:4px;overflow:hidden}
+#rows{margin-top:10px;background:#fff;border:1px solid #E1DFDD;border-radius:4px;padding:8px 10px;max-width:1200px}
+#rows table{border-collapse:collapse;font-size:12px;margin-top:6px} #rows td,#rows th{border-bottom:1px solid #EDEBE9;padding:2px 8px;text-align:left}
+.rows-head{color:#605E5C}
+.ds-root {
+  --ds-bg: transparent;
+  --ds-fg: #252423;
+  --ds-muted: #605E5C;
+  --ds-line: #E1DFDD;
+  --ds-panel: #FAF9F8;
+  --ds-box: #FFFFFF;
+  --ds-btn: #FFFFFF;
+  --ds-on: #6E56CF;
+  --ds-on-fg: #FFFFFF;
+  --ds-hl: #6E56CF;
+  --ds-warn: #A4262C;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--ds-bg);
+  color: var(--ds-fg);
+  font-family: "Segoe UI", wf_segoe-ui_normal, helvetica, arial, sans-serif;
+  font-size: 12px;
+}
+.ds-root *,
+.ds-root *::before,
+.ds-root *::after {
+  box-sizing: border-box;
+}
+.ds-root.ds-dark {
+  --ds-bg: #1B1A19;
+  --ds-fg: #F3F2F1;
+  --ds-muted: #C8C6C4;
+  --ds-line: #3B3A39;
+  --ds-panel: #201F1E;
+  --ds-box: #2B2A29;
+  --ds-btn: #2B2A29;
+  --ds-on: #A592F2;
+  --ds-on-fg: #1B1A19;
+  --ds-hl: #A592F2;
+  --ds-warn: #F1707B;
+}
+.ds-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--ds-line);
+}
+.ds-seg {
+  display: inline-flex;
+  border: 1px solid var(--ds-line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.ds-seg button {
+  font: inherit;
+  color: var(--ds-fg);
+  background: var(--ds-btn);
+  border: 0;
+  border-right: 1px solid var(--ds-line);
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.ds-seg button:last-child {
+  border-right: 0;
+}
+.ds-seg button.on {
+  background: var(--ds-on);
+  color: var(--ds-on-fg);
+}
+.ds-seg button:focus-visible {
+  outline: 2px solid var(--ds-hl);
+  outline-offset: -2px;
+}
+.ds-check,
+.ds-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ds-num input {
+  width: 54px;
+  font: inherit;
+  color: var(--ds-fg);
+  background: var(--ds-btn);
+  border: 1px solid var(--ds-line);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 280px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--ds-hl);
+  border-radius: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-x,
+.ds-theme {
+  font: inherit;
+  color: var(--ds-fg);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.ds-theme {
+  border: 1px solid var(--ds-line);
+  border-radius: 5px;
+  padding: 3px 8px;
+  background: var(--ds-btn);
+}
+.ds-spacer {
+  flex: 1;
+}
+.ds-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ds-stage {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.ds-side {
+  flex: none;
+  overflow: auto;
+  border-left: 1px solid var(--ds-line);
+  padding: 8px 10px;
+  background: var(--ds-panel);
+}
+.ds-side h3 {
+  margin: 0 0 3px;
+  font-size: 13px;
+  word-break: break-all;
+}
+.ds-side h4 {
+  margin: 10px 0 3px;
+  font-size: 12px;
+}
+.ds-msg {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  color: var(--ds-muted);
+  font-size: 13px;
+}
+.ds-muted {
+  color: var(--ds-muted);
+}
+.ds-muted.small,
+.ds-side .small {
+  font-size: 11px;
+  margin-top: 8px;
+}
+.ds-row {
+  padding: 2px 0;
+  word-break: break-all;
+}
+.ds-row.link,
+.ds-bar2.link {
+  cursor: pointer;
+}
+.ds-row.link:hover,
+.ds-bar2.link:hover .ds-bar2-l {
+  text-decoration: underline;
+}
+.ds-filter {
+  font-size: 11px;
+  color: var(--ds-muted);
+  border-left: 3px solid var(--ds-hl);
+  padding: 2px 6px;
+  margin-bottom: 6px;
+}
+.ds-filter.warn {
+  border-color: var(--ds-warn);
+  color: var(--ds-warn);
+}
+.ds-bar2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+.ds-bar2-l {
+  width: 112px;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-bar2-t {
+  flex: 1;
+  height: 8px;
+  background: var(--ds-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ds-bar2-f {
+  display: block;
+  height: 100%;
+}
+.ds-bar2-n {
+  width: 44px;
+  text-align: right;
+  color: var(--ds-muted);
+}
+svg.ds-flow {
+  display: block;
+}
+svg.ds-flow text {
+  fill: var(--ds-fg);
+}
+.ds-lbl-small {
+  font-size: 10.5px;
+  fill: var(--ds-muted) !important;
+}
+.ds-lbl-note {
+  font-size: 10.5px;
+  fill: var(--ds-muted) !important;
+}
+.ds-lbl-sch {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ds-band {
+  fill: none;
+  opacity: 0.3;
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+.ds-band:hover,
+.ds-band.on {
+  opacity: 0.7;
+}
+.ds-band.dim {
+  opacity: 0.06;
+}
+.ds-box {
+  fill: var(--ds-box);
+  stroke: var(--ds-line);
+}
+.ds-sch {
+  cursor: pointer;
+  outline: none;
+}
+.ds-sch:hover .ds-box,
+.ds-sch:focus-visible .ds-box {
+  stroke: var(--ds-hl);
+}
+.ds-sch.sel .ds-box,
+.ds-sch.pair .ds-box {
+  stroke: var(--ds-hl);
+  stroke-width: 2;
+}
+.ds-html {
+  padding: 8px;
+}
+.ds-note {
+  color: var(--ds-muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+.ds-mx {
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.ds-mx td {
+  min-width: 40px;
+  height: 24px;
+  text-align: center;
+  border: 1px solid var(--ds-line);
+  cursor: default;
+}
+.ds-mx td.strong {
+  color: #FFFFFF;
+}
+.ds-mx td.diag {
+  font-style: italic;
+  color: var(--ds-muted);
+}
+.ds-mx td.sel {
+  outline: 2px solid var(--ds-hl);
+  outline-offset: -2px;
+}
+.ds-mx th {
+  cursor: pointer;
+}
+.ds-mx th.ds-mx-row {
+  text-align: right;
+  padding-right: 8px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.ds-mx th.ds-mx-col {
+  height: 100px;
+  vertical-align: bottom;
+  padding: 0;
+  font-weight: 600;
+}
+.ds-mx th.ds-mx-col span {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  padding: 4px 0;
+}
+.ds-mx th.hl {
+  color: var(--ds-hl);
+}
+.ds-mx .ds-corner {
+  font-size: 10px;
+  color: var(--ds-muted);
+  font-weight: 400;
+  vertical-align: bottom;
+  text-align: right;
+  cursor: default;
+}
+.ds-mx .ds-mx-sum {
+  padding: 0 8px;
+  color: var(--ds-muted);
+  text-align: right;
+  font-weight: 600;
+  cursor: default;
+}
+.ds-cards {
+  border-collapse: collapse;
+  width: 100%;
+}
+.ds-cards th {
+  text-align: left;
+  color: var(--ds-muted);
+  font-weight: 400;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--ds-line);
+}
+.ds-cards td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--ds-line);
+}
+.ds-cards tr {
+  cursor: pointer;
+  outline: none;
+}
+.ds-cards tr:hover td,
+.ds-cards tr:focus-visible td {
+  background: rgba(128, 128, 128, 0.08);
+}
+.ds-cards tr.sel td {
+  background: rgba(128, 128, 128, 0.16);
+}
+.ds-cards tr.sel .ds-c-name {
+  color: var(--ds-hl);
+}
+.ds-c-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ds-c-num,
+.ds-c-part {
+  color: var(--ds-muted);
+  white-space: nowrap;
+}
+.ds-c-bar {
+  width: 24%;
+  min-width: 90px;
+}
+.ds-stack {
+  display: flex;
+  height: 11px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.ds-stack span {
+  display: block;
+  height: 100%;
+}
+.ds-stack2 {
+  display: flex;
+  align-items: center;
+  height: 14px;
+}
+.ds-stack2 i {
+  width: 1px;
+  height: 14px;
+  background: var(--ds-fg);
+  flex: none;
+}
+.ds-stack2 b {
+  font-weight: 400;
+  font-size: 10.5px;
+  color: var(--ds-muted);
+  min-width: 30px;
+  padding: 0 3px;
+}
+.ds-half {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.ds-half span {
+  display: block;
+  height: 9px;
+  border-radius: 2px;
+}
+.ds-half.l b {
+  text-align: right;
+}
+.ds-tip {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  background: var(--ds-box);
+  color: var(--ds-fg);
+  border: 1px solid var(--ds-line);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  max-width: 340px;
+  z-index: 5;
+}
+.ds-root:not(.ds-dark) .ds-tip {
+  background: #FFFFFF;
+}
+.ds-tip-head {
+  font-weight: 600;
+  margin-bottom: 2px;
+  word-break: break-all;
+}
+.ds-band.back {
+  stroke-dasharray: 6 4;
+}
+</style></head>
+<body>
+<h1>DWH Lineage — Схеми <span class="muted">· демо в імітації Power BI · дані вигадані</span></h1>
+<div class="top">
+  <span class="seg" id="data"><button data-k="real" class="on">Реалістичний (ілюстративний)</button><button data-k="demo">Демо з DWH Lineage</button><button data-k="big">Великий синтетичний, 95 тис.</button></span>
+  <label>Ширина візуалу <select id="width"><option value="1200" selected>1200</option><option value="960">960</option><option value="700">700</option></select></label>
+  <button id="clear">Зняти фільтр ззовні</button>
+  <span id="busy" class="muted" style="display:none">рахую…</span>
+  <span id="stats" class="muted"></span>
+</div>
+<div id="visual"></div>
+<div id="rows"></div>
+<script>(() => {
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // test/engine/pbi-shim.ts
+  var pbi_shim_default = {
+    visuals: { ValidatorType: { Min: 0, Max: 1, Required: 2 } },
+    FilterAction: { merge: 0, remove: 1 },
+    VisualUpdateType: { Data: 2, Resize: 4, ViewMode: 8, Style: 16, ResizeEnd: 32, All: 62 }
+  };
+
+  // ../dwhLineage/node_modules/powerbi-visuals-utils-formattingmodel/lib/FormattingSettingsComponents.js
+  var FormattingSettingsComponents_exports = {};
+  __export(FormattingSettingsComponents_exports, {
+    AlignmentGroup: () => AlignmentGroup,
+    AutoDropdown: () => AutoDropdown,
+    AutoFlagsSelection: () => AutoFlagsSelection,
+    CardGroupEntity: () => CardGroupEntity,
+    ColorPicker: () => ColorPicker,
+    CompositeCard: () => CompositeCard,
+    CompositeSlice: () => CompositeSlice,
+    Container: () => Container,
+    ContainerItem: () => ContainerItem,
+    DatePicker: () => DatePicker,
+    DurationPicker: () => DurationPicker,
+    ErrorRangeControl: () => ErrorRangeControl,
+    FieldPicker: () => FieldPicker,
+    FontControl: () => FontControl,
+    FontPicker: () => FontPicker,
+    GradientBar: () => GradientBar,
+    Group: () => Group,
+    ImageUpload: () => ImageUpload,
+    ItemDropdown: () => ItemDropdown,
+    ItemFlagsSelection: () => ItemFlagsSelection,
+    ListEditor: () => ListEditor,
+    MarginPadding: () => MarginPadding,
+    Model: () => Model,
+    NumUpDown: () => NumUpDown,
+    ReadOnlyText: () => ReadOnlyText,
+    ShapeMapSelector: () => ShapeMapSelector,
+    SimpleCard: () => SimpleCard,
+    SimpleSlice: () => SimpleSlice,
+    Slider: () => Slider,
+    TextArea: () => TextArea,
+    TextInput: () => TextInput,
+    ToggleSwitch: () => ToggleSwitch
+  });
+
+  // ../dwhLineage/node_modules/powerbi-visuals-utils-formattingmodel/lib/utils/FormattingSettingsUtils.js
+  function getDescriptor(objectName, slice) {
+    return {
+      objectName,
+      propertyName: slice.name,
+      selector: slice.selector,
+      altConstantValueSelector: slice.altConstantSelector,
+      instanceKind: slice.instanceKind
+    };
+  }
+  function getPropertyValue(slice, value, defaultValue) {
+    if (value == null || typeof value === "object" && !value.solid) {
+      return defaultValue;
+    }
+    if (value.solid) {
+      return { value: value === null || value === void 0 ? void 0 : value.solid.color };
+    }
+    if ((slice === null || slice === void 0 ? void 0 : slice.type) === "Dropdown" && slice.items) {
+      const itemsArray = slice.items;
+      return itemsArray.find((item) => item.value == value);
+    }
+    return value;
+  }
+
+  // ../dwhLineage/node_modules/powerbi-visuals-utils-formattingmodel/lib/FormattingSettingsComponents.js
+  var NamedEntity = class {
+  };
+  var CardGroupEntity = class extends NamedEntity {
+  };
+  var Model = class {
+  };
+  var CompositeCard = class extends NamedEntity {
+  };
+  var Group = class extends CardGroupEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+  };
+  var SimpleCard = class extends CardGroupEntity {
+  };
+  var SimpleSlice = class extends NamedEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+    getFormattingSlice(objectName, localizationManager) {
+      const controlType = this.type;
+      const propertyName = this.name;
+      const sliceDisplayName = localizationManager && this.displayNameKey ? localizationManager.getDisplayName(this.displayNameKey) : this.displayName;
+      const sliceDescription = localizationManager && this.descriptionKey ? localizationManager.getDisplayName(this.descriptionKey) : this.description;
+      const componentDisplayName = {
+        displayName: sliceDisplayName,
+        description: sliceDescription,
+        uid: objectName + "-" + propertyName
+      };
+      return Object.assign(Object.assign({}, componentDisplayName), { control: {
+        type: controlType,
+        properties: this.getFormattingComponent(objectName, localizationManager)
+      } });
+    }
+    // eslint-disable-next-line
+    getFormattingComponent(objectName, localizationManager) {
+      return {
+        descriptor: getDescriptor(objectName, this),
+        value: this.value
+      };
+    }
+    getRevertToDefaultDescriptor(objectName) {
+      return [{
+        objectName,
+        propertyName: this.name
+      }];
+    }
+    setPropertiesValues(dataViewObjects, objectName) {
+      var _a;
+      const newValue = (_a = dataViewObjects === null || dataViewObjects === void 0 ? void 0 : dataViewObjects[objectName]) === null || _a === void 0 ? void 0 : _a[this.name];
+      this.value = getPropertyValue(this, newValue, this.value);
+    }
+  };
+  var AlignmentGroup = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "AlignmentGroup";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { mode: this.mode, supportsNoSelection: this.supportsNoSelection });
+    }
+  };
+  var ToggleSwitch = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ToggleSwitch";
+    }
+  };
+  var ColorPicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ColorPicker";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { defaultColor: this.defaultColor, isNoFillItemSupported: this.isNoFillItemSupported });
+    }
+  };
+  var NumUpDown = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "NumUpDown";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { options: this.options });
+    }
+  };
+  var Slider = class extends NumUpDown {
+    constructor() {
+      super(...arguments);
+      this.type = "Slider";
+    }
+  };
+  var DatePicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "DatePicker";
+    }
+    getFormattingComponent(objectName, localizationManager) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { placeholder: localizationManager && this.placeholderKey ? localizationManager.getDisplayName(this.placeholderKey) : this.placeholder, validators: this.validators });
+    }
+  };
+  var ItemDropdown = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "Dropdown";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { items: this.items });
+    }
+  };
+  var AutoDropdown = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "Dropdown";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { mergeValues: this.mergeValues, filterValues: this.filterValues });
+    }
+  };
+  var DurationPicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "DurationPicker";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { validators: this.validators });
+    }
+  };
+  var ErrorRangeControl = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ErrorRangeControl";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { validators: this.validators });
+    }
+  };
+  var FieldPicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "FieldPicker";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { validators: this.validators, allowMultipleValues: this.allowMultipleValues });
+    }
+  };
+  var ItemFlagsSelection = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "FlagsSelection";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { items: this.items });
+    }
+  };
+  var AutoFlagsSelection = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "FlagsSelection";
+    }
+  };
+  var TextInput = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "TextInput";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { placeholder: this.placeholder });
+    }
+  };
+  var TextArea = class extends TextInput {
+    constructor() {
+      super(...arguments);
+      this.type = "TextArea";
+    }
+  };
+  var FontPicker = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "FontPicker";
+    }
+  };
+  var GradientBar = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "GradientBar";
+    }
+  };
+  var ImageUpload = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "ImageUpload";
+    }
+  };
+  var ListEditor = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "ListEditor";
+    }
+  };
+  var ReadOnlyText = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "ReadOnlyText";
+    }
+  };
+  var ShapeMapSelector = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ShapeMapSelector";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { isAzMapReferenceSelector: this.isAzMapReferenceSelector });
+    }
+  };
+  var CompositeSlice = class extends NamedEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+    getFormattingSlice(objectName, localizationManager) {
+      const controlType = this.type;
+      const propertyName = this.name;
+      const componentDisplayName = {
+        displayName: localizationManager && this.displayNameKey ? localizationManager.getDisplayName(this.displayNameKey) : this.displayName,
+        description: localizationManager && this.descriptionKey ? localizationManager.getDisplayName(this.descriptionKey) : this.description,
+        uid: objectName + "-" + propertyName
+      };
+      return Object.assign(Object.assign({}, componentDisplayName), { control: {
+        type: controlType,
+        properties: this.getFormattingComponent(objectName)
+      } });
+    }
+  };
+  var FontControl = class extends CompositeSlice {
+    constructor(object) {
+      super(object);
+      this.type = "FontControl";
+    }
+    getFormattingComponent(objectName) {
+      var _a, _b, _c;
+      return {
+        fontFamily: this.fontFamily.getFormattingComponent(objectName),
+        fontSize: this.fontSize.getFormattingComponent(objectName),
+        bold: (_a = this.bold) === null || _a === void 0 ? void 0 : _a.getFormattingComponent(objectName),
+        italic: (_b = this.italic) === null || _b === void 0 ? void 0 : _b.getFormattingComponent(objectName),
+        underline: (_c = this.underline) === null || _c === void 0 ? void 0 : _c.getFormattingComponent(objectName)
+      };
+    }
+    getRevertToDefaultDescriptor(objectName) {
+      return this.fontFamily.getRevertToDefaultDescriptor(objectName).concat(this.fontSize.getRevertToDefaultDescriptor(objectName)).concat(this.bold ? this.bold.getRevertToDefaultDescriptor(objectName) : []).concat(this.italic ? this.italic.getRevertToDefaultDescriptor(objectName) : []).concat(this.underline ? this.underline.getRevertToDefaultDescriptor(objectName) : []);
+    }
+    setPropertiesValues(dataViewObjects, objectName) {
+      var _a, _b, _c;
+      this.fontFamily.setPropertiesValues(dataViewObjects, objectName);
+      this.fontSize.setPropertiesValues(dataViewObjects, objectName);
+      (_a = this.bold) === null || _a === void 0 ? void 0 : _a.setPropertiesValues(dataViewObjects, objectName);
+      (_b = this.italic) === null || _b === void 0 ? void 0 : _b.setPropertiesValues(dataViewObjects, objectName);
+      (_c = this.underline) === null || _c === void 0 ? void 0 : _c.setPropertiesValues(dataViewObjects, objectName);
+    }
+  };
+  var MarginPadding = class extends CompositeSlice {
+    constructor(object) {
+      super(object);
+      this.type = "MarginPadding";
+    }
+    getFormattingComponent(objectName) {
+      return {
+        left: this.left.getFormattingComponent(objectName),
+        right: this.right.getFormattingComponent(objectName),
+        top: this.top.getFormattingComponent(objectName),
+        bottom: this.bottom.getFormattingComponent(objectName)
+      };
+    }
+    getRevertToDefaultDescriptor(objectName) {
+      return this.left.getRevertToDefaultDescriptor(objectName).concat(this.right.getRevertToDefaultDescriptor(objectName)).concat(this.top.getRevertToDefaultDescriptor(objectName)).concat(this.bottom.getRevertToDefaultDescriptor(objectName));
+    }
+    setPropertiesValues(dataViewObjects, objectName) {
+      this.left.setPropertiesValues(dataViewObjects, objectName);
+      this.right.setPropertiesValues(dataViewObjects, objectName);
+      this.top.setPropertiesValues(dataViewObjects, objectName);
+      this.bottom.setPropertiesValues(dataViewObjects, objectName);
+    }
+  };
+  var Container = class extends NamedEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+  };
+  var ContainerItem = class extends NamedEntity {
+  };
+
+  // ../dwhLineage/node_modules/powerbi-visuals-utils-formattingmodel/lib/FormattingSettingsService.js
+  var FormattingSettingsService = class {
+    constructor(localizationManager) {
+      this.localizationManager = localizationManager;
+    }
+    /**
+     * Build visual formatting settings model from metadata dataView
+     *
+     * @param dataViews metadata dataView object
+     * @returns visual formatting settings model
+     */
+    populateFormattingSettingsModel(typeClass, dataView) {
+      var _a, _b;
+      const defaultSettings = new typeClass();
+      const dataViewObjects = (_a = dataView === null || dataView === void 0 ? void 0 : dataView.metadata) === null || _a === void 0 ? void 0 : _a.objects;
+      if (dataViewObjects) {
+        (_b = defaultSettings.cards) === null || _b === void 0 ? void 0 : _b.forEach((card) => {
+          var _a2;
+          if (card instanceof CompositeCard)
+            (_a2 = card.topLevelSlice) === null || _a2 === void 0 ? void 0 : _a2.setPropertiesValues(dataViewObjects, card.name);
+          const cardGroupInstances = card instanceof SimpleCard ? [card] : card.groups;
+          cardGroupInstances.forEach((cardGroupInstance) => {
+            var _a3, _b2, _c, _d;
+            (_a3 = cardGroupInstance.topLevelSlice) === null || _a3 === void 0 ? void 0 : _a3.setPropertiesValues(dataViewObjects, card.name);
+            (_b2 = cardGroupInstance === null || cardGroupInstance === void 0 ? void 0 : cardGroupInstance.slices) === null || _b2 === void 0 ? void 0 : _b2.forEach((slice) => {
+              slice === null || slice === void 0 ? void 0 : slice.setPropertiesValues(dataViewObjects, card.name);
+            });
+            (_d = (_c = cardGroupInstance === null || cardGroupInstance === void 0 ? void 0 : cardGroupInstance.container) === null || _c === void 0 ? void 0 : _c.containerItems) === null || _d === void 0 ? void 0 : _d.forEach((containerItem) => {
+              var _a4;
+              (_a4 = containerItem === null || containerItem === void 0 ? void 0 : containerItem.slices) === null || _a4 === void 0 ? void 0 : _a4.forEach((slice) => {
+                slice === null || slice === void 0 ? void 0 : slice.setPropertiesValues(dataViewObjects, card.name);
+              });
+            });
+          });
+        });
+      }
+      return defaultSettings;
+    }
+    /**
+     * Build formatting model by parsing formatting settings model object
+     *
+     * @returns powerbi visual formatting model
+     */
+    buildFormattingModel(formattingSettingsModel) {
+      const formattingModel = {
+        cards: []
+      };
+      formattingSettingsModel.cards.filter(({ visible = true }) => visible).forEach((card) => {
+        var _a;
+        const formattingCard = {
+          displayName: this.localizationManager && card.displayNameKey ? this.localizationManager.getDisplayName(card.displayNameKey) : card.displayName,
+          description: this.localizationManager && card.descriptionKey ? this.localizationManager.getDisplayName(card.descriptionKey) : card.description,
+          groups: [],
+          uid: card.name + "-card",
+          analyticsPane: card.analyticsPane
+        };
+        const objectName = card.name;
+        if (card.topLevelSlice) {
+          const topLevelToggleSlice = card.topLevelSlice.getFormattingSlice(objectName, this.localizationManager);
+          topLevelToggleSlice.suppressDisplayName = true;
+          formattingCard.topLevelToggle = topLevelToggleSlice;
+        }
+        (_a = card.onPreProcess) === null || _a === void 0 ? void 0 : _a.call(card);
+        const isSimpleCard = card instanceof SimpleCard;
+        const cardGroupInstances = isSimpleCard ? [card].filter(({ visible = true }) => visible) : card.groups.filter(({ visible = true }) => visible);
+        cardGroupInstances.forEach((cardGroupInstance) => {
+          const groupUid = cardGroupInstance.name + "-group";
+          const formattingGroup = {
+            displayName: isSimpleCard ? void 0 : this.localizationManager && cardGroupInstance.displayNameKey ? this.localizationManager.getDisplayName(cardGroupInstance.displayNameKey) : cardGroupInstance.displayName,
+            description: isSimpleCard ? void 0 : this.localizationManager && cardGroupInstance.descriptionKey ? this.localizationManager.getDisplayName(cardGroupInstance.descriptionKey) : cardGroupInstance.description,
+            slices: [],
+            uid: groupUid,
+            collapsible: cardGroupInstance.collapsible,
+            delaySaveSlices: cardGroupInstance.delaySaveSlices,
+            disabled: cardGroupInstance.disabled,
+            disabledReason: cardGroupInstance.disabledReason
+          };
+          formattingCard.groups.push(formattingGroup);
+          const sliceNames = {};
+          if (cardGroupInstance.container) {
+            const container = cardGroupInstance.container;
+            const containerUid = groupUid + "-container";
+            const formattingContainer = {
+              displayName: this.localizationManager && container.displayNameKey ? this.localizationManager.getDisplayName(container.displayNameKey) : container.displayName,
+              description: this.localizationManager && container.descriptionKey ? this.localizationManager.getDisplayName(container.descriptionKey) : container.description,
+              containerItems: [],
+              uid: containerUid
+            };
+            container.containerItems.forEach((containerItem) => {
+              const containerIemName = containerItem.displayNameKey ? containerItem.displayNameKey : containerItem.displayName;
+              const containerItemUid = containerUid + containerIemName;
+              const formattingContainerItem = {
+                displayName: this.localizationManager && containerItem.displayNameKey ? this.localizationManager.getDisplayName(containerItem.displayNameKey) : containerItem.displayName,
+                slices: [],
+                uid: containerItemUid
+              };
+              this.buildFormattingSlices({ slices: containerItem.slices, objectName, sliceNames, formattingSlices: formattingContainerItem.slices });
+              formattingContainer.containerItems.push(formattingContainerItem);
+            });
+            formattingGroup.container = formattingContainer;
+          }
+          if (cardGroupInstance.slices) {
+            if (cardGroupInstance.topLevelSlice) {
+              const topLevelToggleSlice = cardGroupInstance.topLevelSlice.getFormattingSlice(objectName, this.localizationManager);
+              topLevelToggleSlice.suppressDisplayName = true;
+              (formattingGroup.displayName == void 0 ? formattingCard : formattingGroup).topLevelToggle = topLevelToggleSlice;
+            }
+            this.buildFormattingSlices({ slices: cardGroupInstance.slices, objectName, sliceNames, formattingSlices: formattingGroup.slices });
+          }
+        });
+        formattingCard.revertToDefaultDescriptors = this.getRevertToDefaultDescriptor(card);
+        formattingModel.cards.push(formattingCard);
+      });
+      return formattingModel;
+    }
+    buildFormattingSlices({ slices, objectName, sliceNames, formattingSlices }) {
+      slices === null || slices === void 0 ? void 0 : slices.filter(({ visible = true }) => visible).forEach((slice) => {
+        const formattingSlice = slice === null || slice === void 0 ? void 0 : slice.getFormattingSlice(objectName, this.localizationManager);
+        if (formattingSlice) {
+          if (sliceNames[slice.name] === void 0) {
+            sliceNames[slice.name] = 0;
+          } else {
+            sliceNames[slice.name]++;
+            formattingSlice.uid = `${formattingSlice.uid}-${sliceNames[slice.name]}`;
+          }
+          formattingSlices.push(formattingSlice);
+        }
+      });
+    }
+    getRevertToDefaultDescriptor(card) {
+      var _a;
+      const sliceNames = {};
+      const revertToDefaultDescriptors = [];
+      let cardSlicesDefaultDescriptors;
+      let cardContainerSlicesDefaultDescriptors = [];
+      if (card instanceof CompositeCard && card.topLevelSlice)
+        revertToDefaultDescriptors.push(...(_a = card.topLevelSlice) === null || _a === void 0 ? void 0 : _a.getRevertToDefaultDescriptor(card.name));
+      const cardGroupInstances = card instanceof SimpleCard ? [card].filter(({ visible = true }) => visible) : card.groups.filter(({ visible = true }) => visible);
+      cardGroupInstances.forEach((cardGroupInstance) => {
+        var _a2, _b;
+        cardSlicesDefaultDescriptors = this.getSlicesRevertToDefaultDescriptor(card.name, cardGroupInstance.slices, sliceNames, cardGroupInstance.topLevelSlice);
+        (_b = (_a2 = cardGroupInstance.container) === null || _a2 === void 0 ? void 0 : _a2.containerItems) === null || _b === void 0 ? void 0 : _b.forEach((containerItem) => {
+          cardContainerSlicesDefaultDescriptors = cardContainerSlicesDefaultDescriptors.concat(this.getSlicesRevertToDefaultDescriptor(card.name, containerItem.slices, sliceNames));
+        });
+        revertToDefaultDescriptors.push(...cardSlicesDefaultDescriptors.concat(cardContainerSlicesDefaultDescriptors));
+      });
+      return revertToDefaultDescriptors;
+    }
+    getSlicesRevertToDefaultDescriptor(cardName, slices, sliceNames, topLevelSlice) {
+      let revertToDefaultDescriptors = [];
+      if (topLevelSlice) {
+        sliceNames[topLevelSlice.name] = true;
+        revertToDefaultDescriptors = revertToDefaultDescriptors.concat(topLevelSlice.getRevertToDefaultDescriptor(cardName));
+      }
+      slices === null || slices === void 0 ? void 0 : slices.forEach((slice) => {
+        if (slice && !sliceNames[slice.name]) {
+          sliceNames[slice.name] = true;
+          revertToDefaultDescriptors = revertToDefaultDescriptors.concat(slice.getRevertToDefaultDescriptor(cardName));
+        }
+      });
+      return revertToDefaultDescriptors;
+    }
+  };
+  var FormattingSettingsService_default = FormattingSettingsService;
+
+  // src/engine/graph.ts
+  var OP = { S: 1, I: 2, U: 4, D: 8, TR: 16, C: 32 };
+  var WRITE_OPS = OP.I | OP.U | OP.D | OP.TR;
+  var OP_ORDER = [
+    [OP.S, "S", "select"],
+    [OP.I, "I", "insert"],
+    [OP.U, "U", "update"],
+    [OP.D, "D", "delete"],
+    [OP.TR, "TR", "truncate"],
+    [OP.C, "C", "call"]
+  ];
+  var DEFAULT_BUILD = { flipWrites: true, includeCalls: true, reverseCalls: false };
+  var TYPE_LETTERS = { T: "T", V: "V", P: "P" };
+  function letterType(ch) {
+    return ch && TYPE_LETTERS[ch.toUpperCase()] || "U";
+  }
+  function splitName(id) {
+    const clean = id.replace(/[[\]]/g, "");
+    const i = clean.lastIndexOf(".");
+    return i > 0 ? { schema: clean.slice(0, i), name: clean.slice(i + 1) } : { schema: "", name: clean };
+  }
+  function edgeKind(srcType, tgtType) {
+    if (srcType === "P" && tgtType === "P") return "call";
+    if (srcType === "P" && (tgtType === "T" || tgtType === "U")) return "write";
+    if (tgtType === "P") return "read";
+    return "dep";
+  }
+  var KIND_PRIORITY = { write: 3, call: 2, read: 1, dep: 0 };
+  function edgeKey(s, t) {
+    return s + "" + t;
+  }
+  function buildGraph(rows, opt = DEFAULT_BUILD) {
+    const nodes = /* @__PURE__ */ new Map();
+    const edges = /* @__PURE__ */ new Map();
+    let hasOps = false;
+    let hasSizes = false;
+    let hasModified = false;
+    const deletedIds = /* @__PURE__ */ new Set();
+    for (const r of rows) {
+      if (!r.source || !r.target) continue;
+      if (r.sourceDeleted) deletedIds.add(r.source);
+      if (r.targetDeleted) deletedIds.add(r.target);
+    }
+    const hasDeleted = deletedIds.size > 0;
+    let deletedNow = false;
+    const ensure = (id, t) => {
+      let n = nodes.get(id);
+      if (!n) {
+        const { schema, name } = splitName(id);
+        n = { id, type: t, schema, name, parents: /* @__PURE__ */ new Set(), children: /* @__PURE__ */ new Set(), rows: [] };
+        nodes.set(id, n);
+      } else if (n.type === "U" && t !== "U") {
+        n.type = t;
+      }
+      return n;
+    };
+    let modifiedNow;
+    const addEdge = (from, to, kind2, ops, code) => {
+      if (from.id === to.id) return;
+      const mod = modifiedNow;
+      from.children.add(to.id);
+      to.parents.add(from.id);
+      const key = edgeKey(from.id, to.id);
+      const e = edges.get(key);
+      if (!e) {
+        const ne = { source: from.id, target: to.id, kind: kind2, ops, lineageType: code };
+        if (mod !== void 0) ne.modified = mod;
+        if (deletedNow) ne.deleted = true;
+        edges.set(key, ne);
+      } else {
+        e.ops |= ops;
+        if (mod !== void 0 && (e.modified === void 0 || mod > e.modified)) e.modified = mod;
+        if (KIND_PRIORITY[kind2] > KIND_PRIORITY[e.kind]) e.kind = kind2;
+        if (e.lineageType.indexOf(code) < 0) e.lineageType += "," + code;
+      }
+    };
+    for (const r of rows) {
+      if (!r.source || !r.target) continue;
+      const code = (r.lineageType || "").trim().toUpperCase();
+      const sT = letterType(code[0]);
+      const tT = letterType(code[1]);
+      const s = ensure(r.source, sT);
+      const t = ensure(r.target, tT);
+      const setSize = (n, v) => {
+        if (v === void 0 || !isFinite(v)) return;
+        hasSizes = true;
+        if (n.sizeMb === void 0 || v > n.sizeMb) n.sizeMb = v;
+      };
+      setSize(s, r.sourceSizeMb);
+      setSize(t, r.targetSizeMb);
+      deletedNow = deletedIds.has(s.id) || deletedIds.has(t.id);
+      modifiedNow = r.modified !== void 0 && isFinite(r.modified) ? r.modified : void 0;
+      if (modifiedNow !== void 0) hasModified = true;
+      s.rows.push(r.rowIndex);
+      if (r.source !== r.target) t.rows.push(r.rowIndex);
+      const ops = r.ops || 0;
+      if (r.ops !== void 0) hasOps = true;
+      if (!ops) {
+        const k = edgeKind(sT, tT);
+        if (k !== "call" || opt.includeCalls) addEdge(s, t, k, 0, code);
+        continue;
+      }
+      if (ops & OP.C && opt.includeCalls) {
+        if (opt.reverseCalls) addEdge(t, s, "call", OP.C, code);
+        else addEdge(s, t, "call", OP.C, code);
+      }
+      const w = ops & WRITE_OPS;
+      if (w) {
+        if (opt.flipWrites && tT === "P" && sT !== "P") addEdge(t, s, "write", w, code);
+        else addEdge(s, t, "write", w, code);
+      }
+      if (ops & OP.S) {
+        addEdge(s, t, tT === "P" ? "read" : "dep", OP.S, code);
+      }
+    }
+    mergeReadIntoWrite(nodes, edges);
+    const g = { nodes, edges, hasOps, hasSizes, hasModified };
+    if (opt.reverseCalls) g.callsReversed = true;
+    if (hasDeleted) {
+      g.hasDeleted = true;
+      nodes.forEach((n) => {
+        if (deletedIds.has(n.id)) n.deleted = true;
+      });
+      let alive = null;
+      g.withoutDeleted = () => {
+        if (!alive) {
+          alive = buildGraph(rows.filter((r) => !deletedIds.has(r.source) && !deletedIds.has(r.target)).map((r) => ({ ...r, sourceDeleted: false, targetDeleted: false })), opt);
+          alive.hasDeleted = true;
+        }
+        return alive;
+      };
+    }
+    return g;
+  }
+  function mergeReadIntoWrite(nodes, edges) {
+    edges.forEach((w) => {
+      if (w.kind !== "write") return;
+      const backKey = edgeKey(w.target, w.source);
+      const r = edges.get(backKey);
+      if (!r || r.kind !== "read") return;
+      w.ops |= r.ops | OP.S;
+      if (r.modified !== void 0 && (w.modified === void 0 || r.modified > w.modified)) w.modified = r.modified;
+      edges.delete(backKey);
+      nodes.get(r.source).children.delete(r.target);
+      nodes.get(r.target).parents.delete(r.source);
+    });
+  }
+
+  // src/engine/linkfilter.ts
+  function normLinkId(v) {
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    if (typeof v === "string") return v.trim() === "" ? null : v;
+    return null;
+  }
+  function planLinks(rows, pick) {
+    const mask = new Uint8Array(rows.length);
+    const values = /* @__PURE__ */ new Set();
+    let count = 0;
+    for (let k = 0; k < rows.length; k++) {
+      if (!pick(rows[k])) continue;
+      mask[k] = 1;
+      count++;
+      const id = normLinkId(rows[k].linkId);
+      if (id !== null) values.add(id);
+    }
+    const shared = /* @__PURE__ */ new Set();
+    for (let k = 0; k < rows.length; k++) {
+      if (mask[k]) continue;
+      const id = normLinkId(rows[k].linkId);
+      if (id !== null && values.has(id)) shared.add(id);
+    }
+    return { values: Array.from(values), rows: count, shared: shared.size, examples: Array.from(shared).slice(0, 5) };
+  }
+  function filterTarget(col) {
+    if (!col) return null;
+    const expr = col.expr;
+    if (expr && typeof expr.ref === "string") {
+      const entity = expr.source && expr.source.entity || expr.arg && expr.arg.source && expr.arg.source.entity;
+      if (entity) return { table: entity, column: expr.ref };
+    }
+    const q = col.queryName || "";
+    const inner = /^[A-Za-z]+\((.*)\)$/.exec(q);
+    const name = inner ? inner[1] : q;
+    const dot = name.indexOf(".");
+    if (dot <= 0 || dot === name.length - 1) return null;
+    return { table: name.slice(0, dot), column: name.slice(dot + 1) };
+  }
+  function basicInFilter(target, values) {
+    return {
+      // Ідентифікатор схеми базового фільтра Power BI (як у powerbi-models), а не адреса для запиту: візуал нічого не завантажує.
+      // eslint-disable-next-line powerbi-visuals/no-http-string
+      $schema: "http://powerbi.com/product/schema#basic",
+      target: { table: target.table, column: target.column },
+      filterType: 1,
+      operator: "In",
+      values,
+      requireSingleSelection: false
+    };
+  }
+  function valuesSignature(values) {
+    let h = 2166136261;
+    for (const v of values) {
+      const s = typeof v + String(v);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      h ^= 44;
+    }
+    return values.length + ":" + (h >>> 0).toString(16);
+  }
+  function hasActiveJsonFilter(filters) {
+    if (!filters || !filters.length) return false;
+    return filters.some((f) => {
+      const x = f;
+      return !!x && x.operator === "In" && Array.isArray(x.values) && x.values.length > 0;
+    });
+  }
+
+  // src/engine/theme.ts
+  var THEME_COLORS = {
+    light: {
+      table: "#5C6B7A",
+      view: "#0E8A7E",
+      procedure: "#6E56CF",
+      unknown: "#A19F9D",
+      focusColor: "#D9480F",
+      readEdge: "#8A8886",
+      depEdge: "#A19F9D",
+      callEdge: "#E07A10",
+      modifyEdge: "#6E56CF"
+    },
+    dark: {
+      table: "#94A6BA",
+      view: "#2DB5A5",
+      procedure: "#A592F2",
+      unknown: "#9C9A98",
+      focusColor: "#F2763A",
+      // У світлій темі залежність світліша (менш помітна) за читання, у темній — темніша.
+      readEdge: "#ADABA9",
+      depEdge: "#908E8C",
+      callEdge: "#F09A35",
+      modifyEdge: "#A592F2"
+    }
+  };
+  function themeOf(value) {
+    return value === "dark" ? "dark" : "light";
+  }
+
+  // src/engine/datachange.ts
+  function same(a, b) {
+    if (a === b) return true;
+    return a instanceof Date && b instanceof Date && a.getTime() === b.getTime();
+  }
+  function detectChange(prev, next) {
+    if (!prev || prev.columns !== next.columns || prev.id !== next.id || prev.core.length !== next.core.length || prev.core.some((c, i) => c !== next.core[i])) return "all";
+    if (prev.rows === next.rows) return "none";
+    const a = prev.rows, b = next.rows;
+    if (a.length !== b.length) return "all";
+    const core = next.core, id = next.id;
+    let ids = false;
+    for (let i = 0; i < b.length; i++) {
+      const ra = a[i], rb = b[i];
+      if (ra === rb) continue;
+      for (let k = 0; k < core.length; k++) if (!same(ra[core[k]], rb[core[k]])) return "all";
+      if (id >= 0 && !same(ra[id], rb[id])) {
+        if (normLinkId(ra[id]) === null !== (normLinkId(rb[id]) === null)) return "all";
+        ids = true;
+      }
+    }
+    return ids ? "ids" : "none";
+  }
+
+  // src/engine/format.ts
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+  function fmtInt(n) {
+    const s = String(Math.round(Math.abs(n)));
+    const parts = [];
+    for (let i = s.length; i > 0; i -= 3) parts.unshift(s.slice(Math.max(0, i - 3), i));
+    return (n < 0 ? "\u2212" : "") + parts.join("\u202F");
+  }
+  function parseFlag(v) {
+    if (v === true || v === 1) return true;
+    if (typeof v === "string") {
+      const s = v.trim().toLowerCase();
+      return s === "1" || s === "true";
+    }
+    return false;
+  }
+
+  // src/common.ts
+  var UPDATE_DATA = 2;
+  var FILTER_MERGE = 0;
+  var CORE_ROLES = [
+    "source",
+    "target",
+    "lineageType",
+    "flagSelect",
+    "flagInsert",
+    "flagUpdate",
+    "flagDelete",
+    "flagTruncate",
+    "flagCall",
+    "sourceDeleted",
+    "targetDeleted"
+  ];
+  function columns(dv) {
+    return dv && dv.table && dv.table.columns ? dv.table.columns : [];
+  }
+  function roleIndex(cols, role) {
+    return cols.findIndex((c) => c.roles && c.roles[role]);
+  }
+  function hasRequiredFields(dv) {
+    const cols = columns(dv);
+    return ["source", "target", "linkId"].every((r) => roleIndex(cols, r) >= 0);
+  }
+  function rowsSnapshot(dv) {
+    const cols = columns(dv);
+    const rows = dv && dv.table && dv.table.rows ? dv.table.rows : [];
+    const id = roleIndex(cols, "linkId");
+    const core = CORE_ROLES.map((r) => roleIndex(cols, r));
+    const cs = JSON.stringify([
+      cols.map((c) => [c.index, c.queryName, Object.keys(c.roles || {}).sort()]),
+      id >= 0 ? filterTarget(cols[id]) : null
+    ]);
+    return { columns: cs, rows, core, id };
+  }
+  function readEdgeRows(dv) {
+    const cols = columns(dv);
+    const si = roleIndex(cols, "source"), ti = roleIndex(cols, "target"), li = roleIndex(cols, "lineageType");
+    const idI = roleIndex(cols, "linkId");
+    const target = idI >= 0 ? filterTarget(cols[idI]) : null;
+    if (si < 0 || ti < 0 || idI < 0 || !dv || !dv.table) return { rows: [], target };
+    const flagCols = [
+      ["flagSelect", OP.S],
+      ["flagInsert", OP.I],
+      ["flagUpdate", OP.U],
+      ["flagDelete", OP.D],
+      ["flagTruncate", OP.TR],
+      ["flagCall", OP.C]
+    ].map(([role, bit]) => [roleIndex(cols, role), bit]).filter(([i]) => i >= 0);
+    const hasFlags = flagCols.length > 0;
+    const sdI = roleIndex(cols, "sourceDeleted"), tdI = roleIndex(cols, "targetDeleted");
+    const out = [];
+    dv.table.rows.forEach((r, i) => {
+      const s = r[si], t = r[ti];
+      if (s === null || s === void 0 || t === null || t === void 0) return;
+      if (normLinkId(r[idI]) === null) return;
+      out.push({
+        source: String(s).trim(),
+        target: String(t).trim(),
+        lineageType: li >= 0 && r[li] !== null && r[li] !== void 0 ? String(r[li]) : "",
+        ops: hasFlags ? flagCols.reduce((m, [ci, bit]) => Number(r[ci]) > 0 ? m | bit : m, 0) : void 0,
+        rowIndex: i,
+        sourceDeleted: sdI >= 0 ? parseFlag(r[sdI]) : void 0,
+        targetDeleted: tdI >= 0 ? parseFlag(r[tdI]) : void 0,
+        linkId: r[idI]
+      });
+    });
+    return { rows: out, target };
+  }
+  function aliveRows(rows) {
+    return rows.filter((r) => !r.sourceDeleted && !r.targetDeleted);
+  }
+  var CrossFilter = class {
+    constructor(host) {
+      this.host = host;
+      /** Чи діє фільтр, переданий візуалом. */
+      __publicField(this, "active", false);
+      __publicField(this, "sig", "");
+      /** Фільтр щойно передано: до його повернення в jsonFilters не вважаємо, що його зняли ззовні. */
+      __publicField(this, "awaiting", false);
+      __publicField(this, "first", true);
+    }
+    /**
+     * Узгодження з jsonFilters з update(): restored — фільтр уже діє (відкриття звіту, закладка), removed — фільтр
+     * зняли ззовні (панель фільтрів, закладка без нього), null — нічого не змінилось.
+     */
+    sync(filters) {
+      const present = hasActiveJsonFilter(filters);
+      const first = this.first;
+      this.first = false;
+      if (present && !this.active) {
+        this.active = true;
+        this.awaiting = false;
+        return "restored";
+      }
+      if (present) {
+        this.awaiting = false;
+        return null;
+      }
+      if (this.active && !this.awaiting && !first) {
+        this.active = false;
+        this.sig = "";
+        return "removed";
+      }
+      return null;
+    }
+    /** Передати фільтр (null чи порожньо — зняти). */
+    apply(target, values) {
+      if (!values || !values.length || !target) {
+        if (this.active) this.host.applyJsonFilter(null, "general", "filter", FILTER_MERGE);
+        this.active = false;
+        this.sig = "";
+        this.awaiting = false;
+        return;
+      }
+      const sig = valuesSignature(values);
+      if (this.active && sig === this.sig) return;
+      this.host.applyJsonFilter(basicInFilter(target, values), "general", "filter", FILTER_MERGE);
+      this.active = true;
+      this.sig = sig;
+      this.awaiting = true;
+    }
+  };
+  function savedColors(dv, objectName, props) {
+    const saved = dv && dv.metadata && dv.metadata.objects && dv.metadata.objects[objectName] || {};
+    const out = {};
+    for (const p of props) {
+      const v = saved[p];
+      if (v && v.solid && v.solid.color) out[p] = v.solid.color;
+    }
+    return out;
+  }
+
+  // src/analysis.ts
+  var NO_SCHEMA = "(\u0431\u0435\u0437 \u0441\u0445\u0435\u043C\u0438)";
+  function schemaName(id) {
+    return splitName(id).schema || NO_SCHEMA;
+  }
+  function sameSelection(a, b) {
+    if (!a || !b) return a === b;
+    if (a.kind === "schema" && b.kind === "schema") return a.name === b.name;
+    if (a.kind === "pair" && b.kind === "pair") return a.from === b.from && a.to === b.to;
+    return false;
+  }
+  function encodeSelection(s) {
+    return s ? JSON.stringify(s) : "";
+  }
+  function decodeSelection(v) {
+    if (typeof v !== "string" || !v) return null;
+    try {
+      const o = JSON.parse(v);
+      if (o && o.kind === "schema" && typeof o.name === "string") return { kind: "schema", name: o.name };
+      if (o && o.kind === "pair" && typeof o.from === "string" && typeof o.to === "string") return { kind: "pair", from: o.from, to: o.to };
+    } catch {
+    }
+    return null;
+  }
+  var median = (a) => {
+    if (!a.length) return 0;
+    const s = a.slice().sort((x, y) => x - y);
+    return s[s.length >> 1];
+  };
+  function depths(g) {
+    const d = /* @__PURE__ */ new Map();
+    const queue = [];
+    g.nodes.forEach((n) => {
+      if (!n.parents.size) {
+        d.set(n.id, 0);
+        queue.push(n.id);
+      }
+    });
+    for (let h = 0; h < queue.length; h++) {
+      const v = queue[h];
+      const dv = d.get(v);
+      g.nodes.get(v).children.forEach((c) => {
+        if (!d.has(c)) {
+          d.set(c, dv + 1);
+          queue.push(c);
+        }
+      });
+    }
+    g.nodes.forEach((n) => {
+      if (!d.has(n.id)) d.set(n.id, -1);
+    });
+    return d;
+  }
+  var WALK_LIMIT = 2e4;
+  function walkProcs(g, start2, dir) {
+    const procs = /* @__PURE__ */ new Set([start2]), ends = /* @__PURE__ */ new Set();
+    const stack = [start2];
+    while (stack.length && procs.size + ends.size < WALK_LIMIT) {
+      const v = stack.pop();
+      for (const c of g.nodes.get(v)[dir]) {
+        if (procs.has(c) || ends.has(c)) continue;
+        if (g.nodes.get(c).type === "P") {
+          procs.add(c);
+          stack.push(c);
+        } else ends.add(c);
+      }
+    }
+    return { procs, ends };
+  }
+  function analyzeSchemas(g, procsAsLinks) {
+    const t0 = Date.now();
+    const depthOf = depths(g);
+    const sch = /* @__PURE__ */ new Map();
+    const st = (name) => {
+      let s = sch.get(name);
+      if (!s) {
+        s = { name, T: 0, V: 0, P: 0, U: 0, total: 0, internal: 0, out: 0, in: 0, depth: 0, layer: 0, depths: [] };
+        sch.set(name, s);
+      }
+      return s;
+    };
+    const procSchemas = /* @__PURE__ */ new Set();
+    g.nodes.forEach((n) => {
+      if (procsAsLinks && n.type === "P") {
+        procSchemas.add(n.schema || NO_SCHEMA);
+        return;
+      }
+      const s = st(n.schema || NO_SCHEMA);
+      s[n.type]++;
+      s.total++;
+      const d = depthOf.get(n.id);
+      if (d >= 0) s.depths.push(d);
+    });
+    const links2 = /* @__PURE__ */ new Map();
+    const link = (a, b, via) => {
+      if (a === b) {
+        st(a).internal++;
+        return;
+      }
+      st(a).out++;
+      st(b).in++;
+      const k = a + "" + b;
+      let l = links2.get(k);
+      if (!l) {
+        l = { from: a, to: b, count: 0, direct: 0, viaProc: 0, back: false };
+        links2.set(k, l);
+      }
+      l.count++;
+      if (via) l.viaProc++;
+      else l.direct++;
+    };
+    const isP = (id) => g.nodes.get(id).type === "P";
+    const sOf = (id) => g.nodes.get(id).schema || NO_SCHEMA;
+    g.edges.forEach((e) => {
+      if (procsAsLinks && (isP(e.source) || isP(e.target))) return;
+      link(sOf(e.source), sOf(e.target), false);
+    });
+    if (procsAsLinks) {
+      g.nodes.forEach((n) => {
+        if (n.type !== "P") return;
+        const ins = /* @__PURE__ */ new Set(), outs = /* @__PURE__ */ new Set();
+        walkProcs(g, n.id, "parents").ends.forEach((a) => ins.add(sOf(a)));
+        if (!ins.size) return;
+        walkProcs(g, n.id, "children").ends.forEach((b) => outs.add(sOf(b)));
+        ins.forEach((a) => outs.forEach((b) => link(a, b, true)));
+      });
+    }
+    const schemas = Array.from(sch.values()).map((s) => {
+      const { depths: ds, ...rest } = s;
+      return { ...rest, depth: median(ds), layer: 0 };
+    });
+    const linkList = Array.from(links2.values());
+    layerSchemas(schemas, linkList);
+    schemas.sort((a, b) => a.layer - b.layer || a.depth - b.depth || b.total - a.total || a.name.localeCompare(b.name));
+    const procOnly = procsAsLinks ? Array.from(procSchemas).filter((s) => !sch.has(s)).sort() : [];
+    return {
+      procsAsLinks,
+      schemas,
+      links: linkList.sort((a, b) => b.count - a.count || a.from.localeCompare(b.from) || a.to.localeCompare(b.to)),
+      objects: g.nodes.size,
+      edges: g.edges.size,
+      procOnly,
+      ms: Date.now() - t0
+    };
+  }
+  function layerSchemas(schemas, links2) {
+    const by = new Map(schemas.map((s) => [s.name, s]));
+    const count = new Map(links2.map((l) => [l.from + "" + l.to, l.count]));
+    const forward = (l) => {
+      const a = by.get(l.from), b = by.get(l.to);
+      if (a.depth !== b.depth) return a.depth < b.depth;
+      const rev = count.get(l.to + "" + l.from) || 0;
+      return l.count !== rev ? l.count > rev : l.from < l.to;
+    };
+    const out = /* @__PURE__ */ new Map();
+    const indeg = new Map(schemas.map((s) => [s.name, 0]));
+    for (const l of links2) {
+      l.back = !forward(l);
+      if (l.back) continue;
+      if (!out.has(l.from)) out.set(l.from, []);
+      out.get(l.from).push(l);
+      indeg.set(l.to, indeg.get(l.to) + 1);
+    }
+    const depthRank = new Map(Array.from(new Set(schemas.map((s) => s.depth))).sort((a, b) => a - b).map((d, i) => [d, i]));
+    schemas.forEach((s) => {
+      s.layer = depthRank.get(s.depth);
+    });
+    const queue = schemas.filter((s) => !indeg.get(s.name)).map((s) => s.name).sort();
+    const done = /* @__PURE__ */ new Set();
+    for (let h = 0; h < queue.length; h++) {
+      const v = queue[h];
+      done.add(v);
+      for (const l of out.get(v) || []) {
+        const t = by.get(l.to);
+        t.layer = Math.max(t.layer, by.get(v).layer + 1);
+        indeg.set(l.to, indeg.get(l.to) - 1);
+        if (!indeg.get(l.to)) queue.push(l.to);
+      }
+    }
+    for (const l of links2) if (!l.back && (!done.has(l.from) || !done.has(l.to))) l.back = true;
+  }
+  function pairKey(a, b) {
+    return a < b ? a + "" + b : b + "" + a;
+  }
+  function pairDetail(g, from, to, procsAsLinks) {
+    const isP = (id) => g.nodes.get(id).type === "P";
+    const sOf = (id) => g.nodes.get(id).schema || NO_SCHEMA;
+    const edges = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (a, b) => {
+      const k = a + "" + b;
+      if (!seen.has(k)) {
+        seen.add(k);
+        edges.push([a, b]);
+      }
+    };
+    g.edges.forEach((e) => {
+      if (procsAsLinks && (isP(e.source) || isP(e.target))) return;
+      if (sOf(e.source) === from && sOf(e.target) === to) add(e.source, e.target);
+    });
+    const procs = [];
+    if (procsAsLinks) {
+      g.nodes.forEach((n) => {
+        if (n.type !== "P") return;
+        const up = walkProcs(g, n.id, "parents");
+        const ins = Array.from(up.ends).filter((a) => sOf(a) === from);
+        if (!ins.length) return;
+        const down = walkProcs(g, n.id, "children");
+        const outs = Array.from(down.ends).filter((b) => sOf(b) === to);
+        if (!outs.length) return;
+        procs.push(n.id);
+        up.procs.forEach((q) => g.nodes.get(q).parents.forEach((a) => {
+          if (!isP(a) && sOf(a) === from) add(a, q);
+        }));
+        down.procs.forEach((q) => g.nodes.get(q).children.forEach((b) => {
+          if (!isP(b) && sOf(b) === to) add(q, b);
+        }));
+        const chain = /* @__PURE__ */ new Set([...up.procs, ...down.procs]);
+        chain.forEach((q) => g.nodes.get(q).children.forEach((c) => {
+          if (chain.has(c)) add(q, c);
+        }));
+      });
+    }
+    return { edges, procs: procs.sort() };
+  }
+  function rowPicker(g, sel, procsAsLinks) {
+    if (sel.kind === "schema") return (r) => schemaName(r.source) === sel.name || schemaName(r.target) === sel.name;
+    const keys = new Set(pairDetail(g, sel.from, sel.to, procsAsLinks).edges.map(([a, b]) => pairKey(a, b)));
+    return (r) => keys.has(pairKey(r.source, r.target));
+  }
+  var TYPE_ORDER = ["T", "V", "P", "U"];
+
+  // src/settings.ts
+  var Card = FormattingSettingsComponents_exports.SimpleCard;
+  var Model2 = FormattingSettingsComponents_exports.Model;
+  var VIEW_ITEMS = [
+    { value: "flow", displayName: "\u041F\u043E\u0442\u0456\u043A \u043C\u0456\u0436 \u0441\u0445\u0435\u043C\u0430\u043C\u0438" },
+    { value: "matrix", displayName: "\u041C\u0430\u0442\u0440\u0438\u0446\u044F \u0437\u0432'\u044F\u0437\u043A\u0456\u0432" },
+    { value: "cards", displayName: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C" }
+  ];
+  var THEME_ITEMS = [
+    { value: "light", displayName: "\u0421\u0432\u0456\u0442\u043B\u0430" },
+    { value: "dark", displayName: "\u0422\u0435\u043C\u043D\u0430" }
+  ];
+  var ACCENT = { light: THEME_COLORS.light.procedure, dark: THEME_COLORS.dark.procedure };
+  var MIN_LINKS_MAX = 1e3;
+  var SchemasCard = class extends Card {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "view", new FormattingSettingsComponents_exports.ItemDropdown({ name: "view", displayName: "\u0412\u0438\u0433\u043B\u044F\u0434", items: VIEW_ITEMS, value: VIEW_ITEMS[0] }));
+      __publicField(this, "procsAsLinks", new FormattingSettingsComponents_exports.ToggleSwitch({
+        name: "procsAsLinks",
+        displayName: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u2014 \u044F\u043A \u0441\u0442\u0440\u0456\u043B\u043A\u0438 \u043C\u0456\u0436 \u0441\u0445\u0435\u043C\u0430\u043C\u0438",
+        value: true
+      }));
+      __publicField(this, "minLinks", new FormattingSettingsComponents_exports.NumUpDown({
+        name: "minLinks",
+        displayName: `\u041C\u0456\u043D. \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 \u0434\u043B\u044F \u0441\u043C\u0443\u0433\u0438 (1\u2013${MIN_LINKS_MAX})`,
+        value: 1,
+        options: {
+          minValue: { type: pbi_shim_default.visuals.ValidatorType.Min, value: 1 },
+          maxValue: { type: pbi_shim_default.visuals.ValidatorType.Max, value: MIN_LINKS_MAX }
+        }
+      }));
+      __publicField(this, "showSide", new FormattingSettingsComponents_exports.ToggleSwitch({ name: "showSide", displayName: "\u041F\u0430\u043D\u0435\u043B\u044C \u043F\u043E\u0434\u0440\u043E\u0431\u0438\u0446\u044C \u043F\u0440\u0430\u0432\u043E\u0440\u0443\u0447", value: true }));
+      __publicField(this, "name", "schemas");
+      __publicField(this, "displayName", "\u0421\u0445\u0435\u043C\u0438");
+      __publicField(this, "slices", [this.view, this.procsAsLinks, this.minLinks, this.showSide]);
+    }
+  };
+  var GraphCard = class extends Card {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "flipWrites", new FormattingSettingsComponents_exports.ToggleSwitch({
+        name: "flipWrites",
+        displayName: "\u0417\u0430\u043F\u0438\u0441 \u0443 \u0442\u0430\u0431\u043B\u0438\u0446\u044E: \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F",
+        value: true
+      }));
+      __publicField(this, "includeCalls", new FormattingSettingsComponents_exports.ToggleSwitch({
+        name: "includeCalls",
+        displayName: "\u0412\u0440\u0430\u0445\u043E\u0432\u0443\u0432\u0430\u0442\u0438 \u0432\u0438\u043A\u043B\u0438\u043A\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440",
+        value: false
+      }));
+      __publicField(this, "showDeleted", new FormattingSettingsComponents_exports.ToggleSwitch({ name: "showDeleted", displayName: "\u041F\u043E\u043A\u0430\u0437\u0443\u0432\u0430\u0442\u0438 \u0432\u0438\u0434\u0430\u043B\u0435\u043D\u0456 \u043E\u0431'\u0454\u043A\u0442\u0438", value: false }));
+      __publicField(this, "name", "graph");
+      __publicField(this, "displayName", "\u041F\u043E\u0431\u0443\u0434\u043E\u0432\u0430");
+      __publicField(this, "slices", [this.flipWrites, this.includeCalls, this.showDeleted]);
+    }
+  };
+  var ColorsCard = class extends Card {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "theme", new FormattingSettingsComponents_exports.ItemDropdown({ name: "theme", displayName: "\u0422\u0435\u043C\u0430", items: THEME_ITEMS, value: THEME_ITEMS[0] }));
+      __publicField(this, "table", new FormattingSettingsComponents_exports.ColorPicker({ name: "table", displayName: "\u0422\u0430\u0431\u043B\u0438\u0446\u0456", value: { value: THEME_COLORS.light.table } }));
+      __publicField(this, "view", new FormattingSettingsComponents_exports.ColorPicker({ name: "view", displayName: "View", value: { value: THEME_COLORS.light.view } }));
+      __publicField(this, "procedure", new FormattingSettingsComponents_exports.ColorPicker({ name: "procedure", displayName: "\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", value: { value: THEME_COLORS.light.procedure } }));
+      __publicField(this, "accent", new FormattingSettingsComponents_exports.ColorPicker({ name: "accent", displayName: "\u041F\u043E\u0442\u043E\u043A\u0438 \u0439 \u043C\u0430\u0442\u0440\u0438\u0446\u044F", value: { value: ACCENT.light } }));
+      __publicField(this, "name", "colors");
+      __publicField(this, "displayName", "\u041A\u043E\u043B\u044C\u043E\u0440\u0438");
+      __publicField(this, "slices", [this.theme, this.table, this.view, this.procedure, this.accent]);
+    }
+  };
+  var SchemasSettingsModel = class extends Model2 {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "schemas", new SchemasCard());
+      __publicField(this, "graph", new GraphCard());
+      __publicField(this, "colors", new ColorsCard());
+      __publicField(this, "cards", [this.schemas, this.graph, this.colors]);
+    }
+  };
+
+  // src/view.ts
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var TYPE_TEXT = { T: "\u0442\u0430\u0431\u043B\u0438\u0446\u0456", V: "view", P: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", U: "\u0456\u043D\u0448\u0435" };
+  var VIEW_TEXT = { flow: "\u041F\u043E\u0442\u0456\u043A \u043C\u0456\u0436 \u0441\u0445\u0435\u043C\u0430\u043C\u0438", matrix: "\u041C\u0430\u0442\u0440\u0438\u0446\u044F \u0437\u0432'\u044F\u0437\u043A\u0456\u0432", cards: "\u0421\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C" };
+  var SIDE_W = 250;
+  var SIDE_MIN_WIDTH = 720;
+  var UI_TEXT = {
+    needFields: "\u0414\u043E\u0434\u0430\u0439\u0442\u0435 \u043F\u043E\u043B\u044F Source, Target \u0456 \xAB\u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0443\xBB \u2014 \u044F\u043A \u0432 \u043E\u0441\u043D\u043E\u0432\u043D\u043E\u043C\u0443 \u0432\u0456\u0437\u0443\u0430\u043B\u0456 DWH Lineage.",
+    noRows: "\u041D\u0435\u043C\u0430\u0454 \u0440\u044F\u0434\u043A\u0456\u0432 \u0437\u0456 Source, Target \u0456 \xAB\u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0443\xBB.",
+    procsAsLinks: "\u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u044F\u043A \u0441\u0442\u0440\u0456\u043B\u043A\u0438",
+    procsAsLinksTip: "\u0422\u0430\u0431\u043B\u0438\u0446\u044F \u2192 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0430 \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F \u0440\u0430\u0445\u0443\u0454\u0442\u044C\u0441\u044F \u044F\u043A \u0437\u0432'\u044F\u0437\u043E\u043A \u0442\u0430\u0431\u043B\u0438\u0446\u044F \u2192 \u0442\u0430\u0431\u043B\u0438\u0446\u044F. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C, \u0449\u043E\u0431 \u043F\u043E\u043A\u0430\u0437\u0430\u0442\u0438 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 \u044F\u043A \u043E\u0431'\u0454\u043A\u0442\u0438 \u0441\u0432\u043E\u0457\u0445 \u0441\u0445\u0435\u043C.",
+    minLinks: "\u043C\u0456\u043D. \u0437\u0432'\u044F\u0437\u043A\u0456\u0432",
+    clear: "\u0417\u043D\u044F\u0442\u0438 \u0432\u0438\u0431\u0456\u0440",
+    clickHint: "\u041A\u043B\u0456\u043A \u043F\u043E \u0441\u0445\u0435\u043C\u0456 \u0447\u0438 \u043F\u043E\u0442\u043E\u043A\u0443 \u2014 \u043F\u043E\u0434\u0440\u043E\u0431\u0438\u0446\u0456 \u0442\u0443\u0442 \u0456 \u0444\u0456\u043B\u044C\u0442\u0440 \u0434\u043B\u044F \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432. \u041A\u043B\u0456\u043A \u043F\u043E \u043F\u043E\u0440\u043E\u0436\u043D\u044C\u043E\u043C\u0443 \u043C\u0456\u0441\u0446\u044E \u2014 \u0437\u043D\u044F\u0442\u0438."
+  };
+  function el(tag, cls, text2) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text2 !== void 0) e.textContent = text2;
+    return e;
+  }
+  function svg(tag, attrs = {}, parent) {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k of Object.keys(attrs)) e.setAttribute(k, String(attrs[k]));
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function text(x, y, s, cls, parent, attrs = {}) {
+    const t = svg("text", { x, y, class: cls, ...attrs }, parent);
+    t.textContent = s;
+    return t;
+  }
+  function rgba(hex, a) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    const n = m ? parseInt(m[1], 16) : 7231183;
+    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  function fit(s, px, charW = 6.6) {
+    const n = Math.max(3, Math.floor(px / charW));
+    return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
+  }
+  var links = (n) => `${fmtInt(n)} ${plural(n, "\u0437\u0432'\u044F\u0437\u043E\u043A", "\u0437\u0432'\u044F\u0437\u043A\u0438", "\u0437\u0432'\u044F\u0437\u043A\u0456\u0432")}`;
+  var objects = (n) => `${fmtInt(n)} ${plural(n, "\u043E\u0431'\u0454\u043A\u0442", "\u043E\u0431'\u0454\u043A\u0442\u0438", "\u043E\u0431'\u0454\u043A\u0442\u0456\u0432")}`;
+  var SchemasView = class {
+    constructor(host, settings, cb) {
+      __publicField(this, "root");
+      __publicField(this, "bar");
+      __publicField(this, "body");
+      __publicField(this, "stage");
+      __publicField(this, "side");
+      __publicField(this, "msg");
+      __publicField(this, "tip");
+      __publicField(this, "cb");
+      __publicField(this, "model", null);
+      __publicField(this, "graph", null);
+      __publicField(this, "message", null);
+      __publicField(this, "s");
+      __publicField(this, "sel", null);
+      __publicField(this, "note", null);
+      __publicField(this, "width", 800);
+      __publicField(this, "height", 500);
+      this.cb = cb;
+      this.s = settings;
+      this.root = el("div", "ds-root");
+      this.bar = el("div", "ds-bar");
+      this.body = el("div", "ds-body");
+      this.stage = el("div", "ds-stage");
+      this.side = el("div", "ds-side");
+      this.msg = el("div", "ds-msg");
+      this.tip = el("div", "ds-tip");
+      this.body.append(this.stage, this.side);
+      this.root.append(this.bar, this.body, this.msg, this.tip);
+      host.appendChild(this.root);
+    }
+    setData(model, graph, message) {
+      this.model = model;
+      this.graph = graph;
+      this.message = message;
+    }
+    setSettings(s) {
+      this.s = s;
+    }
+    getSettings() {
+      return this.s;
+    }
+    setSelection(sel) {
+      this.sel = sel;
+    }
+    getSelection() {
+      return this.sel;
+    }
+    setNote(note) {
+      this.note = note;
+      this.renderSide();
+    }
+    resize(w, h) {
+      this.width = Math.max(200, Math.round(w));
+      this.height = Math.max(150, Math.round(h));
+      this.root.style.width = this.width + "px";
+      this.root.style.height = this.height + "px";
+    }
+    /** Ширина й висота області вигляду (без панелі інструментів і панелі подробиць). */
+    stageSize() {
+      const side = this.sideShown() ? SIDE_W + 1 : 0;
+      return { w: Math.max(160, this.width - side - 2), h: Math.max(100, this.height - 40) };
+    }
+    sideShown() {
+      return this.s.showSide && this.width >= SIDE_MIN_WIDTH;
+    }
+    render() {
+      this.root.classList.toggle("ds-dark", this.s.theme === "dark");
+      this.hideTip();
+      const empty = !this.model || !this.model.schemas.length;
+      this.msg.textContent = this.message || (empty ? UI_TEXT.noRows : "");
+      this.msg.style.display = this.message || empty ? "flex" : "none";
+      this.body.style.display = this.message || empty ? "none" : "flex";
+      this.renderBar(!this.message && !empty);
+      if (this.message || empty) return;
+      this.side.style.display = this.sideShown() ? "block" : "none";
+      this.side.style.width = SIDE_W + "px";
+      this.stage.replaceChildren();
+      if (this.s.view === "matrix") this.renderMatrix();
+      else if (this.s.view === "cards") this.renderCards();
+      else this.renderFlow();
+      this.renderSide();
+    }
+    // ---------- панель інструментів ----------
+    renderBar(withViews) {
+      this.bar.replaceChildren();
+      if (withViews) {
+        const seg = el("div", "ds-seg");
+        ["flow", "matrix", "cards"].forEach((v) => {
+          const b = el("button", v === this.s.view ? "on" : "", VIEW_TEXT[v]);
+          b.type = "button";
+          b.setAttribute("aria-pressed", String(v === this.s.view));
+          b.addEventListener("click", () => {
+            if (v !== this.s.view) this.cb.onView(v);
+          });
+          seg.appendChild(b);
+        });
+        this.bar.appendChild(seg);
+        const lab = el("label", "ds-check");
+        lab.title = UI_TEXT.procsAsLinksTip;
+        const cb = el("input");
+        cb.type = "checkbox";
+        cb.checked = this.s.procsAsLinks;
+        cb.addEventListener("change", () => this.cb.onProcsAsLinks(cb.checked));
+        lab.append(cb, document.createTextNode(UI_TEXT.procsAsLinks));
+        this.bar.appendChild(lab);
+        if (this.s.view === "flow") {
+          const ml = el("label", "ds-num");
+          const inp = el("input");
+          inp.type = "number";
+          inp.min = "1";
+          inp.value = String(this.s.minLinks);
+          inp.addEventListener("change", () => {
+            const v = Math.max(1, Math.round(Number(inp.value) || 1));
+            this.cb.onMinLinks(v);
+          });
+          ml.append(document.createTextNode(UI_TEXT.minLinks + " "), inp);
+          this.bar.appendChild(ml);
+        }
+        if (this.sel) {
+          const chip = el("span", "ds-chip", this.selText(this.sel));
+          const x = el("button", "ds-x", "\u2715");
+          x.type = "button";
+          x.title = UI_TEXT.clear;
+          x.setAttribute("aria-label", UI_TEXT.clear);
+          x.addEventListener("click", () => this.cb.onSelect(null));
+          chip.appendChild(x);
+          this.bar.appendChild(chip);
+        }
+      }
+      const spacer = el("span", "ds-spacer");
+      const th = el("button", "ds-theme", this.s.theme === "dark" ? "\u2600" : "\u263E");
+      th.type = "button";
+      th.title = this.s.theme === "dark" ? "\u0421\u0432\u0456\u0442\u043B\u0430 \u0442\u0435\u043C\u0430" : "\u0422\u0435\u043C\u043D\u0430 \u0442\u0435\u043C\u0430";
+      th.setAttribute("aria-label", th.title);
+      th.addEventListener("click", () => this.cb.onTheme(this.s.theme === "dark" ? "light" : "dark"));
+      this.bar.append(spacer, th);
+    }
+    selText(sel) {
+      return sel.kind === "schema" ? sel.name : `${sel.from} \u2192 ${sel.to}`;
+    }
+    toggle(sel) {
+      this.cb.onSelect(sameSelection(this.sel, sel) ? null : sel);
+    }
+    // ---------- підказка ----------
+    showTip(ev, lines) {
+      this.tip.replaceChildren(...lines.map((l, i) => el("div", i ? "" : "ds-tip-head", l)));
+      this.tip.style.display = "block";
+      const r = this.root.getBoundingClientRect();
+      const x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
+      const tw = this.tip.offsetWidth || 220, thh = this.tip.offsetHeight || 60;
+      this.tip.style.left = Math.max(4, Math.min(x, this.width - tw - 6)) + "px";
+      this.tip.style.top = Math.max(4, y + thh > this.height ? y - thh - 24 : y) + "px";
+    }
+    hideTip() {
+      this.tip.style.display = "none";
+    }
+    hover(e, lines) {
+      e.addEventListener("mousemove", (ev) => this.showTip(ev, lines()));
+      e.addEventListener("mouseleave", () => this.hideTip());
+    }
+    schemaTip(s) {
+      const comp = TYPE_ORDER.filter((t) => s[t]).map((t) => `${TYPE_TEXT[t]} ${fmtInt(s[t])}`).join(" \xB7 ");
+      return [
+        s.name,
+        `${objects(s.total)}: ${comp}`,
+        `\u0417\u0432'\u044F\u0437\u043A\u0438: \u0443\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0456 ${fmtInt(s.internal)}, \u0432 \u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438 ${fmtInt(s.out)}, \u0437 \u0456\u043D\u0448\u0438\u0445 ${fmtInt(s.in)}`,
+        `\u0422\u0438\u043F\u043E\u0432\u0430 \u0432\u0456\u0434\u0441\u0442\u0430\u043D\u044C \u0432\u0456\u0434 \u043F\u0435\u0440\u0432\u0438\u043D\u043D\u0438\u0445 \u0434\u0436\u0435\u0440\u0435\u043B: ${s.depth} ${plural(s.depth, "\u043A\u0440\u043E\u043A", "\u043A\u0440\u043E\u043A\u0438", "\u043A\u0440\u043E\u043A\u0456\u0432")}`
+      ];
+    }
+    linkTip(l) {
+      const out = [`${l.from} \u2192 ${l.to}`, links(l.count)];
+      if (this.model && this.model.procsAsLinks && l.viaProc) {
+        out.push(`\u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438: ${fmtInt(l.viaProc)}${l.direct ? `, \u043D\u0430\u043F\u0440\u044F\u043C\u0443 (view \u0442\u043E\u0449\u043E): ${fmtInt(l.direct)}` : ""}`);
+      }
+      return out;
+    }
+    // ---------- потік між схемами ----------
+    visibleLinks() {
+      return this.model.links.filter((l) => l.count >= this.s.minLinks);
+    }
+    renderFlow() {
+      const m = this.model;
+      const c = this.s.colors;
+      const { w: sw, h: sh } = this.stageSize();
+      const layers = Array.from(new Set(m.schemas.map((s) => s.layer))).sort((a, b) => a - b);
+      const colOf = new Map(layers.map((l, i) => [l, i]));
+      const cols = layers.map(() => []);
+      m.schemas.forEach((s) => cols[colOf.get(s.layer)].push(s));
+      const colW = Math.max(120, (sw - 24) / cols.length);
+      const boxW = Math.min(180, colW - 36);
+      const W = Math.max(sw, 24 + colW * cols.length);
+      const top = 26, bottom = 22, gap = 10;
+      const maxTotal = Math.max(1, ...m.schemas.map((s) => s.total));
+      let H = sh;
+      const heights = cols.map((ss) => {
+        const hs = ss.map((s) => Math.max(34, 130 * Math.sqrt(s.total / maxTotal)));
+        const sum = hs.reduce((a, b) => a + b, 0), gaps = gap * Math.max(0, ss.length - 1);
+        const room = sh - top - bottom - gaps;
+        const k = sum > room ? Math.max(30 / Math.max(...hs), room / sum) : 1;
+        const out = hs.map((h) => Math.max(30, h * k));
+        H = Math.max(H, top + bottom + out.reduce((a, b) => a + b, 0) + gaps);
+        return out;
+      });
+      const pos = /* @__PURE__ */ new Map();
+      cols.forEach((ss, i) => {
+        const total = heights[i].reduce((a, b) => a + b, 0) + gap * Math.max(0, ss.length - 1);
+        let y = top + Math.max(0, (H - top - bottom - total) / 2);
+        ss.forEach((s, j) => {
+          pos.set(s.name, { x: 12 + i * colW + (colW - boxW) / 2, y, h: heights[i][j] });
+          y += heights[i][j] + gap;
+        });
+      });
+      const root = svg("svg", { width: W, height: H, class: "ds-flow", role: "img", "aria-label": VIEW_TEXT.flow });
+      root.addEventListener("click", (ev) => {
+        if (ev.target === root) this.cb.onSelect(null);
+      });
+      layers.forEach((l, i) => text(12 + i * colW + colW / 2, 14, i === 0 ? "\u0434\u0436\u0435\u0440\u0435\u043B\u0430" : `\u0440\u0456\u0432\u0435\u043D\u044C ${i}`, "ds-lbl-small", root, { "text-anchor": "middle" }));
+      const sel = this.sel;
+      const vis = this.visibleLinks();
+      const maxL = Math.max(1, ...vis.map((l) => l.count));
+      const ge = svg("g", {}, root);
+      const outN = /* @__PURE__ */ new Map(), inN = /* @__PURE__ */ new Map();
+      for (const l of vis) {
+        const a = pos.get(l.from), b = pos.get(l.to);
+        if (!a || !b) continue;
+        const w = 1.5 + 14 * Math.sqrt(l.count / maxL);
+        const oa = outN.get(l.from) || 0, ib = inN.get(l.to) || 0;
+        outN.set(l.from, oa + 1);
+        inN.set(l.to, ib + 1);
+        const y1 = a.y + Math.min(a.h - 5, 9 + oa * 6), y2 = b.y + Math.min(b.h - 5, 9 + ib * 6);
+        let d;
+        if (b.x > a.x + 1) {
+          const x1 = a.x + boxW, x2 = b.x;
+          d = `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`;
+        } else {
+          const x1 = a.x + boxW, x2 = b.x + boxW, bulge = 40 + Math.abs(y2 - y1) / 5;
+          d = `M${x1},${y1} C${x1 + bulge},${y1} ${x2 + bulge},${y2} ${x2},${y2}`;
+        }
+        let cls = "ds-band" + (l.back ? " back" : "");
+        if (sel) {
+          const on = sel.kind === "schema" ? l.from === sel.name || l.to === sel.name : l.from === sel.from && l.to === sel.to;
+          cls += on ? " on" : " dim";
+        }
+        const p = svg("path", { d, class: cls, stroke: c.accent, "stroke-width": w.toFixed(1), "data-f": l.from, "data-t": l.to }, ge);
+        this.hover(p, () => this.linkTip(l));
+        p.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          this.toggle({ kind: "pair", from: l.from, to: l.to });
+        });
+      }
+      const gn = svg("g", {}, root);
+      for (const s of m.schemas) {
+        const p = pos.get(s.name);
+        const on = sel && sel.kind === "schema" && sel.name === s.name;
+        const pairOn = sel && sel.kind === "pair" && (sel.from === s.name || sel.to === s.name);
+        const g = svg("g", {
+          class: "ds-sch" + (on ? " sel" : "") + (pairOn ? " pair" : ""),
+          transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`,
+          tabindex: 0,
+          role: "button",
+          "aria-label": `${s.name}, ${objects(s.total)}`
+        }, gn);
+        svg("rect", { width: boxW, height: p.h.toFixed(1), rx: 5, class: "ds-box" }, g);
+        const num = fmtInt(s.total);
+        text(8, 16, fit(s.name, boxW - 22 - num.length * 6), "ds-lbl-sch", g);
+        text(boxW - 8, 16, num, "ds-lbl-small", g, { "text-anchor": "end" });
+        let x = 8;
+        const bw = boxW - 16;
+        for (const t of TYPE_ORDER) {
+          const w = s.total ? bw * s[t] / s.total : 0;
+          if (w > 0) svg("rect", { x: x.toFixed(1), y: 22, width: w.toFixed(1), height: 6, fill: c[t] }, g);
+          x += w;
+        }
+        this.hover(g, () => this.schemaTip(s));
+        g.addEventListener("mouseenter", () => {
+          if (this.sel) return;
+          ge.querySelectorAll("path").forEach((e) => e.classList.toggle("dim", e.getAttribute("data-f") !== s.name && e.getAttribute("data-t") !== s.name));
+        });
+        g.addEventListener("mouseleave", () => {
+          if (!this.sel) ge.querySelectorAll("path").forEach((e) => e.classList.remove("dim"));
+        });
+        g.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          this.toggle({ kind: "schema", name: s.name });
+        });
+        g.addEventListener("keydown", (ev) => {
+          const k = ev.key;
+          if (k === "Enter" || k === " ") {
+            ev.preventDefault();
+            this.toggle({ kind: "schema", name: s.name });
+          }
+        });
+      }
+      const hidden = m.links.length - vis.length;
+      const note = (sw >= 900 ? "\u0417\u043B\u0456\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043E \u2014 \u0437\u0430 \u043D\u0430\u043F\u0440\u044F\u043C\u043A\u043E\u043C \u043F\u043E\u0442\u043E\u043A\u0456\u0432 \u0432\u0456\u0434 \u043F\u0435\u0440\u0432\u0438\u043D\u043D\u0438\u0445 \u0434\u0436\u0435\u0440\u0435\u043B. " : "") + "\u0422\u043E\u0432\u0449\u0438\u043D\u0430 \u0441\u043C\u0443\u0433\u0438 \u2014 \u043A\u0456\u043B\u044C\u043A\u0456\u0441\u0442\u044C \u0437\u0432'\u044F\u0437\u043A\u0456\u0432, \u043F\u0443\u043D\u043A\u0442\u0438\u0440 \u2014 \u0437\u0432\u043E\u0440\u043E\u0442\u043D\u0456 \u043F\u043E\u0442\u043E\u043A\u0438." + (hidden ? ` \u0421\u0445\u043E\u0432\u0430\u043D\u043E ${fmtInt(hidden)} \u0441\u043B\u0430\u0431\u0448\u0438\u0445 \u043F\u043E\u0442\u043E\u043A\u0456\u0432 (\u043C\u0435\u043D\u0448\u0435 ${fmtInt(this.s.minLinks)}).` : "");
+      text(8, H - 7, note, "ds-lbl-note", root);
+      this.stage.appendChild(root);
+    }
+    // ---------- матриця ----------
+    renderMatrix() {
+      const m = this.model;
+      const names = m.schemas.map((s) => s.name);
+      const counts = new Map(m.links.map((l) => [l.from + "" + l.to, l]));
+      const internal = new Map(m.schemas.map((s) => [s.name, s.internal]));
+      const max = Math.max(1, ...m.links.map((l) => l.count));
+      const maxI = Math.max(1, ...m.schemas.map((s) => s.internal));
+      const sel = this.sel;
+      const wrap = el("div", "ds-html");
+      const tbl = el("table", "ds-mx");
+      const head = el("tr");
+      head.appendChild(el("th", "ds-corner", "\u0437 \u2193  \u0443 \u2192"));
+      names.forEach((n) => {
+        const th = el("th", "ds-mx-col" + (this.inSel(n) ? " hl" : ""));
+        th.title = n;
+        th.appendChild(el("span", "", fit(n, 120)));
+        th.addEventListener("click", () => this.toggle({ kind: "schema", name: n }));
+        head.appendChild(th);
+      });
+      head.appendChild(el("th", "ds-mx-sum", "\u0443\u0441\u044C\u043E\u0433\u043E \u0432 \u0456\u043D\u0448\u0456"));
+      tbl.appendChild(head);
+      names.forEach((a) => {
+        const tr = el("tr");
+        const th = el("th", "ds-mx-row" + (this.inSel(a) ? " hl" : ""), a);
+        th.addEventListener("click", () => this.toggle({ kind: "schema", name: a }));
+        tr.appendChild(th);
+        let sum = 0;
+        names.forEach((b) => {
+          const td = el("td");
+          const l = a === b ? null : counts.get(a + "" + b);
+          const v = a === b ? internal.get(a) || 0 : l ? l.count : 0;
+          if (a !== b) sum += v;
+          if (v) {
+            td.textContent = fmtInt(v);
+            const k = Math.log1p(v) / Math.log1p(a === b ? maxI : max);
+            td.style.background = a === b ? `rgba(128,128,128,${(0.1 + 0.35 * k).toFixed(3)})` : rgba(this.s.colors.accent, 0.08 + 0.72 * k);
+            if (k > 0.6 && a !== b) td.classList.add("strong");
+          }
+          if (a === b) td.classList.add("diag");
+          if (sel && sel.kind === "pair" && sel.from === a && sel.to === b) td.classList.add("sel");
+          td.addEventListener("mousemove", (ev) => this.showTip(ev, a === b ? [`${a}: \u0443\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0456 \u0441\u0445\u0435\u043C\u0438`, links(v)] : l ? this.linkTip(l) : [`${a} \u2192 ${b}`, "\u043D\u0435\u043C\u0430\u0454 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432"]));
+          td.addEventListener("mouseleave", () => this.hideTip());
+          td.addEventListener("click", () => {
+            if (a === b) this.toggle({ kind: "schema", name: a });
+            else if (v) this.toggle({ kind: "pair", from: a, to: b });
+          });
+          tr.appendChild(td);
+        });
+        tr.appendChild(el("td", "ds-mx-sum", fmtInt(sum)));
+        tbl.appendChild(tr);
+      });
+      wrap.appendChild(tbl);
+      wrap.appendChild(el("div", "ds-note", "\u0420\u044F\u0434\u043E\u043A \u2014 \u0437\u0432\u0456\u0434\u043A\u0438 \u0439\u0434\u0443\u0442\u044C \u0434\u0430\u043D\u0456, \u043A\u043E\u043B\u043E\u043D\u043A\u0430 \u2014 \u043A\u0443\u0434\u0438. \u0421\u0456\u0440\u0430 \u0434\u0456\u0430\u0433\u043E\u043D\u0430\u043B\u044C \u2014 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0432\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0456 \u0441\u0445\u0435\u043C\u0438. \u041F\u043E\u0440\u044F\u0434\u043E\u043A \u2014 \u0437\u0430 \u043F\u043E\u0442\u043E\u043A\u043E\u043C \u0434\u0430\u043D\u0438\u0445 (\u0432\u0456\u0434 \u0434\u0436\u0435\u0440\u0435\u043B)."));
+      this.stage.appendChild(wrap);
+    }
+    inSel(name) {
+      const s = this.sel;
+      if (!s) return false;
+      return s.kind === "schema" ? s.name === name : s.from === name || s.to === name;
+    }
+    // ---------- склад схем ----------
+    renderCards() {
+      const m = this.model;
+      const c = this.s.colors;
+      const maxT = Math.max(1, ...m.schemas.map((s) => s.total));
+      const maxL = Math.max(1, ...m.schemas.map((s) => Math.max(s.in, s.out)));
+      const partners = /* @__PURE__ */ new Map();
+      const addP = (a, b, n) => {
+        let p = partners.get(a);
+        if (!p) {
+          p = /* @__PURE__ */ new Map();
+          partners.set(a, p);
+        }
+        p.set(b, (p.get(b) || 0) + n);
+      };
+      m.links.forEach((l) => {
+        addP(l.from, l.to, l.count);
+        addP(l.to, l.from, l.count);
+      });
+      const wrap = el("div", "ds-html");
+      const tbl = el("table", "ds-cards");
+      const hr = el("tr");
+      ["\u0421\u0445\u0435\u043C\u0430", "\u041E\u0431'\u0454\u043A\u0442\u0438: \u0442\u0430\u0431\u043B\u0438\u0446\u0456 \xB7 view \xB7 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", "", "\u0417\u0432'\u044F\u0437\u043A\u0438 \u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438: \u0437 \u043D\u0438\u0445 \u2190 \xB7 \u0432 \u043D\u0438\u0445 \u2192", "\u0413\u043E\u043B\u043E\u0432\u043D\u0456 \u043F\u0430\u0440\u0442\u043D\u0435\u0440\u0438"].forEach((h) => hr.appendChild(el("th", "", h)));
+      tbl.appendChild(hr);
+      for (const s of m.schemas) {
+        const tr = el("tr", this.inSel(s.name) ? "sel" : "");
+        tr.tabIndex = 0;
+        tr.appendChild(el("td", "ds-c-name", s.name));
+        const comp = el("td", "ds-c-bar");
+        const st = el("div", "ds-stack");
+        st.style.width = Math.max(3, 100 * s.total / maxT) + "%";
+        for (const t of TYPE_ORDER) {
+          if (!s[t]) continue;
+          const sg = el("span");
+          sg.style.width = 100 * s[t] / s.total + "%";
+          sg.style.background = c[t];
+          st.appendChild(sg);
+        }
+        comp.appendChild(st);
+        tr.appendChild(comp);
+        tr.appendChild(el("td", "ds-c-num", `${fmtInt(s.total)}  (${fmtInt(s.T)} \xB7 ${fmtInt(s.V)} \xB7 ${fmtInt(s.P)})`));
+        const lk = el("td", "ds-c-bar");
+        const w2 = el("div", "ds-stack2");
+        const inn = el("span"), out = el("span");
+        inn.style.width = 50 * s.in / maxL + "%";
+        inn.style.background = c.in;
+        inn.style.marginLeft = "auto";
+        out.style.width = 50 * s.out / maxL + "%";
+        out.style.background = c.out;
+        const left = el("div", "ds-half l"), right = el("div", "ds-half r");
+        left.append(el("b", "", fmtInt(s.in)), inn);
+        right.append(out, el("b", "", fmtInt(s.out)));
+        w2.append(left, el("i"), right);
+        lk.appendChild(w2);
+        tr.appendChild(lk);
+        const p = Array.from((partners.get(s.name) || /* @__PURE__ */ new Map()).entries()).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        tr.appendChild(el("td", "ds-c-part", p.map(([n, v]) => `${n} ${fmtInt(v)}`).join(" \xB7 ")));
+        tr.addEventListener("mousemove", (ev) => this.showTip(ev, this.schemaTip(s)));
+        tr.addEventListener("mouseleave", () => this.hideTip());
+        tr.addEventListener("click", () => this.toggle({ kind: "schema", name: s.name }));
+        tr.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            this.toggle({ kind: "schema", name: s.name });
+          }
+        });
+        tbl.appendChild(tr);
+      }
+      wrap.appendChild(tbl);
+      wrap.appendChild(el("div", "ds-note", "\u0417\u0432\u0435\u0440\u0445\u0443 \u2014 \u0441\u0445\u0435\u043C\u0438 \u0431\u043B\u0438\u0436\u0447\u0456 \u0434\u043E \u043F\u0435\u0440\u0432\u0438\u043D\u043D\u0438\u0445 \u0434\u0436\u0435\u0440\u0435\u043B, \u0437\u043D\u0438\u0437\u0443 \u2014 \u0434\u043E \u0432\u0456\u0442\u0440\u0438\u043D \u0456 \u0437\u0432\u0456\u0442\u0456\u0432. \u041B\u0456\u0432\u0430 \u0441\u043C\u0443\u0433\u0430 \u2014 \u0441\u043A\u043B\u0430\u0434 \u0441\u0445\u0435\u043C\u0438, \u043F\u0440\u0430\u0432\u0430 \u2014 \u0437\u0432'\u044F\u0437\u043A\u0438 \u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438: \u043B\u0456\u0432\u043E\u0440\u0443\u0447 \u0432\u0456\u0434 \u043E\u0441\u0456 \u0434\u0430\u043D\u0456 \u043F\u0440\u0438\u0445\u043E\u0434\u044F\u0442\u044C, \u043F\u0440\u0430\u0432\u043E\u0440\u0443\u0447 \u2014 \u0456\u0434\u0443\u0442\u044C."));
+      this.stage.appendChild(wrap);
+    }
+    // ---------- панель подробиць ----------
+    bar2(label, n, max, color, onClick) {
+      const r = el("div", "ds-bar2" + (onClick ? " link" : ""));
+      const l = el("span", "ds-bar2-l", label);
+      l.title = label;
+      const t = el("span", "ds-bar2-t");
+      const f = el("span", "ds-bar2-f");
+      f.style.width = (max ? Math.min(100, 100 * n / max) : 0) + "%";
+      f.style.background = color || this.s.colors.accent;
+      t.appendChild(f);
+      r.append(l, t, el("span", "ds-bar2-n", fmtInt(n)));
+      if (onClick) r.addEventListener("click", onClick);
+      return r;
+    }
+    renderSide() {
+      if (!this.model || !this.sideShown()) return;
+      const m = this.model, side = this.side, c = this.s.colors;
+      side.replaceChildren();
+      const h = (t) => {
+        side.appendChild(el("h4", "", t));
+      };
+      const sel = this.sel;
+      if (this.note) side.appendChild(el("div", "ds-filter" + (this.note.warn ? " warn" : ""), this.note.text));
+      if (sel && sel.kind === "schema") {
+        const s = m.schemas.find((x) => x.name === sel.name);
+        side.appendChild(el("h3", "", sel.name));
+        if (!s) {
+          side.appendChild(el("div", "ds-muted", "\u0421\u0445\u0435\u043C\u0438 \u043D\u0435\u043C\u0430\u0454 \u0432 \u043F\u043E\u0442\u043E\u0447\u043D\u0438\u0445 \u0434\u0430\u043D\u0438\u0445."));
+          return;
+        }
+        side.appendChild(el("div", "ds-muted", `${objects(s.total)} \xB7 \u0442\u0438\u043F\u043E\u0432\u0430 \u0432\u0456\u0434\u0441\u0442\u0430\u043D\u044C \u0432\u0456\u0434 \u0434\u0436\u0435\u0440\u0435\u043B ${s.depth} ${plural(s.depth, "\u043A\u0440\u043E\u043A", "\u043A\u0440\u043E\u043A\u0438", "\u043A\u0440\u043E\u043A\u0456\u0432")}`));
+        for (const t of TYPE_ORDER) if (s[t] || t !== "U") side.appendChild(this.bar2(TYPE_TEXT[t], s[t], s.total, c[t]));
+        h("\u0417\u0432'\u044F\u0437\u043A\u0438");
+        const mx = Math.max(s.internal, s.out, s.in, 1);
+        side.append(this.bar2("\u0443\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0456 \u0441\u0445\u0435\u043C\u0438", s.internal, mx), this.bar2("\u0432 \u0456\u043D\u0448\u0456 \u0441\u0445\u0435\u043C\u0438", s.out, mx), this.bar2("\u0437 \u0456\u043D\u0448\u0438\u0445 \u0441\u0445\u0435\u043C", s.in, mx));
+        const ins = m.links.filter((l) => l.to === s.name), outs = m.links.filter((l) => l.from === s.name);
+        const top = Math.max(1, ...ins.map((l) => l.count), ...outs.map((l) => l.count));
+        if (ins.length) {
+          h("\u0417\u0432\u0456\u0434\u043A\u0438 \u043F\u0440\u0438\u0445\u043E\u0434\u044F\u0442\u044C \u0434\u0430\u043D\u0456");
+          ins.slice(0, 8).forEach((l) => side.appendChild(this.bar2(l.from, l.count, top, void 0, () => this.cb.onSelect({ kind: "pair", from: l.from, to: l.to }))));
+        }
+        if (outs.length) {
+          h("\u041A\u0443\u0434\u0438 \u0439\u0434\u0443\u0442\u044C \u0434\u0430\u043D\u0456");
+          outs.slice(0, 8).forEach((l) => side.appendChild(this.bar2(l.to, l.count, top, void 0, () => this.cb.onSelect({ kind: "pair", from: l.from, to: l.to }))));
+        }
+        return;
+      }
+      if (sel && sel.kind === "pair") {
+        side.appendChild(el("h3", "", `${sel.from} \u2192 ${sel.to}`));
+        const l = m.links.find((x) => x.from === sel.from && x.to === sel.to);
+        if (!l) {
+          side.appendChild(el("div", "ds-muted", "\u0422\u0430\u043A\u043E\u0433\u043E \u043F\u043E\u0442\u043E\u043A\u0443 \u043D\u0435\u043C\u0430\u0454 \u0432 \u043F\u043E\u0442\u043E\u0447\u043D\u0438\u0445 \u0434\u0430\u043D\u0438\u0445."));
+          return;
+        }
+        side.appendChild(el("div", "ds-muted", links(l.count)));
+        if (m.procsAsLinks) {
+          side.append(this.bar2("\u0447\u0435\u0440\u0435\u0437 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438", l.viaProc, l.count), this.bar2("\u043D\u0430\u043F\u0440\u044F\u043C\u0443", l.direct, l.count));
+        }
+        const back2 = m.links.find((x) => x.from === sel.to && x.to === sel.from);
+        if (back2) side.appendChild(el("div", "ds-row link", `\u0417\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u0439 \u043F\u043E\u0442\u0456\u043A: ${sel.to} \u2192 ${sel.from}, ${links(back2.count)}`)).addEventListener("click", () => this.cb.onSelect({ kind: "pair", from: sel.to, to: sel.from }));
+        if (this.graph) {
+          const d = pairDetail(this.graph, sel.from, sel.to, m.procsAsLinks);
+          if (d.procs.length) {
+            h(`\u041F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 (${fmtInt(d.procs.length)})`);
+            d.procs.slice(0, 12).forEach((p) => side.appendChild(el("div", "ds-row", p)));
+            if (d.procs.length > 12) side.appendChild(el("div", "ds-muted", `\u0456 \u0449\u0435 ${fmtInt(d.procs.length - 12)}`));
+          }
+          const g = this.graph;
+          const direct = m.procsAsLinks ? d.edges.filter(([a, b]) => g.nodes.get(a).type !== "P" && g.nodes.get(b).type !== "P") : d.edges;
+          if (direct.length) {
+            h(m.procsAsLinks ? `\u041D\u0430\u043F\u0440\u044F\u043C\u0443 (${fmtInt(direct.length)})` : `\u0417\u0432'\u044F\u0437\u043A\u0438 (${fmtInt(direct.length)})`);
+            direct.slice(0, 12).forEach(([a, b]) => side.appendChild(el("div", "ds-row", `${a} \u2192 ${b}`)));
+            if (direct.length > 12) side.appendChild(el("div", "ds-muted", `\u0456 \u0449\u0435 ${fmtInt(direct.length - 12)}`));
+          }
+        }
+        return;
+      }
+      const types = { T: 0, V: 0, P: 0, U: 0 };
+      if (this.graph) this.graph.nodes.forEach((n) => {
+        types[n.type]++;
+      });
+      side.appendChild(el("h3", "", "\u0423\u0432\u0435\u0441\u044C DWH"));
+      side.appendChild(el("div", "ds-muted", `${fmtInt(m.schemas.length)} ${plural(m.schemas.length, "\u0441\u0445\u0435\u043C\u0430", "\u0441\u0445\u0435\u043C\u0438", "\u0441\u0445\u0435\u043C")} \xB7 ${objects(m.objects)} \xB7 ${links(m.edges)}`));
+      const tot = Math.max(1, m.objects);
+      for (const t of TYPE_ORDER) if (types[t] || t !== "U") side.appendChild(this.bar2(TYPE_TEXT[t], types[t], tot, c[t]));
+      if (m.links.length) {
+        h("\u041D\u0430\u0439\u0441\u0438\u043B\u044C\u043D\u0456\u0448\u0456 \u043F\u043E\u0442\u043E\u043A\u0438");
+        const max = m.links[0].count;
+        m.links.slice(0, 8).forEach((l) => side.appendChild(this.bar2(
+          `${l.from} \u2192 ${l.to}`,
+          l.count,
+          max,
+          void 0,
+          () => this.cb.onSelect({ kind: "pair", from: l.from, to: l.to })
+        )));
+      }
+      const back = m.links.filter((l) => l.back);
+      if (back.length) {
+        h("\u041F\u043E\u0442\u043E\u043A\u0438 \xAB\u043D\u0430\u0437\u0430\u0434\xBB (\u0434\u043E \u0441\u0445\u0435\u043C\u0438 \u0431\u043B\u0438\u0436\u0447\u043E\u0457 \u0434\u043E \u0434\u0436\u0435\u0440\u0435\u043B)");
+        back.slice(0, 5).forEach((l) => side.appendChild(el("div", "ds-row link", `${l.from} \u2192 ${l.to} \u2014 ${fmtInt(l.count)}`)).addEventListener("click", () => this.cb.onSelect({ kind: "pair", from: l.from, to: l.to })));
+      }
+      const onlyOut = m.schemas.filter((s) => !s.in && s.out), onlyIn = m.schemas.filter((s) => s.in && !s.out);
+      const isolated = m.schemas.filter((s) => !s.in && !s.out);
+      if (onlyOut.length || onlyIn.length || isolated.length) h("\u0429\u043E \u0432\u0438\u0434\u043D\u043E \u043E\u0434\u0440\u0430\u0437\u0443");
+      if (onlyOut.length) side.appendChild(el("div", "ds-row", `\u041B\u0438\u0448\u0435 \u0432\u0456\u0434\u0434\u0430\u044E\u0442\u044C \u0434\u0430\u043D\u0456: ${onlyOut.map((s) => s.name).join(", ")}`));
+      if (onlyIn.length) side.appendChild(el("div", "ds-row", `\u041B\u0438\u0448\u0435 \u043F\u0440\u0438\u0439\u043C\u0430\u044E\u0442\u044C: ${onlyIn.map((s) => s.name).join(", ")}`));
+      if (isolated.length) side.appendChild(el("div", "ds-row", `\u0411\u0435\u0437 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 \u0437 \u0456\u043D\u0448\u0438\u043C\u0438 \u0441\u0445\u0435\u043C\u0430\u043C\u0438: ${isolated.map((s) => s.name).join(", ")}`));
+      if (m.procOnly.length) {
+        side.appendChild(el("div", "ds-muted small", `\u041B\u0438\u0448\u0435 \u043F\u0440\u043E\u0446\u0435\u0434\u0443\u0440\u0438 (\u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \u044F\u043A \u0441\u0442\u0440\u0456\u043B\u043A\u0438): ${m.procOnly.join(", ")}. \u0412\u0438\u043C\u043A\u043D\u0456\u0442\u044C \xAB${UI_TEXT.procsAsLinks}\xBB, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438 \u0457\u0445 \u044F\u043A \u0441\u0445\u0435\u043C\u0438.`));
+      }
+      side.appendChild(el("div", "ds-muted small", UI_TEXT.clickHint));
+    }
+  };
+
+  // src/visual.ts
+  var IN_OUT = {
+    light: { in: "#2F7FC1", out: THEME_COLORS.light.focusColor },
+    dark: { in: "#5AA9E6", out: THEME_COLORS.dark.focusColor }
+  };
+  function enumValue(v) {
+    return v && typeof v === "object" ? String(v.value) : String(v || "");
+  }
+  function readView(v) {
+    const s = enumValue(v);
+    return s === "matrix" || s === "cards" ? s : "flow";
+  }
+  var Visual = class {
+    constructor(options) {
+      __publicField(this, "host");
+      __publicField(this, "selectionManager");
+      __publicField(this, "settings", new SchemasSettingsModel());
+      __publicField(this, "settingsService", new FormattingSettingsService_default());
+      __publicField(this, "view");
+      __publicField(this, "filter");
+      __publicField(this, "dataView", null);
+      __publicField(this, "snap", null);
+      __publicField(this, "rows", []);
+      __publicField(this, "linkTarget", null);
+      __publicField(this, "graph", null);
+      __publicField(this, "buildKey", "");
+      /** Рядки, з яких будується граф (без видалених, якщо їх сховано), — для фільтра. */
+      __publicField(this, "graphRows", []);
+      __publicField(this, "model", null);
+      __publicField(this, "modelKey", "");
+      __publicField(this, "theme", "light");
+      __publicField(this, "sel", null);
+      __publicField(this, "width", 800);
+      __publicField(this, "height", 500);
+      __publicField(this, "lastDrawKey", "");
+      __publicField(this, "drawnModel", null);
+      /** Скільки останній update будував граф і рахував схеми (для перевірки на великих даних). */
+      __publicField(this, "lastTimings", { build: 0, analyze: 0 });
+      this.host = options.host;
+      this.selectionManager = this.host.createSelectionManager();
+      this.filter = new CrossFilter(this.host);
+      this.view = new SchemasView(options.element, this.viewSettings(), {
+        onSelect: (sel) => this.select(sel),
+        onView: (v) => this.setProp("schemas", "view", v, () => {
+          this.settings.schemas.view.value = VIEW_ITEMS.find((i) => i.value === v);
+        }),
+        onProcsAsLinks: (v) => this.setProp("schemas", "procsAsLinks", v, () => {
+          this.settings.schemas.procsAsLinks.value = v;
+        }),
+        onMinLinks: (v) => this.setProp("schemas", "minLinks", Math.min(MIN_LINKS_MAX, v), () => {
+          this.settings.schemas.minLinks.value = Math.min(MIN_LINKS_MAX, v);
+        }),
+        onTheme: (t) => this.setProp("colors", "theme", t, () => {
+          this.settings.colors.theme.value = THEME_ITEMS.find((i) => i.value === t);
+        })
+      });
+      options.element.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        this.selectionManager.showContextMenu({}, { x: e.clientX, y: e.clientY });
+      });
+    }
+    update(options) {
+      this.host.eventService.renderingStarted(options);
+      try {
+        const dv = options.dataViews && options.dataViews[0];
+        if (dv && dv.metadata && dv.metadata.segment && this.host.fetchMoreData(true)) {
+          this.host.eventService.renderingFinished(options);
+          return;
+        }
+        this.settings = this.settingsService.populateFormattingSettingsModel(SchemasSettingsModel, dv);
+        this.dataView = dv || null;
+        this.applyTheme(dv);
+        const change = this.snap && !(options.type & UPDATE_DATA) ? "none" : this.detect(dv);
+        if (change !== "none") {
+          const r = readEdgeRows(dv);
+          this.rows = r.rows;
+          this.linkTarget = r.target;
+        }
+        this.rebuild(change === "all");
+        this.syncFilter(options.jsonFilters, dv);
+        this.width = options.viewport.width;
+        this.height = options.viewport.height;
+        this.draw();
+        if (change === "ids") this.refreshFilter();
+        this.host.eventService.renderingFinished(options);
+      } catch (e) {
+        this.host.eventService.renderingFailed(options, String(e));
+        throw e;
+      }
+    }
+    getFormattingModel() {
+      return this.settingsService.buildFormattingModel(this.settings);
+    }
+    // ---------- дані ----------
+    detect(dv) {
+      const next = rowsSnapshot(dv);
+      const change = detectChange(this.snap, next);
+      this.snap = next;
+      return change;
+    }
+    buildOptions() {
+      const g = this.settings.graph;
+      return { flipWrites: g.flipWrites.value, includeCalls: g.includeCalls.value, reverseCalls: false };
+    }
+    /** Граф перебудовується, коли змінились рядки чи «Побудова»; схеми — коли змінився граф чи режим процедур. */
+    rebuild(rowsChanged) {
+      const opt = this.buildOptions();
+      const showDeleted = this.settings.graph.showDeleted.value;
+      const key = JSON.stringify([opt, showDeleted]);
+      if (rowsChanged || key !== this.buildKey || !this.graph) {
+        const t0 = Date.now();
+        let g = buildGraph(this.rows, opt);
+        if (!showDeleted && g.hasDeleted && g.withoutDeleted) g = g.withoutDeleted();
+        this.graph = g;
+        this.graphRows = showDeleted ? this.rows : aliveRows(this.rows);
+        this.buildKey = key;
+        this.modelKey = "";
+        this.lastTimings.build = Date.now() - t0;
+      }
+      const procsAsLinks = this.settings.schemas.procsAsLinks.value;
+      const mk = String(procsAsLinks);
+      if (mk !== this.modelKey) {
+        const t0 = Date.now();
+        this.model = analyzeSchemas(this.graph, procsAsLinks);
+        this.modelKey = mk;
+        this.lastTimings.analyze = Date.now() - t0;
+        this.refreshFilter();
+      }
+    }
+    // ---------- тема й налаштування ----------
+    applyTheme(dv) {
+      const c = this.settings.colors;
+      this.theme = themeOf(c.theme.value && c.theme.value.value);
+      const explicit = savedColors(dv, "colors", ["table", "view", "procedure", "accent"]);
+      const def = THEME_COLORS[this.theme];
+      c.table.value = { value: explicit.table || def.table };
+      c.view.value = { value: explicit.view || def.view };
+      c.procedure.value = { value: explicit.procedure || def.procedure };
+      c.accent.value = { value: explicit.accent || ACCENT[this.theme] };
+    }
+    viewSettings() {
+      const c = this.settings.colors, s = this.settings.schemas;
+      return {
+        theme: this.theme,
+        colors: {
+          T: c.table.value.value,
+          V: c.view.value.value,
+          P: c.procedure.value.value,
+          U: THEME_COLORS[this.theme].unknown,
+          accent: c.accent.value.value,
+          in: IN_OUT[this.theme].in,
+          out: IN_OUT[this.theme].out
+        },
+        view: readView(s.view.value),
+        procsAsLinks: s.procsAsLinks.value,
+        minLinks: Math.max(1, Math.min(MIN_LINKS_MAX, Math.round(Number(s.minLinks.value) || 1))),
+        showSide: s.showSide.value
+      };
+    }
+    /** Зміна з панелі інструментів: одразу в візуалі й у тому самому налаштуванні панелі форматування. */
+    setProp(objectName, prop, value, apply) {
+      apply();
+      if (objectName === "colors") this.applyTheme(this.dataView || void 0);
+      if (this.graph) this.rebuild(false);
+      this.draw();
+      this.host.persistProperties({ merge: [{ objectName, selector: null, properties: { [prop]: value } }] });
+    }
+    draw() {
+      const vs = this.viewSettings();
+      const message = hasRequiredFields(this.dataView || void 0) ? null : UI_TEXT.needFields;
+      const key = JSON.stringify([vs, message, this.width, this.height, encodeSelection(this.sel), this.buildKey, this.modelKey, this.rows.length]);
+      const changedModel = this.drawnModel !== this.model;
+      this.drawnModel = this.model;
+      this.view.setData(message ? null : this.model, this.graph, message);
+      this.view.setSettings(vs);
+      this.view.setSelection(this.sel);
+      this.view.resize(this.width, this.height);
+      if (key === this.lastDrawKey && !changedModel) return;
+      this.lastDrawKey = key;
+      this.view.render();
+    }
+    // ---------- вибір і фільтр ----------
+    select(sel) {
+      this.sel = sel;
+      this.applyFilter();
+      this.host.persistProperties({ merge: [{ objectName: "state", selector: null, properties: { selection: encodeSelection(sel) } }] });
+      this.draw();
+    }
+    /** Фільтр за вибраним: рядки схеми або потоку → один фільтр за «ІД зв'язку». */
+    applyFilter() {
+      if (!this.sel || !this.graph) {
+        this.filter.apply(null, null);
+        this.view.setNote(null);
+        return;
+      }
+      if (!this.host.hostCapabilities.allowInteractions) return;
+      const plan = planLinks(this.graphRows, rowPicker(this.graph, this.sel, this.settings.schemas.procsAsLinks.value));
+      this.filter.apply(this.linkTarget, plan.values);
+      this.view.setNote(plan.shared ? { text: `${fmtInt(plan.shared)} \u0406\u0414 \u0442\u0440\u0430\u043F\u043B\u044F\u044E\u0442\u044C\u0441\u044F \u0439 \u043F\u043E\u0437\u0430 \u0432\u0438\u0431\u0440\u0430\u043D\u0438\u043C\u0438 \u0440\u044F\u0434\u043A\u0430\u043C\u0438 (\u043D\u0430\u043F\u0440\u0438\u043A\u043B\u0430\u0434, ${plan.examples.join(", ")}): \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u043F\u043E\u043A\u0430\u0436\u0443\u0442\u044C \u0456 \u0446\u0456 \u0440\u044F\u0434\u043A\u0438.`, warn: true } : plan.values.length ? { text: `\u0424\u0456\u043B\u044C\u0442\u0440 \u0434\u043B\u044F \u0456\u043D\u0448\u0438\u0445 \u0432\u0456\u0437\u0443\u0430\u043B\u0456\u0432: ${fmtInt(plan.values.length)} \u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0456\u0432 (${fmtInt(plan.rows)} \u0440\u044F\u0434\u043A\u0456\u0432).`, warn: false } : null);
+    }
+    refreshFilter() {
+      if (this.sel && this.filter.active) this.applyFilter();
+    }
+    syncFilter(filters, dv) {
+      const r = this.filter.sync(filters);
+      if (r === "restored") {
+        const objects2 = dv && dv.metadata && dv.metadata.objects;
+        this.sel = decodeSelection(objects2 && objects2.state && objects2.state.selection);
+      } else if (r === "removed") {
+        this.sel = null;
+        this.view.setNote(null);
+      }
+    }
+  };
+
+  // test/engine/fake-host.ts
+  var UpdateType = {
+    Data: 2,
+    Resize: 4,
+    ViewMode: 8,
+    Style: 16,
+    ResizeEnd: 32,
+    All: 62
+  };
+  var SEGMENT_ROWS = 3e4;
+  var ROLE_FIELDS = [
+    // роль, поле, назва колонки в моделі, чи це міра (Sum/Max)
+    ["source", "source", "Source", false],
+    ["target", "target", "Target", false],
+    ["lineageType", "type", "LineageType", false],
+    ["linkId", "linkId", "LinkId", false],
+    ["sourceDeleted", "srcDel", "SourceDeleted", false],
+    ["targetDeleted", "tgtDel", "TargetDeleted", false],
+    ["flagSelect", "s", "flagselect", true],
+    ["flagInsert", "i", "flaginsert", true],
+    ["flagUpdate", "u", "flagupdate", true],
+    ["flagDelete", "d", "flagdelete", true],
+    ["flagTruncate", "tr", "flagtruncate", true],
+    ["flagCall", "c", "flagcall", true],
+    ["sourceSizeMb", "srcMb", "SourceSizeMb", true],
+    ["targetSizeMb", "tgtMb", "TargetSizeMb", true],
+    ["lastModified", "modified", "LastModified", true]
+  ];
+  var ALL_ROLES = ROLE_FIELDS.map((r) => r[0]);
+  var DEFAULT_ROLES = [
+    "source",
+    "target",
+    "lineageType",
+    "linkId",
+    "flagSelect",
+    "flagInsert",
+    "flagUpdate",
+    "flagDelete",
+    "flagTruncate",
+    "flagCall"
+  ];
+  var clone = (v) => v === void 0 ? v : JSON.parse(JSON.stringify(v));
+  var FakeReport = class {
+    constructor(opt) {
+      __publicField(this, "rows");
+      __publicField(this, "roles");
+      __publicField(this, "table");
+      __publicField(this, "width");
+      __publicField(this, "height");
+      __publicField(this, "delayMs");
+      __publicField(this, "manual");
+      __publicField(this, "allowInteractions");
+      __publicField(this, "fetchLimitRows");
+      __publicField(this, "objects");
+      __publicField(this, "jsonFilters");
+      __publicField(this, "log", []);
+      /** Збережені закладки: назва → знімок. */
+      __publicField(this, "bookmarks", /* @__PURE__ */ new Map());
+      /** Чи відновлює закладка властивості візуалу (objects). НЕ ПЕРЕВІРЕНО в Power BI: закладка з «Дані»
+       *  точно відновлює фільтри; чи відновлює вона властивості, збережені persistProperties, не перевірено. */
+      __publicField(this, "bookmarksRestoreObjects", false);
+      __publicField(this, "element", null);
+      __publicField(this, "visual", null);
+      __publicField(this, "VisualClass", null);
+      /** Скільки рядків уже віддано візуалу (порції по SEGMENT_ROWS). */
+      __publicField(this, "loadedRows", 0);
+      __publicField(this, "pending", null);
+      __publicField(this, "pendingTimer", null);
+      __publicField(this, "callN", 0);
+      /** Помилка з останнього update() (візуал її прокидає далі, як у Power BI). */
+      __publicField(this, "lastError", null);
+      /** Слухачі для сторінки: викликаються після кожного update і кожного виклику хоста. */
+      __publicField(this, "onChange", null);
+      /** Об'єкт, який візуал отримує як options.host. */
+      __publicField(this, "host", {
+        createSelectionManager: () => ({
+          select: (ids, multi) => {
+            this.record("select", [ids, multi]);
+            return Promise.resolve([]);
+          },
+          clear: () => {
+            this.record("clear", []);
+            return Promise.resolve();
+          },
+          showContextMenu: (id, pos) => {
+            this.record("showContextMenu", [id, pos]);
+            return Promise.resolve();
+          },
+          registerOnSelectCallback: () => void 0,
+          hasSelection: () => false,
+          getSelectionIds: () => []
+        }),
+        createSelectionIdBuilder: () => {
+          const id = {};
+          const b = {
+            withTable: (_t, row) => {
+              id.row = row;
+              return b;
+            },
+            withCategory: () => b,
+            withMeasure: () => b,
+            createSelectionId: () => ({ ...id })
+          };
+          return b;
+        },
+        /**
+         * Зберегти властивості. Повертаються візуалу в наступному update() через dataView.metadata.objects.
+         * НЕ ПЕРЕВІРЕНО в Power BI: тип цього update (тут — Data) і чи приходить він, коли значення не змінилось.
+         */
+        persistProperties: (changes) => {
+          this.record("persistProperties", [changes]);
+          for (const m of changes && changes.merge || []) {
+            const o = this.objects[m.objectName] = this.objects[m.objectName] || {};
+            Object.assign(o, clone(m.properties));
+          }
+          for (const r of changes && changes.remove || []) {
+            const o = this.objects[r.objectName];
+            if (o) for (const k of Object.keys(r.properties || {})) delete o[k];
+          }
+          this.schedule(UpdateType.Data);
+        },
+        /**
+         * Фільтр для інших візуалів. Повертається в options.jsonFilters наступного update().
+         * null знімає фільтр. НЕ ПЕРЕВІРЕНО в Power BI: тип update після фільтра (тут — Data).
+         */
+        applyJsonFilter: (filter, objectName, property, action) => {
+          this.record("applyJsonFilter", [filter, objectName, property, action]);
+          this.jsonFilters = filter ? [clone(filter)] : [];
+          this.schedule(UpdateType.Data);
+        },
+        /**
+         * Довантажити наступну порцію (aggregateSegments = true): true — порцію буде віддано в наступному update.
+         * Межа fetchLimitRows імітує відмову хоста (у Power BI — межа пам'яті), тоді повертає false.
+         */
+        fetchMoreData: (aggregate) => {
+          const more = this.loadedRows < this.rows.length && this.loadedRows < this.fetchLimitRows;
+          this.record("fetchMoreData", [aggregate, more]);
+          if (!more) return false;
+          this.loadedRows = Math.min(this.rows.length, this.loadedRows + SEGMENT_ROWS, this.fetchLimitRows);
+          this.schedule(UpdateType.Data);
+          return true;
+        },
+        eventService: {
+          renderingStarted: () => this.record("renderingStarted", []),
+          renderingFinished: () => this.record("renderingFinished", []),
+          renderingFailed: (_o, reason) => this.record("renderingFailed", [reason])
+        },
+        hostCapabilities: {},
+        colorPalette: { isHighContrast: false, getColor: () => ({ value: "#000000" }) },
+        tooltipService: { enabled: () => false, show: () => void 0, hide: () => void 0, move: () => void 0 },
+        launchUrl: () => void 0
+      });
+      /**
+       * Кожен виклик хоста — окремий update зі станом звіту на момент виклику (а не один спільний update
+       * з останнім станом). НЕ ПЕРЕВІРЕНО в Power BI: чи об'єднує він кілька швидких persistProperties в один update.
+       * Лише для ручного режиму (flush).
+       */
+      __publicField(this, "echoEach", false);
+      __publicField(this, "echoQueue", []);
+      // ---------- дані ----------
+      /**
+       * Рядки dataView між update() без змін даних — той самий масив (як і очікується від Power BI).
+       * НЕ ПЕРЕВІРЕНО в Power BI: чи зберігається посилання на table.rows, коли дані не змінилися.
+       * freshRowsEachUpdate = true — щоразу новий масив з тими самими значеннями (перевірка повного порівняння).
+       */
+      __publicField(this, "freshRowsEachUpdate", false);
+      __publicField(this, "rowsCache", null);
+      Object.defineProperty(this.host.hostCapabilities, "allowInteractions", { get: () => this.allowInteractions });
+      this.rows = opt.rows;
+      this.roles = opt.roles || DEFAULT_ROLES.slice();
+      this.table = opt.table || "lineage";
+      this.width = opt.width || 1100;
+      this.height = opt.height || 700;
+      this.delayMs = opt.delayMs || 0;
+      this.manual = opt.manual !== false && !opt.delayMs;
+      this.allowInteractions = opt.allowInteractions !== false;
+      this.fetchLimitRows = opt.fetchLimitRows || Infinity;
+      this.objects = clone(opt.objects || {});
+      this.jsonFilters = clone(opt.jsonFilters || []);
+    }
+    // ---------- хост ----------
+    record(method, args) {
+      this.log.push({ n: ++this.callN, method, args: clone(args) });
+      if (this.onChange) this.onChange();
+    }
+    // ---------- керування «звітом» ----------
+    /** Створює візуал і робить перший update (тип All, як при відкритті звіту). */
+    open(VisualClass, element) {
+      this.VisualClass = VisualClass;
+      this.element = element || document.createElement("div");
+      if (!this.element.parentNode && typeof document !== "undefined") document.body.appendChild(this.element);
+      this.loadedRows = Math.min(this.rows.length, SEGMENT_ROWS);
+      this.visual = new VisualClass({ element: this.element, host: this.host });
+      this.update(UpdateType.All);
+      return this.visual;
+    }
+    /** «Відкрити звіт знову»: новий екземпляр візуалу зі збереженими властивостями й фільтром. */
+    reopen() {
+      this.cancelPending();
+      if (this.element) this.element.replaceChildren();
+      return this.open(this.VisualClass, this.element || void 0);
+    }
+    /** Будує options для update(). snap — стан звіту на момент виклику хоста (режим echoEach). */
+    options(type, snap) {
+      return {
+        type,
+        viewport: { width: this.width, height: this.height },
+        viewMode: 1,
+        editMode: 0,
+        dataViews: [this.dataView(snap ? snap.objects : void 0)],
+        jsonFilters: clone(snap ? snap.jsonFilters : this.jsonFilters)
+      };
+    }
+    /** Викликає update() візуалу. Помилку записує в lastError і не прокидає далі (Power BI теж її ловить). */
+    update(type = UpdateType.Data, snap) {
+      if (!this.visual) return;
+      this.record("update", [type]);
+      this.lastError = null;
+      try {
+        this.visual.update(this.options(type, snap));
+      } catch (e) {
+        this.lastError = e;
+      }
+      if (this.onChange) this.onChange();
+    }
+    /** Відповіді хоста, що чекають (після persistProperties, applyJsonFilter, fetchMoreData). */
+    get hasPending() {
+      return this.pending !== null || this.echoQueue.length > 0;
+    }
+    /** Доставити всі відповіді хоста, поки вони є (для тестів і ручного режиму). */
+    flush(maxRounds = 20) {
+      let n = 0;
+      while (this.hasPending && n++ < maxRounds) {
+        if (this.echoQueue.length) {
+          const e = this.echoQueue.shift();
+          this.update(e.type, e);
+          continue;
+        }
+        const type = this.pending;
+        this.cancelPending();
+        this.update(type);
+      }
+    }
+    schedule(type) {
+      if (this.echoEach && this.manual) {
+        this.echoQueue.push({ type, objects: clone(this.objects), jsonFilters: clone(this.jsonFilters) });
+        return;
+      }
+      this.pending = this.pending === null ? type : this.pending | type;
+      if (this.manual) return;
+      if (this.pendingTimer) clearTimeout(this.pendingTimer);
+      this.pendingTimer = setTimeout(() => {
+        this.pendingTimer = null;
+        const t = this.pending;
+        this.pending = null;
+        if (t !== null) this.update(t);
+      }, this.delayMs);
+    }
+    cancelPending() {
+      this.pending = null;
+      if (this.pendingTimer) clearTimeout(this.pendingTimer);
+      this.pendingTimer = null;
+    }
+    /** Нові дані (оновлення набору даних): починаємо з першої порції. */
+    setRows(rows) {
+      this.rows = rows;
+      this.loadedRows = Math.min(rows.length, SEGMENT_ROWS);
+      this.update(UpdateType.Data);
+    }
+    /** Змінити набір полів (прибрати чи додати поле в панелі полів). */
+    setRoles(roles) {
+      this.roles = roles;
+      this.update(UpdateType.Data);
+    }
+    resize(width, height) {
+      this.width = width;
+      this.height = height;
+      this.update(UpdateType.Resize);
+    }
+    /** Змінити властивість у панелі форматування (як користувач). */
+    format(objectName, props) {
+      const o = this.objects[objectName] = this.objects[objectName] || {};
+      for (const [k, v] of Object.entries(props)) {
+        if (v === void 0) delete o[k];
+        else o[k] = clone(v);
+      }
+      this.update(UpdateType.Style | UpdateType.Data);
+    }
+    /** Зняти фільтр ззовні (панель фільтрів, «Очистити фільтри»). */
+    clearFilterExternally() {
+      this.jsonFilters = [];
+      this.update(UpdateType.Data);
+    }
+    saveBookmark(name) {
+      this.bookmarks.set(name, { jsonFilters: clone(this.jsonFilters), objects: clone(this.objects) });
+    }
+    /** Перейти до закладки: відновлює фільтр (і властивості, якщо bookmarksRestoreObjects). */
+    applyBookmark(name) {
+      const b = this.bookmarks.get(name);
+      if (!b) return;
+      this.jsonFilters = clone(b.jsonFilters);
+      if (this.bookmarksRestoreObjects && b.objects) this.objects = clone(b.objects);
+      this.update(UpdateType.Data);
+    }
+    /** dataView у форматі таблиці (як у Power BI для table mapping), з порціями. */
+    dataView(objects2) {
+      const present = ROLE_FIELDS.filter(([role]) => this.roles.includes(role));
+      const columns2 = present.map(([role, , name, measure], index) => ({
+        displayName: name,
+        queryName: measure ? `Sum(${this.table}.${name})` : `${this.table}.${name}`,
+        roles: { [role]: true },
+        index,
+        isMeasure: measure,
+        type: {},
+        expr: measure ? void 0 : { source: { entity: this.table }, ref: name }
+      }));
+      const c = this.rowsCache;
+      const rolesKey = present.map((p) => p[0]).join(",");
+      let rows;
+      if (!this.freshRowsEachUpdate && c && c.src === this.rows && c.roles === rolesKey && c.loaded === this.loadedRows) {
+        rows = c.rows;
+      } else {
+        rows = this.rows.slice(0, this.loadedRows).map((r) => present.map(([, field]) => {
+          const v = r[field];
+          return v === void 0 ? null : v;
+        }));
+        this.rowsCache = { src: this.rows, roles: rolesKey, loaded: this.loadedRows, rows };
+      }
+      const metadata = { columns: columns2, objects: clone(objects2 || this.objects) };
+      if (this.loadedRows < this.rows.length) metadata.segment = {};
+      return { metadata, table: { columns: columns2, rows, identity: rows.map((_, i) => ({ key: "r" + i })) } };
+    }
+    // ---------- журнал ----------
+    calls(method) {
+      return this.log.filter((c) => c.method === method);
+    }
+    clearLog() {
+      this.log = [];
+    }
+    /** Останній фільтр, переданий візуалом (null — знято, undefined — не передавався). */
+    lastFilter() {
+      const c = this.calls("applyJsonFilter");
+      return c.length ? c[c.length - 1].args[0] : void 0;
+    }
+    /** Значення поточного фільтра (те, що бачать інші візуали). */
+    filterValues() {
+      const f = this.jsonFilters[0];
+      return f && Array.isArray(f.values) ? f.values : null;
+    }
+    /** Рядки, які пройшли б фільтр візуалу (для таблиці поруч на сторінці). */
+    filteredRows() {
+      const vals = this.filterValues();
+      if (!vals) return this.rows;
+      const set = new Set(vals.map((v) => typeof v + ":" + v));
+      return this.rows.filter((r) => r.linkId !== null && r.linkId !== void 0 && set.has(typeof r.linkId + ":" + r.linkId));
+    }
+  };
+
+  // test/engine/synthetic.ts
+  var SYNTHETIC_HUB = "dw.DimDate";
+  function syntheticRows(seed = 42) {
+    let s = seed >>> 0;
+    const rnd = () => {
+      s = s * 1103515245 + 12345 & 2147483647;
+      return s / 2147483647;
+    };
+    const pick = (a) => a[Math.floor(Math.pow(rnd(), 2.2) * a.length)];
+    const layers = [];
+    const sizes = [8e3, 6500, 6500, 5300, 5300, 4e3, 4e3];
+    sizes.forEach((n, i) => {
+      const L = { t: [], p: [], v: [] };
+      for (let k = 0; k < n; k++) {
+        const r = rnd();
+        if (i === 0 || r < 0.45) L.t.push(`l${i}.tbl_${k}`);
+        else if (r < 0.75) L.p.push(`l${i}.usp_${k}`);
+        else L.v.push(`l${i}.vw_${k}`);
+      }
+      layers.push(L);
+    });
+    const rows = [];
+    const add = (src, tgt, type, f) => {
+      const row = { source: src, target: tgt, type, linkId: rows.length + 1, s: 0, i: 0, u: 0, d: 0, tr: 0, c: 0 };
+      for (const k of f.split(" ").filter(Boolean)) row[k] = 1;
+      rows.push(row);
+    };
+    for (let i = 1; i < layers.length; i++) {
+      const L = layers[i], prev = layers[i - 1], prev2 = layers[Math.max(0, i - 2)];
+      const srcT = [...prev.t, ...prev2.t], srcV = [...prev.v, ...L.v.slice(0, 50)];
+      for (const p of L.p) {
+        const nIn = 3 + Math.floor(rnd() * 6);
+        for (let k = 0; k < nIn; k++) add(pick(srcT), p, "TP", "s");
+        if (srcV.length && rnd() < 0.3) add(pick(srcV), p, "VP", "s");
+        const tgt = L.t.length ? pick(L.t) : prev.t[0];
+        add(tgt, p, "TP", rnd() < 0.3 ? "i d" : rnd() < 0.5 ? "tr i" : "s i u");
+        if (rnd() < 0.1 && L.p.length > 1) add(p, pick(L.p), "PP", "c");
+        if (rnd() < 0.3) add(SYNTHETIC_HUB, p, "TP", "s");
+      }
+      for (const v of L.v) {
+        const nIn = 2 + Math.floor(rnd() * 3);
+        for (let k = 0; k < nIn; k++) add(pick(srcT), v, "TV", "s");
+        if (srcV.length && rnd() < 0.3) add(pick(srcV), v, "VV", "s");
+        if (rnd() < 0.3) add(SYNTHETIC_HUB, v, "TV", "s");
+      }
+    }
+    return rows;
+  }
+
+  // test/data.ts
+  var AREAS = [
+    {
+      key: "sales",
+      title: "\u041F\u0440\u043E\u0434\u0430\u0436\u0456",
+      stg: "stg_crm",
+      mart: "mart_sales",
+      entities: ["Customer", "Order", "OrderLine", "Invoice", "Payment", "Return", "Store", "Channel", "PriceList", "Discount", "Contract", "Lead"],
+      facts: ["FactSales", "FactReturns", "FactPayments", "FactOrders"],
+      dims: ["DimStore", "DimChannel", "DimPromo"]
+    },
+    {
+      key: "fin",
+      title: "\u0424\u0456\u043D\u0430\u043D\u0441\u0438",
+      stg: "stg_erp",
+      mart: "mart_fin",
+      entities: ["GLEntry", "Account", "CostCenter", "Budget", "Forecast", "Journal", "Vendor", "APInvoice", "ARInvoice", "FXRate", "Tax", "Ledger"],
+      facts: ["FactGL", "FactBudget", "FactAP", "FactAR"],
+      dims: ["DimAccount", "DimCostCenter", "DimVendor"]
+    },
+    {
+      key: "hr",
+      title: "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B",
+      stg: "stg_hr",
+      mart: "mart_hr",
+      entities: ["Employee", "Position", "Department", "Payroll", "Absence", "Timesheet", "Hiring", "Training", "Grade", "Bonus"],
+      facts: ["FactPayroll", "FactAbsence", "FactHeadcount"],
+      dims: ["DimPosition", "DimDepartment", "DimGrade"]
+    },
+    {
+      key: "inv",
+      title: "\u0421\u043A\u043B\u0430\u0434",
+      stg: "stg_erp",
+      mart: "mart_ops",
+      entities: ["Item", "Warehouse", "Stock", "Movement", "Batch", "Bin", "Inventory", "Transfer", "Writeoff", "Supplier"],
+      facts: ["FactStock", "FactMovement", "FactWriteoff"],
+      dims: ["DimWarehouse", "DimBatch"]
+    },
+    {
+      key: "mkt",
+      title: "\u041C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433",
+      stg: "stg_web",
+      mart: "mart_sales",
+      entities: ["Campaign", "Click", "Session", "Visit", "Banner", "Coupon", "Segment", "Survey", "Email", "Ad"],
+      facts: ["FactCampaign", "FactWebVisits", "FactCoupons"],
+      dims: ["DimCampaign", "DimSegment"]
+    },
+    {
+      key: "pur",
+      title: "\u0417\u0430\u043A\u0443\u043F\u0456\u0432\u043B\u0456",
+      stg: "stg_erp",
+      mart: "mart_ops",
+      entities: ["PurchaseOrder", "POLine", "Receipt", "Requisition", "SupplierPrice", "Tender", "Delivery", "Claim"],
+      facts: ["FactPurchases", "FactDeliveries"],
+      dims: ["DimTender"]
+    }
+  ];
+  var SHARED_DIMS = ["DimDate", "DimCustomer", "DimProduct", "DimEmployee", "DimCurrency", "DimOrganization"];
+  function realisticRows(seed = 7) {
+    let s = seed >>> 0;
+    const rnd = () => {
+      s = s * 1103515245 + 12345 & 2147483647;
+      return s / 2147483647;
+    };
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const some = (a, n) => {
+      const c = a.slice(), out = [];
+      while (out.length < n && c.length) out.push(c.splice(Math.floor(rnd() * c.length), 1)[0]);
+      return out;
+    };
+    const rows = [];
+    const add = (source, target, lineageType, ops) => {
+      rows.push({ source, target, lineageType, ops, rowIndex: rows.length, linkId: rows.length + 1 });
+    };
+    const read = (t, p) => add(t, p, "TP", OP.S);
+    const write = (t, p, ops = OP.I) => add(t, p, "TP", ops);
+    const call = (a, b) => add(a, b, "PP", OP.C);
+    const sharedProcs = [];
+    for (const d of SHARED_DIMS) {
+      const p = `etl.usp_Load_${d}`;
+      sharedProcs.push(p);
+      write(`dw.${d}`, p, OP.TR | OP.I);
+      read(`ods.${d.replace("Dim", "")}_src`, p);
+      add(`stg_erp.${d.replace("Dim", "")}`, `etl.usp_Ods_${d.replace("Dim", "")}`, "TP", OP.S);
+      write(`ods.${d.replace("Dim", "")}_src`, `etl.usp_Ods_${d.replace("Dim", "")}`);
+      call(`etl.usp_Master_Shared`, p);
+      call(p, "util.usp_Log");
+    }
+    const areaFacts = {};
+    for (const A of AREAS) {
+      const procs = [];
+      const ods = [];
+      for (const e of A.entities) {
+        const p = `etl.usp_Ods_${A.key}_${e}`;
+        procs.push(p);
+        const o = `ods.${A.key}_${e}`;
+        ods.push(o);
+        for (let k = 0; k < 1 + Math.floor(rnd() * 3); k++) read(`${A.stg}.${e}${k ? "_" + k : ""}`, p);
+        write(o, p, rnd() < 0.4 ? OP.TR | OP.I : OP.I | OP.U);
+        if (rnd() < 0.25) add(o, `ods.v_${A.key}_${e}`, "TV", 0);
+      }
+      const dims = A.dims.map((d) => `dw.${d}`);
+      for (const d of dims) {
+        const p = `etl.usp_Load_${d.slice(3)}`;
+        procs.push(p);
+        for (const o of some(ods, 2)) read(o, p);
+        write(d, p, OP.I | OP.U);
+      }
+      const facts = A.facts.map((f) => `dw.${f}`);
+      areaFacts[A.key] = facts;
+      for (const f of facts) {
+        const p = `etl.usp_Load_${f.slice(3)}`;
+        procs.push(p);
+        for (const o of some(ods, 2 + Math.floor(rnd() * 3))) read(o, p);
+        for (const d of some(dims, 1 + Math.floor(rnd() * dims.length))) read(d, p);
+        for (const d of some(SHARED_DIMS, 2 + Math.floor(rnd() * 3))) read(`dw.${d}`, p);
+        read("dw.DimDate", p);
+        write(f, p, rnd() < 0.5 ? OP.D | OP.I : OP.I | OP.U);
+      }
+      const martObjs = [];
+      for (let k = 0; k < 6 + Math.floor(rnd() * 5); k++) {
+        const t = `${A.mart}.${A.key}_Agg${String(k + 1).padStart(2, "0")}`;
+        const p = `etl.usp_Mart_${A.key}_Agg${String(k + 1).padStart(2, "0")}`;
+        procs.push(p);
+        for (const f of some(facts, 1 + Math.floor(rnd() * 2))) read(f, p);
+        for (const d of some([...dims, ...SHARED_DIMS.map((x) => `dw.${x}`)], 2)) read(d, p);
+        write(t, p, OP.TR | OP.I);
+        martObjs.push(t);
+        const v = `${A.mart}.v_${A.key}_Agg${String(k + 1).padStart(2, "0")}`;
+        add(t, v, "TV", 0);
+        add("dw.DimDate", v, "TV", 0);
+        martObjs.push(v);
+      }
+      for (let k = 0; k < 5 + Math.floor(rnd() * 6); k++) {
+        const v = `rpt.v_${A.key}_Report${String(k + 1).padStart(2, "0")}`;
+        for (const m of some(martObjs.filter((x) => x.includes(".v_")), 1 + Math.floor(rnd() * 3))) add(m, v, "VV", 0);
+        if (rnd() < 0.3) add(pick(facts), v, "TV", 0);
+      }
+      for (const p of procs) {
+        call(`etl.usp_Master_${A.key}`, p);
+        call(p, "util.usp_Log");
+        if (rnd() < 0.3) call(p, "util.usp_Audit");
+      }
+      call("etl.usp_Master_All", `etl.usp_Master_${A.key}`);
+    }
+    call("etl.usp_Master_All", "etl.usp_Master_Shared");
+    const cross = [["sales", "fin", 3], ["pur", "fin", 2], ["sales", "mkt", 2], ["pur", "inv", 2], ["inv", "fin", 1], ["hr", "fin", 1]];
+    for (const [from, to, n] of cross) {
+      for (let k = 0; k < n; k++) {
+        const p = `etl.usp_Load_${areaFacts[to][k % areaFacts[to].length].slice(3)}`;
+        read(pick(areaFacts[from]), p);
+      }
+    }
+    for (let k = 0; k < 12; k++) {
+      const p = `arch.usp_Old_${k}`;
+      const del = k < 6;
+      rows.push({ source: `arch.Old_${k}`, target: p, lineageType: "TP", ops: OP.S, rowIndex: rows.length, linkId: rows.length + 1, sourceDeleted: del, targetDeleted: del });
+      rows.push({ source: `arch.Old_${k}_hist`, target: p, lineageType: "TP", ops: OP.I, rowIndex: rows.length, linkId: rows.length + 1, sourceDeleted: del, targetDeleted: del });
+    }
+    return rows;
+  }
+  function toFakeRows(rows) {
+    return rows.map((r, i) => {
+      const ops = r.ops || 0;
+      return {
+        source: r.source,
+        target: r.target,
+        type: r.lineageType,
+        linkId: r.linkId ?? i + 1,
+        s: ops & OP.S ? 1 : 0,
+        i: ops & OP.I ? 1 : 0,
+        u: ops & OP.U ? 1 : 0,
+        d: ops & OP.D ? 1 : 0,
+        tr: ops & OP.TR ? 1 : 0,
+        c: ops & OP.C ? 1 : 0,
+        srcDel: r.sourceDeleted ? 1 : 0,
+        tgtDel: r.targetDeleted ? 1 : 0
+      };
+    });
+  }
+
+  // ../dwhLineage/src/graph.ts
+  var OP2 = { S: 1, I: 2, U: 4, D: 8, TR: 16, C: 32 };
+  var WRITE_OPS2 = OP2.I | OP2.U | OP2.D | OP2.TR;
+  var OP_ORDER2 = [
+    [OP2.S, "S", "select"],
+    [OP2.I, "I", "insert"],
+    [OP2.U, "U", "update"],
+    [OP2.D, "D", "delete"],
+    [OP2.TR, "TR", "truncate"],
+    [OP2.C, "C", "call"]
+  ];
+
+  // ../dwhLineage/demo/data.ts
+  var DEMO_EDGES = [
+    ["stg.Customers", "etl.usp_Load_DimCustomer", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Load_DimCustomer", "TP", "iu"],
+    ["stg.Products", "etl.usp_Load_DimProduct", "TP", "s"],
+    ["dw.DimProduct", "etl.usp_Load_DimProduct", "TP", "ti"],
+    ["stg.Stores", "etl.usp_Load_DimStore", "TP", "s"],
+    ["dw.DimStore", "etl.usp_Load_DimStore", "TP", "ti"],
+    ["stg.Calendar", "etl.usp_Load_DimDate", "TP", "s"],
+    ["dw.DimDate", "etl.usp_Load_DimDate", "TP", "i"],
+    ["stg.Orders", "etl.usp_Load_FactSales", "TP", "s"],
+    ["stg.OrderLines", "etl.usp_Load_FactSales", "TP", "s"],
+    ["stg.Currency", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimProduct", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.DimStore", "etl.usp_Load_FactSales", "TP", "s"],
+    // видаляє останній місяць і вставляє заново
+    ["dw.FactSales", "etl.usp_Load_FactSales", "TP", "id"],
+    ["stg.Returns", "etl.usp_Load_FactReturns", "TP", "s"],
+    ["dw.FactSales", "etl.usp_Load_FactReturns", "TP", "s"],
+    ["dw.FactReturns", "etl.usp_Load_FactReturns", "TP", "ti"],
+    // SCD2: читає й оновлює ту саму таблицю
+    ["dw.FactSales", "etl.usp_Update_DimCustomer_Scd", "TP", "s"],
+    ["dw.DimCustomer", "etl.usp_Update_DimCustomer_Scd", "TP", "siu"],
+    ["etl.usp_Load_All", "etl.usp_Load_FactSales", "PP", "c"],
+    ["etl.usp_Load_All", "etl.usp_Load_DimCustomer", "PP", "c"],
+    ["etl.usp_Load_All", "etl.usp_Load_DimProduct", "PP", "c"],
+    ["dw.FactSales", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.DimCustomer", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.DimProduct", "dw.vw_FactSales_Enriched", "TV", "s"],
+    ["dw.FactReturns", "dw.vw_NetSales", "TV", "s"],
+    ["dw.vw_FactSales_Enriched", "dw.vw_NetSales", "VV", "s"],
+    ["dw.vw_FactSales_Enriched", "dw.vw_Sales_Daily", "VV", "s"],
+    ["dw.DimStore", "mart.vw_Sales_ByRegion", "TV", "s"],
+    ["dw.vw_Sales_Daily", "mart.vw_Sales_ByRegion", "VV", "s"],
+    ["dw.vw_NetSales", "mart.usp_Build_SalesAgg", "VP", "s"],
+    ["dw.DimDate", "mart.usp_Build_SalesAgg", "TP", "s"],
+    ["mart.SalesAgg", "mart.usp_Build_SalesAgg", "TP", "ti"],
+    ["dw.FactSales", "mart.usp_Build_CustomerLTV", "TP", "s"],
+    ["dw.DimCustomer", "mart.usp_Build_CustomerLTV", "TP", "s"],
+    ["mart.CustomerLTV", "mart.usp_Build_CustomerLTV", "TP", "du"],
+    ["mart.usp_Build_All", "mart.usp_Build_SalesAgg", "PP", "c"],
+    ["mart.usp_Build_All", "mart.usp_Build_CustomerLTV", "PP", "c"],
+    ["mart.SalesAgg", "rpt.vw_Sales_KPI", "TV", "s"],
+    ["mart.SalesAgg", "rpt.vw_Sales_Trend", "TV", "s"],
+    ["mart.CustomerLTV", "rpt.vw_Customer_Segments", "TV", "s"],
+    ["rpt.vw_Sales_KPI", "rpt.vw_Exec_Dashboard", "VV", "s"],
+    ["rpt.vw_Customer_Segments", "rpt.vw_Exec_Dashboard", "VV", "s"],
+    ["rpt.vw_Exec_Dashboard", "rpt.usp_Export_Exec", "VP", "s"],
+    ["rpt.ExecSnapshot", "rpt.usp_Export_Exec", "TP", "i"]
+  ];
+  for (let i = 1; i <= 18; i++) {
+    DEMO_EDGES.push(["mart.SalesAgg", `rpt.vw_Region_${String(i).padStart(2, "0")}`, "TV", "s"]);
+  }
+  var BIT = { s: OP2.S, i: OP2.I, u: OP2.U, d: OP2.D, t: OP2.TR, c: OP2.C };
+  function hash(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function estimateRows(id, type) {
+    if (type !== "T") return void 0;
+    const h = hash(id);
+    const base = id.indexOf("Fact") >= 0 ? 5e6 : id.indexOf("Dim") >= 0 ? 4e4 : 2e5;
+    return Math.round(base * (0.3 + h % 1e3 / 400));
+  }
+  function demoSizeMb(id, type) {
+    const rows = estimateRows(id, type);
+    if (rows === void 0) return void 0;
+    const width = id.indexOf("Fact") >= 0 ? 140 : id.indexOf("Dim") >= 0 ? 320 : 90;
+    return Math.round(rows * width / 1048576 * 10) / 10;
+  }
+  var DAY = 864e5;
+  var NOW = new Date(2026, 11, 22, 6, 30).getTime();
+  var DELETED_OBJECTS = /* @__PURE__ */ new Set(["stg.Orders_Old", "dw.vw_Sales_Legacy", "rpt.vw_Exec_Old"]);
+  var ALL_EDGES = [
+    ...DEMO_EDGES,
+    ["stg.Orders_Old", "etl.usp_Load_FactSales", "TP", "s"],
+    ["dw.FactSales", "dw.vw_Sales_Legacy", "TV", "s"],
+    ["dw.vw_Sales_Legacy", "rpt.vw_Exec_Old", "VV", "s"]
+  ];
+  var demoRows = ALL_EDGES.map(([source, target, lineageType, f], rowIndex) => ({
+    source,
+    target,
+    lineageType,
+    rowIndex,
+    ops: f.split("").reduce((m, ch) => m | BIT[ch], 0),
+    sourceSizeMb: demoSizeMb(source, lineageType[0]),
+    targetSizeMb: demoSizeMb(target, lineageType[1]),
+    // свіжі модифікації — нічне завантаження; читання й залежності — давніші зміни коду
+    modified: NOW - (/[iudt]/.test(f) ? hash(source + target) % 3 * DAY : (5 + hash(source + target) % 300) * DAY),
+    sourceDeleted: DELETED_OBJECTS.has(source),
+    targetDeleted: DELETED_OBJECTS.has(target)
+  }));
+
+  // demo/demo.ts
+  var ROLES = [...DEFAULT_ROLES, "sourceDeleted", "targetDeleted"];
+  var $ = (id) => document.getElementById(id);
+  function rowsFor(k) {
+    if (k === "big") return syntheticRows();
+    if (k === "demo") return demoRows.map((r, i) => ({
+      source: r.source,
+      target: r.target,
+      type: r.lineageType,
+      linkId: i + 1,
+      s: (r.ops || 0) & OP.S ? 1 : 0,
+      i: (r.ops || 0) & OP.I ? 1 : 0,
+      u: (r.ops || 0) & OP.U ? 1 : 0,
+      d: (r.ops || 0) & OP.D ? 1 : 0,
+      tr: (r.ops || 0) & OP.TR ? 1 : 0,
+      c: (r.ops || 0) & OP.C ? 1 : 0,
+      srcDel: r.sourceDeleted ? 1 : 0,
+      tgtDel: r.targetDeleted ? 1 : 0
+    }));
+    return toFakeRows(realisticRows());
+  }
+  var report = null;
+  var kind = "real";
+  function renderRows() {
+    const box = $("rows");
+    box.replaceChildren();
+    if (!report) return;
+    const vals = report.filterValues();
+    const t = report.visual.lastTimings;
+    $("stats").textContent = `${report.rows.length.toLocaleString("uk-UA")} \u0440\u044F\u0434\u043A\u0456\u0432 \xB7 \u0433\u0440\u0430\u0444 ${t.build} \u043C\u0441, \u0441\u0445\u0435\u043C\u0438 ${t.analyze} \u043C\u0441`;
+    const head = document.createElement("div");
+    head.className = "rows-head";
+    if (!vals) {
+      head.textContent = "\u0424\u0456\u043B\u044C\u0442\u0440\u0430 \u043D\u0435\u043C\u0430\u0454: \u0456\u043D\u0448\u0456 \u0432\u0456\u0437\u0443\u0430\u043B\u0438 \u043F\u043E\u043A\u0430\u0437\u0443\u044E\u0442\u044C \u0443\u0441\u0456 \u0440\u044F\u0434\u043A\u0438. \u041A\u043B\u0456\u043A\u043D\u0456\u0442\u044C \u0441\u0445\u0435\u043C\u0443 \u0447\u0438 \u043F\u043E\u0442\u0456\u043A.";
+      box.appendChild(head);
+      return;
+    }
+    const rows = report.filteredRows();
+    head.textContent = `\u0424\u0456\u043B\u044C\u0442\u0440 \xAB\u0406\u0414 \u0437\u0432'\u044F\u0437\u043A\u0443 In [...]\xBB: ${vals.length.toLocaleString("uk-UA")} \u0406\u0414, \u0443 \u0442\u0430\u0431\u043B\u0438\u0446\u0456 ${rows.length.toLocaleString("uk-UA")} \u0440\u044F\u0434\u043A\u0456\u0432. \u041F\u0435\u0440\u0448\u0456 40:`;
+    box.appendChild(head);
+    const tbl = document.createElement("table");
+    const hr = document.createElement("tr");
+    ["\u0406\u0414", "Source", "Target", "\u0422\u0438\u043F"].forEach((t2) => {
+      const th = document.createElement("th");
+      th.textContent = t2;
+      hr.appendChild(th);
+    });
+    tbl.appendChild(hr);
+    rows.slice(0, 40).forEach((r) => {
+      const tr = document.createElement("tr");
+      [r.linkId, r.source, r.target, r.type].forEach((v) => {
+        const td = document.createElement("td");
+        td.textContent = String(v ?? "");
+        tr.appendChild(td);
+      });
+      tbl.appendChild(tr);
+    });
+    box.appendChild(tbl);
+  }
+  function start() {
+    const host = $("visual");
+    host.replaceChildren();
+    const w = Number($("width").value);
+    report = new FakeReport({ rows: rowsFor(kind), roles: ROLES, width: w, height: 640, delayMs: 30 });
+    report.onChange = renderRows;
+    host.style.width = w + "px";
+    report.open(Visual, host);
+    renderRows();
+  }
+  function init() {
+    document.querySelectorAll("#data button").forEach((b) => {
+      b.addEventListener("click", () => {
+        kind = b.dataset.k;
+        document.querySelectorAll("#data button").forEach((x) => x.classList.toggle("on", x === b));
+        $("busy").style.display = "inline";
+        setTimeout(() => {
+          start();
+          $("busy").style.display = "none";
+        }, 20);
+      });
+    });
+    $("width").addEventListener("change", () => {
+      if (!report) return;
+      const w = Number($("width").value);
+      $("visual").style.width = w + "px";
+      report.resize(w, 640);
+    });
+    $("clear").addEventListener("click", () => {
+      if (report) report.clearFilterExternally();
+    });
+    start();
+  }
+  init();
+})();
+</script></body></html>
