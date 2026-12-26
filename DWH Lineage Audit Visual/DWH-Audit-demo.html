@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Аудит видалених об'єктів</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141312);--ink:light-dark(#252423,#f3f2f1);--soft:light-dark(#605e5c,#c8c6c4);--line:light-dark(#c8c6c4,#4a4846)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;margin:0 0 14px;font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:15px}
+.pick button{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick button:focus-visible{outline:3px solid #6e56cf;outline-offset:2px}
+#visual{background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden}#visual.dark{background:#1b1a19}
+.foot{color:var(--soft);font-size:15px;margin:10px 0 6px}
+.scroll{overflow-x:auto}
+.scroll table{border-collapse:collapse;font-size:14px}.scroll td,.scroll th{border-bottom:1px solid var(--line);padding:4px 14px 4px 0;text-align:left}
+/* Візуал «DWH Lineage — Аудит». Кольори — CSS-змінні: світла тема типово, темна — клас da-dark. */
+.da-root {
+  --da-bg: transparent;
+  --da-fg: #252423;
+  --da-muted: #605E5C;
+  --da-line: #E1DFDD;
+  --da-panel: #FAF9F8;
+  --da-btn: #FFFFFF;
+  --da-on: #252423;
+  --da-on-fg: #FFFFFF;
+  --da-badge-fg: #FFFFFF;
+  --da-warn: #A4262C;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--da-bg);
+  color: var(--da-fg);
+  font: 12px/1.4 "Segoe UI", wf_segoe-ui_normal, helvetica, arial, sans-serif;
+  text-align: left;
+}
+.da-root,
+.da-root * {
+  box-sizing: border-box;
+}
+.da-root.da-dark {
+  --da-bg: #1B1A19;
+  --da-fg: #F3F2F1;
+  --da-muted: #C8C6C4;
+  --da-line: #3B3A39;
+  --da-panel: #201F1E;
+  --da-btn: #2B2A29;
+  --da-on: #F3F2F1;
+  --da-on-fg: #1B1A19;
+  --da-badge-fg: #1B1A19;
+  --da-warn: #F1707B;
+}
+.da-root button,
+.da-root select,
+.da-root input {
+  font: inherit;
+  color: inherit;
+}
+.da-root button {
+  cursor: pointer;
+}
+.da-root :focus-visible {
+  outline: 2px solid var(--da-p);
+  outline-offset: -2px;
+}
+/* панель */
+.da-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--da-line);
+}
+.da-spacer {
+  flex: 1;
+}
+.da-seg {
+  display: inline-flex;
+  border: 1px solid var(--da-line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.da-seg button {
+  border: 0;
+  border-right: 1px solid var(--da-line);
+  background: var(--da-btn);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.da-seg button:last-child {
+  border-right: 0;
+}
+.da-seg button.on {
+  background: var(--da-on);
+  color: var(--da-on-fg);
+}
+.da-btn,
+.da-select,
+.da-search {
+  border: 1px solid var(--da-line);
+  border-radius: 5px;
+  background: var(--da-btn);
+  padding: 4px 8px;
+}
+.da-select {
+  max-width: 170px;
+}
+.da-search {
+  width: 160px;
+}
+.da-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.da-check input {
+  margin: 0;
+}
+.da-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 260px;
+  padding: 2px 4px 2px 9px;
+  border: 1px solid var(--da-p);
+  border-radius: 12px;
+}
+.da-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.da-chip.warn {
+  border-color: var(--da-warn);
+}
+.da-x {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+}
+/* таблиця */
+.da-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.da-tr {
+  display: grid;
+  gap: 0 12px;
+  align-items: start;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--da-line);
+}
+.da-list .da-tr {
+  grid-template-columns: minmax(0, 5fr) 92px minmax(0, 7fr) 88px;
+}
+.da-left .da-tr {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  cursor: pointer;
+}
+.da-list .da-tr {
+  cursor: pointer;
+}
+.da-list .da-tr.via {
+  cursor: default;
+}
+.da-head,
+.da-list .da-tr.da-head,
+.da-left .da-tr.da-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--da-panel);
+  color: var(--da-muted);
+  cursor: default;
+}
+.da-th button {
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.da-th button.on {
+  color: var(--da-fg);
+  font-weight: 600;
+}
+.da-th button:hover {
+  text-decoration: underline;
+}
+.da-tr:not(.da-head):hover {
+  background: rgba(128, 128, 128, 0.08);
+}
+.da-tr.cur {
+  background: rgba(128, 128, 128, 0.08);
+}
+.da-tr.sel,
+.da-tr.sel:hover {
+  background: rgba(128, 128, 128, 0.18);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.da-obj {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.da-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.da-name b {
+  font-weight: 600;
+}
+.da-schema,
+.da-muted {
+  color: var(--da-muted);
+}
+.da-badge {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  color: var(--da-badge-fg);
+}
+.da-t-t {
+  background: var(--da-t);
+}
+.da-t-v {
+  background: var(--da-v);
+}
+.da-t-p {
+  background: var(--da-p);
+}
+.da-t-u {
+  background: var(--da-u);
+}
+.da-lines {
+  min-width: 0;
+}
+.da-line {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 0 0 2px;
+}
+.da-line .da-name b {
+  font-weight: 400;
+}
+.da-verb {
+  flex: none;
+  width: 108px;
+  color: var(--da-muted);
+}
+.da-ops {
+  margin-left: 5px;
+  color: var(--da-p);
+  font-weight: 600;
+}
+.da-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.da-pager {
+  display: block;
+  margin: 8px auto;
+}
+.da-extra {
+  padding: 8px 10px;
+  color: var(--da-muted);
+}
+.da-extra .da-line {
+  color: var(--da-fg);
+  padding-top: 4px;
+}
+.da-extra.warn {
+  color: var(--da-warn);
+}
+.da-msg {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--da-muted);
+  font-size: 13px;
+}
+/* від видаленого об'єкта */
+.da-split {
+  display: flex;
+  overflow: hidden;
+}
+.da-left {
+  flex: 1 1 52%;
+  min-width: 0;
+  overflow: auto;
+  border-right: 1px solid var(--da-line);
+}
+.da-right {
+  flex: 1 1 48%;
+  min-width: 0;
+  overflow: auto;
+  padding: 8px 12px;
+  background: var(--da-panel);
+}
+.da-right h3 {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.da-right h4 {
+  margin: 12px 0 5px;
+  font-size: 12px;
+}
+.da-right .da-verb {
+  width: 92px;
+}
+.da-cnt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.da-cnt b {
+  width: 28px;
+  text-align: right;
+  font-weight: 400;
+}
+.da-bar2 {
+  flex: 1;
+  display: flex;
+  height: 9px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.da-bar2 span {
+  display: block;
+  height: 100%;
+}
+.da-f-v {
+  background: var(--da-v);
+}
+.da-f-p {
+  background: var(--da-p);
+}
+/* вузький візуал */
+.da-narrow .da-search {
+  width: 130px;
+}
+.da-narrow .dep {
+  display: none;
+}
+.da-narrow .da-list .da-tr {
+  display: flex;
+  flex-wrap: wrap;
+}
+.da-narrow .da-list .da-tr > :first-child {
+  flex: 1 1 0;
+}
+.da-narrow .da-list .da-tr > .num {
+  flex: none;
+  width: 92px;
+}
+.da-narrow .da-list .da-lines {
+  flex: 0 0 100%;
+  padding: 4px 0 0 22px;
+}
+.da-narrow .da-list .da-head > :nth-child(3) {
+  display: none;
+}
+.da-narrow .da-split {
+  flex-direction: column;
+}
+.da-narrow .da-left {
+  flex-basis: 50%;
+  border-right: 0;
+  border-bottom: 1px solid var(--da-line);
+}
+.da-check {
+  white-space: nowrap;
+}
+.da-tr.via .da-verb {
+  width: auto;
+}
+
+</style></head><body><main>
+<h1>Аудит видалених об'єктів</h1>
+<div class="pick" id="data" role="group" aria-label="Набір даних"><span>Вигадані дані:</span>
+<button type="button" value="small" aria-pressed="true">12 схем</button>
+<button type="button" value="many" aria-pressed="false">45 схем</button>
+<button type="button" value="big" aria-pressed="false">95 тис. зв'язків</button><span id="size"></span></div>
+<div id="visual"></div>
+<p class="foot" id="filter" aria-live="polite"></p>
+<div class="scroll"><table id="rows"></table></div>
+</main>
+<script>
+(() => {
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // test/engine/pbi-shim.ts
+  var pbi_shim_default = {
+    visuals: { ValidatorType: { Min: 0, Max: 1, Required: 2 } },
+    FilterAction: { merge: 0, remove: 1 },
+    VisualUpdateType: { Data: 2, Resize: 4, ViewMode: 8, Style: 16, ResizeEnd: 32, All: 62 }
+  };
+
+  // node_modules/powerbi-visuals-utils-formattingmodel/lib/FormattingSettingsComponents.js
+  var FormattingSettingsComponents_exports = {};
+  __export(FormattingSettingsComponents_exports, {
+    AlignmentGroup: () => AlignmentGroup,
+    AutoDropdown: () => AutoDropdown,
+    AutoFlagsSelection: () => AutoFlagsSelection,
+    CardGroupEntity: () => CardGroupEntity,
+    ColorPicker: () => ColorPicker,
+    CompositeCard: () => CompositeCard,
+    CompositeSlice: () => CompositeSlice,
+    Container: () => Container,
+    ContainerItem: () => ContainerItem,
+    DatePicker: () => DatePicker,
+    DurationPicker: () => DurationPicker,
+    ErrorRangeControl: () => ErrorRangeControl,
+    FieldPicker: () => FieldPicker,
+    FontControl: () => FontControl,
+    FontPicker: () => FontPicker,
+    GradientBar: () => GradientBar,
+    Group: () => Group,
+    ImageUpload: () => ImageUpload,
+    ItemDropdown: () => ItemDropdown,
+    ItemFlagsSelection: () => ItemFlagsSelection,
+    ListEditor: () => ListEditor,
+    MarginPadding: () => MarginPadding,
+    Model: () => Model,
+    NumUpDown: () => NumUpDown,
+    ReadOnlyText: () => ReadOnlyText,
+    ShapeMapSelector: () => ShapeMapSelector,
+    SimpleCard: () => SimpleCard,
+    SimpleSlice: () => SimpleSlice,
+    Slider: () => Slider,
+    TextArea: () => TextArea,
+    TextInput: () => TextInput,
+    ToggleSwitch: () => ToggleSwitch
+  });
+
+  // node_modules/powerbi-visuals-utils-formattingmodel/lib/utils/FormattingSettingsUtils.js
+  function getDescriptor(objectName, slice) {
+    return {
+      objectName,
+      propertyName: slice.name,
+      selector: slice.selector,
+      altConstantValueSelector: slice.altConstantSelector,
+      instanceKind: slice.instanceKind
+    };
+  }
+  function getPropertyValue(slice, value, defaultValue) {
+    if (value == null || typeof value === "object" && !value.solid) {
+      return defaultValue;
+    }
+    if (value.solid) {
+      return { value: value === null || value === void 0 ? void 0 : value.solid.color };
+    }
+    if ((slice === null || slice === void 0 ? void 0 : slice.type) === "Dropdown" && slice.items) {
+      const itemsArray = slice.items;
+      return itemsArray.find((item2) => item2.value == value);
+    }
+    return value;
+  }
+
+  // node_modules/powerbi-visuals-utils-formattingmodel/lib/FormattingSettingsComponents.js
+  var NamedEntity = class {
+  };
+  var CardGroupEntity = class extends NamedEntity {
+  };
+  var Model = class {
+  };
+  var CompositeCard = class extends NamedEntity {
+  };
+  var Group = class extends CardGroupEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+  };
+  var SimpleCard = class extends CardGroupEntity {
+  };
+  var SimpleSlice = class extends NamedEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+    getFormattingSlice(objectName, localizationManager) {
+      const controlType = this.type;
+      const propertyName = this.name;
+      const sliceDisplayName = localizationManager && this.displayNameKey ? localizationManager.getDisplayName(this.displayNameKey) : this.displayName;
+      const sliceDescription = localizationManager && this.descriptionKey ? localizationManager.getDisplayName(this.descriptionKey) : this.description;
+      const componentDisplayName = {
+        displayName: sliceDisplayName,
+        description: sliceDescription,
+        uid: objectName + "-" + propertyName
+      };
+      return Object.assign(Object.assign({}, componentDisplayName), { control: {
+        type: controlType,
+        properties: this.getFormattingComponent(objectName, localizationManager)
+      } });
+    }
+    // eslint-disable-next-line
+    getFormattingComponent(objectName, localizationManager) {
+      return {
+        descriptor: getDescriptor(objectName, this),
+        value: this.value
+      };
+    }
+    getRevertToDefaultDescriptor(objectName) {
+      return [{
+        objectName,
+        propertyName: this.name
+      }];
+    }
+    setPropertiesValues(dataViewObjects, objectName) {
+      var _a;
+      const newValue = (_a = dataViewObjects === null || dataViewObjects === void 0 ? void 0 : dataViewObjects[objectName]) === null || _a === void 0 ? void 0 : _a[this.name];
+      this.value = getPropertyValue(this, newValue, this.value);
+    }
+  };
+  var AlignmentGroup = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "AlignmentGroup";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { mode: this.mode, supportsNoSelection: this.supportsNoSelection });
+    }
+  };
+  var ToggleSwitch = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ToggleSwitch";
+    }
+  };
+  var ColorPicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ColorPicker";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { defaultColor: this.defaultColor, isNoFillItemSupported: this.isNoFillItemSupported });
+    }
+  };
+  var NumUpDown = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "NumUpDown";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { options: this.options });
+    }
+  };
+  var Slider = class extends NumUpDown {
+    constructor() {
+      super(...arguments);
+      this.type = "Slider";
+    }
+  };
+  var DatePicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "DatePicker";
+    }
+    getFormattingComponent(objectName, localizationManager) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { placeholder: localizationManager && this.placeholderKey ? localizationManager.getDisplayName(this.placeholderKey) : this.placeholder, validators: this.validators });
+    }
+  };
+  var ItemDropdown = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "Dropdown";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { items: this.items });
+    }
+  };
+  var AutoDropdown = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "Dropdown";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { mergeValues: this.mergeValues, filterValues: this.filterValues });
+    }
+  };
+  var DurationPicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "DurationPicker";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { validators: this.validators });
+    }
+  };
+  var ErrorRangeControl = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ErrorRangeControl";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { validators: this.validators });
+    }
+  };
+  var FieldPicker = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "FieldPicker";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { validators: this.validators, allowMultipleValues: this.allowMultipleValues });
+    }
+  };
+  var ItemFlagsSelection = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "FlagsSelection";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { items: this.items });
+    }
+  };
+  var AutoFlagsSelection = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "FlagsSelection";
+    }
+  };
+  var TextInput = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "TextInput";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { placeholder: this.placeholder });
+    }
+  };
+  var TextArea = class extends TextInput {
+    constructor() {
+      super(...arguments);
+      this.type = "TextArea";
+    }
+  };
+  var FontPicker = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "FontPicker";
+    }
+  };
+  var GradientBar = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "GradientBar";
+    }
+  };
+  var ImageUpload = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "ImageUpload";
+    }
+  };
+  var ListEditor = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "ListEditor";
+    }
+  };
+  var ReadOnlyText = class extends SimpleSlice {
+    constructor() {
+      super(...arguments);
+      this.type = "ReadOnlyText";
+    }
+  };
+  var ShapeMapSelector = class extends SimpleSlice {
+    constructor(object) {
+      super(object);
+      this.type = "ShapeMapSelector";
+    }
+    getFormattingComponent(objectName) {
+      return Object.assign(Object.assign({}, super.getFormattingComponent(objectName)), { isAzMapReferenceSelector: this.isAzMapReferenceSelector });
+    }
+  };
+  var CompositeSlice = class extends NamedEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+    getFormattingSlice(objectName, localizationManager) {
+      const controlType = this.type;
+      const propertyName = this.name;
+      const componentDisplayName = {
+        displayName: localizationManager && this.displayNameKey ? localizationManager.getDisplayName(this.displayNameKey) : this.displayName,
+        description: localizationManager && this.descriptionKey ? localizationManager.getDisplayName(this.descriptionKey) : this.description,
+        uid: objectName + "-" + propertyName
+      };
+      return Object.assign(Object.assign({}, componentDisplayName), { control: {
+        type: controlType,
+        properties: this.getFormattingComponent(objectName)
+      } });
+    }
+  };
+  var FontControl = class extends CompositeSlice {
+    constructor(object) {
+      super(object);
+      this.type = "FontControl";
+    }
+    getFormattingComponent(objectName) {
+      var _a, _b, _c;
+      return {
+        fontFamily: this.fontFamily.getFormattingComponent(objectName),
+        fontSize: this.fontSize.getFormattingComponent(objectName),
+        bold: (_a = this.bold) === null || _a === void 0 ? void 0 : _a.getFormattingComponent(objectName),
+        italic: (_b = this.italic) === null || _b === void 0 ? void 0 : _b.getFormattingComponent(objectName),
+        underline: (_c = this.underline) === null || _c === void 0 ? void 0 : _c.getFormattingComponent(objectName)
+      };
+    }
+    getRevertToDefaultDescriptor(objectName) {
+      return this.fontFamily.getRevertToDefaultDescriptor(objectName).concat(this.fontSize.getRevertToDefaultDescriptor(objectName)).concat(this.bold ? this.bold.getRevertToDefaultDescriptor(objectName) : []).concat(this.italic ? this.italic.getRevertToDefaultDescriptor(objectName) : []).concat(this.underline ? this.underline.getRevertToDefaultDescriptor(objectName) : []);
+    }
+    setPropertiesValues(dataViewObjects, objectName) {
+      var _a, _b, _c;
+      this.fontFamily.setPropertiesValues(dataViewObjects, objectName);
+      this.fontSize.setPropertiesValues(dataViewObjects, objectName);
+      (_a = this.bold) === null || _a === void 0 ? void 0 : _a.setPropertiesValues(dataViewObjects, objectName);
+      (_b = this.italic) === null || _b === void 0 ? void 0 : _b.setPropertiesValues(dataViewObjects, objectName);
+      (_c = this.underline) === null || _c === void 0 ? void 0 : _c.setPropertiesValues(dataViewObjects, objectName);
+    }
+  };
+  var MarginPadding = class extends CompositeSlice {
+    constructor(object) {
+      super(object);
+      this.type = "MarginPadding";
+    }
+    getFormattingComponent(objectName) {
+      return {
+        left: this.left.getFormattingComponent(objectName),
+        right: this.right.getFormattingComponent(objectName),
+        top: this.top.getFormattingComponent(objectName),
+        bottom: this.bottom.getFormattingComponent(objectName)
+      };
+    }
+    getRevertToDefaultDescriptor(objectName) {
+      return this.left.getRevertToDefaultDescriptor(objectName).concat(this.right.getRevertToDefaultDescriptor(objectName)).concat(this.top.getRevertToDefaultDescriptor(objectName)).concat(this.bottom.getRevertToDefaultDescriptor(objectName));
+    }
+    setPropertiesValues(dataViewObjects, objectName) {
+      this.left.setPropertiesValues(dataViewObjects, objectName);
+      this.right.setPropertiesValues(dataViewObjects, objectName);
+      this.top.setPropertiesValues(dataViewObjects, objectName);
+      this.bottom.setPropertiesValues(dataViewObjects, objectName);
+    }
+  };
+  var Container = class extends NamedEntity {
+    constructor(object) {
+      super();
+      Object.assign(this, object);
+    }
+  };
+  var ContainerItem = class extends NamedEntity {
+  };
+
+  // node_modules/powerbi-visuals-utils-formattingmodel/lib/FormattingSettingsService.js
+  var FormattingSettingsService = class {
+    constructor(localizationManager) {
+      this.localizationManager = localizationManager;
+    }
+    /**
+     * Build visual formatting settings model from metadata dataView
+     *
+     * @param dataViews metadata dataView object
+     * @returns visual formatting settings model
+     */
+    populateFormattingSettingsModel(typeClass, dataView) {
+      var _a, _b;
+      const defaultSettings = new typeClass();
+      const dataViewObjects = (_a = dataView === null || dataView === void 0 ? void 0 : dataView.metadata) === null || _a === void 0 ? void 0 : _a.objects;
+      if (dataViewObjects) {
+        (_b = defaultSettings.cards) === null || _b === void 0 ? void 0 : _b.forEach((card) => {
+          var _a2;
+          if (card instanceof CompositeCard)
+            (_a2 = card.topLevelSlice) === null || _a2 === void 0 ? void 0 : _a2.setPropertiesValues(dataViewObjects, card.name);
+          const cardGroupInstances = card instanceof SimpleCard ? [card] : card.groups;
+          cardGroupInstances.forEach((cardGroupInstance) => {
+            var _a3, _b2, _c, _d;
+            (_a3 = cardGroupInstance.topLevelSlice) === null || _a3 === void 0 ? void 0 : _a3.setPropertiesValues(dataViewObjects, card.name);
+            (_b2 = cardGroupInstance === null || cardGroupInstance === void 0 ? void 0 : cardGroupInstance.slices) === null || _b2 === void 0 ? void 0 : _b2.forEach((slice) => {
+              slice === null || slice === void 0 ? void 0 : slice.setPropertiesValues(dataViewObjects, card.name);
+            });
+            (_d = (_c = cardGroupInstance === null || cardGroupInstance === void 0 ? void 0 : cardGroupInstance.container) === null || _c === void 0 ? void 0 : _c.containerItems) === null || _d === void 0 ? void 0 : _d.forEach((containerItem) => {
+              var _a4;
+              (_a4 = containerItem === null || containerItem === void 0 ? void 0 : containerItem.slices) === null || _a4 === void 0 ? void 0 : _a4.forEach((slice) => {
+                slice === null || slice === void 0 ? void 0 : slice.setPropertiesValues(dataViewObjects, card.name);
+              });
+            });
+          });
+        });
+      }
+      return defaultSettings;
+    }
+    /**
+     * Build formatting model by parsing formatting settings model object
+     *
+     * @returns powerbi visual formatting model
+     */
+    buildFormattingModel(formattingSettingsModel) {
+      const formattingModel = {
+        cards: []
+      };
+      formattingSettingsModel.cards.filter(({ visible = true }) => visible).forEach((card) => {
+        var _a;
+        const formattingCard = {
+          displayName: this.localizationManager && card.displayNameKey ? this.localizationManager.getDisplayName(card.displayNameKey) : card.displayName,
+          description: this.localizationManager && card.descriptionKey ? this.localizationManager.getDisplayName(card.descriptionKey) : card.description,
+          groups: [],
+          uid: card.name + "-card",
+          analyticsPane: card.analyticsPane
+        };
+        const objectName = card.name;
+        if (card.topLevelSlice) {
+          const topLevelToggleSlice = card.topLevelSlice.getFormattingSlice(objectName, this.localizationManager);
+          topLevelToggleSlice.suppressDisplayName = true;
+          formattingCard.topLevelToggle = topLevelToggleSlice;
+        }
+        (_a = card.onPreProcess) === null || _a === void 0 ? void 0 : _a.call(card);
+        const isSimpleCard = card instanceof SimpleCard;
+        const cardGroupInstances = isSimpleCard ? [card].filter(({ visible = true }) => visible) : card.groups.filter(({ visible = true }) => visible);
+        cardGroupInstances.forEach((cardGroupInstance) => {
+          const groupUid = cardGroupInstance.name + "-group";
+          const formattingGroup = {
+            displayName: isSimpleCard ? void 0 : this.localizationManager && cardGroupInstance.displayNameKey ? this.localizationManager.getDisplayName(cardGroupInstance.displayNameKey) : cardGroupInstance.displayName,
+            description: isSimpleCard ? void 0 : this.localizationManager && cardGroupInstance.descriptionKey ? this.localizationManager.getDisplayName(cardGroupInstance.descriptionKey) : cardGroupInstance.description,
+            slices: [],
+            uid: groupUid,
+            collapsible: cardGroupInstance.collapsible,
+            delaySaveSlices: cardGroupInstance.delaySaveSlices,
+            disabled: cardGroupInstance.disabled,
+            disabledReason: cardGroupInstance.disabledReason
+          };
+          formattingCard.groups.push(formattingGroup);
+          const sliceNames = {};
+          if (cardGroupInstance.container) {
+            const container = cardGroupInstance.container;
+            const containerUid = groupUid + "-container";
+            const formattingContainer = {
+              displayName: this.localizationManager && container.displayNameKey ? this.localizationManager.getDisplayName(container.displayNameKey) : container.displayName,
+              description: this.localizationManager && container.descriptionKey ? this.localizationManager.getDisplayName(container.descriptionKey) : container.description,
+              containerItems: [],
+              uid: containerUid
+            };
+            container.containerItems.forEach((containerItem) => {
+              const containerIemName = containerItem.displayNameKey ? containerItem.displayNameKey : containerItem.displayName;
+              const containerItemUid = containerUid + containerIemName;
+              const formattingContainerItem = {
+                displayName: this.localizationManager && containerItem.displayNameKey ? this.localizationManager.getDisplayName(containerItem.displayNameKey) : containerItem.displayName,
+                slices: [],
+                uid: containerItemUid
+              };
+              this.buildFormattingSlices({ slices: containerItem.slices, objectName, sliceNames, formattingSlices: formattingContainerItem.slices });
+              formattingContainer.containerItems.push(formattingContainerItem);
+            });
+            formattingGroup.container = formattingContainer;
+          }
+          if (cardGroupInstance.slices) {
+            if (cardGroupInstance.topLevelSlice) {
+              const topLevelToggleSlice = cardGroupInstance.topLevelSlice.getFormattingSlice(objectName, this.localizationManager);
+              topLevelToggleSlice.suppressDisplayName = true;
+              (formattingGroup.displayName == void 0 ? formattingCard : formattingGroup).topLevelToggle = topLevelToggleSlice;
+            }
+            this.buildFormattingSlices({ slices: cardGroupInstance.slices, objectName, sliceNames, formattingSlices: formattingGroup.slices });
+          }
+        });
+        formattingCard.revertToDefaultDescriptors = this.getRevertToDefaultDescriptor(card);
+        formattingModel.cards.push(formattingCard);
+      });
+      return formattingModel;
+    }
+    buildFormattingSlices({ slices, objectName, sliceNames, formattingSlices }) {
+      slices === null || slices === void 0 ? void 0 : slices.filter(({ visible = true }) => visible).forEach((slice) => {
+        const formattingSlice = slice === null || slice === void 0 ? void 0 : slice.getFormattingSlice(objectName, this.localizationManager);
+        if (formattingSlice) {
+          if (sliceNames[slice.name] === void 0) {
+            sliceNames[slice.name] = 0;
+          } else {
+            sliceNames[slice.name]++;
+            formattingSlice.uid = `${formattingSlice.uid}-${sliceNames[slice.name]}`;
+          }
+          formattingSlices.push(formattingSlice);
+        }
+      });
+    }
+    getRevertToDefaultDescriptor(card) {
+      var _a;
+      const sliceNames = {};
+      const revertToDefaultDescriptors = [];
+      let cardSlicesDefaultDescriptors;
+      let cardContainerSlicesDefaultDescriptors = [];
+      if (card instanceof CompositeCard && card.topLevelSlice)
+        revertToDefaultDescriptors.push(...(_a = card.topLevelSlice) === null || _a === void 0 ? void 0 : _a.getRevertToDefaultDescriptor(card.name));
+      const cardGroupInstances = card instanceof SimpleCard ? [card].filter(({ visible = true }) => visible) : card.groups.filter(({ visible = true }) => visible);
+      cardGroupInstances.forEach((cardGroupInstance) => {
+        var _a2, _b;
+        cardSlicesDefaultDescriptors = this.getSlicesRevertToDefaultDescriptor(card.name, cardGroupInstance.slices, sliceNames, cardGroupInstance.topLevelSlice);
+        (_b = (_a2 = cardGroupInstance.container) === null || _a2 === void 0 ? void 0 : _a2.containerItems) === null || _b === void 0 ? void 0 : _b.forEach((containerItem) => {
+          cardContainerSlicesDefaultDescriptors = cardContainerSlicesDefaultDescriptors.concat(this.getSlicesRevertToDefaultDescriptor(card.name, containerItem.slices, sliceNames));
+        });
+        revertToDefaultDescriptors.push(...cardSlicesDefaultDescriptors.concat(cardContainerSlicesDefaultDescriptors));
+      });
+      return revertToDefaultDescriptors;
+    }
+    getSlicesRevertToDefaultDescriptor(cardName, slices, sliceNames, topLevelSlice) {
+      let revertToDefaultDescriptors = [];
+      if (topLevelSlice) {
+        sliceNames[topLevelSlice.name] = true;
+        revertToDefaultDescriptors = revertToDefaultDescriptors.concat(topLevelSlice.getRevertToDefaultDescriptor(cardName));
+      }
+      slices === null || slices === void 0 ? void 0 : slices.forEach((slice) => {
+        if (slice && !sliceNames[slice.name]) {
+          sliceNames[slice.name] = true;
+          revertToDefaultDescriptors = revertToDefaultDescriptors.concat(slice.getRevertToDefaultDescriptor(cardName));
+        }
+      });
+      return revertToDefaultDescriptors;
+    }
+  };
+  var FormattingSettingsService_default = FormattingSettingsService;
+
+  // src/engine/graph.ts
+  var OP = { S: 1, I: 2, U: 4, D: 8, TR: 16, C: 32 };
+  var WRITE_OPS = OP.I | OP.U | OP.D | OP.TR;
+  var OP_ORDER = [
+    [OP.S, "S", "select"],
+    [OP.I, "I", "insert"],
+    [OP.U, "U", "update"],
+    [OP.D, "D", "delete"],
+    [OP.TR, "TR", "truncate"],
+    [OP.C, "C", "call"]
+  ];
+  function opsLabel(ops) {
+    return OP_ORDER.filter(([b]) => ops & b).map(([, s]) => s).join("·");
+  }
+  var DEFAULT_BUILD = { flipWrites: true, includeCalls: true, reverseCalls: false };
+  var TYPE_LETTERS = { T: "T", V: "V", P: "P" };
+  function letterType(ch) {
+    return ch && TYPE_LETTERS[ch.toUpperCase()] || "U";
+  }
+  function splitName(id) {
+    const clean = id.replace(/[[\]]/g, "");
+    const i = clean.lastIndexOf(".");
+    return i > 0 ? { schema: clean.slice(0, i), name: clean.slice(i + 1) } : { schema: "", name: clean };
+  }
+  function edgeKind(srcType, tgtType) {
+    if (srcType === "P" && tgtType === "P") return "call";
+    if (srcType === "P" && (tgtType === "T" || tgtType === "U")) return "write";
+    if (tgtType === "P") return "read";
+    return "dep";
+  }
+  var KIND_PRIORITY = { write: 3, call: 2, read: 1, dep: 0 };
+  function edgeKey(s, t) {
+    return s + "" + t;
+  }
+  function buildGraph(rows, opt = DEFAULT_BUILD) {
+    const nodes = /* @__PURE__ */ new Map();
+    const edges = /* @__PURE__ */ new Map();
+    let hasOps = false;
+    let hasSizes = false;
+    let hasModified = false;
+    const deletedIds = /* @__PURE__ */ new Set();
+    for (const r of rows) {
+      if (!r.source || !r.target) continue;
+      if (r.sourceDeleted) deletedIds.add(r.source);
+      if (r.targetDeleted) deletedIds.add(r.target);
+    }
+    const hasDeleted = deletedIds.size > 0;
+    let deletedNow = false;
+    const ensure = (id, t) => {
+      let n = nodes.get(id);
+      if (!n) {
+        const { schema, name } = splitName(id);
+        n = { id, type: t, schema, name, parents: /* @__PURE__ */ new Set(), children: /* @__PURE__ */ new Set(), rows: [] };
+        nodes.set(id, n);
+      } else if (n.type === "U" && t !== "U") {
+        n.type = t;
+      }
+      return n;
+    };
+    let modifiedNow;
+    const addEdge = (from, to, kind, ops, code) => {
+      if (from.id === to.id) return;
+      const mod = modifiedNow;
+      from.children.add(to.id);
+      to.parents.add(from.id);
+      const key = edgeKey(from.id, to.id);
+      const e = edges.get(key);
+      if (!e) {
+        const ne = { source: from.id, target: to.id, kind, ops, lineageType: code };
+        if (mod !== void 0) ne.modified = mod;
+        if (deletedNow) ne.deleted = true;
+        edges.set(key, ne);
+      } else {
+        e.ops |= ops;
+        if (mod !== void 0 && (e.modified === void 0 || mod > e.modified)) e.modified = mod;
+        if (KIND_PRIORITY[kind] > KIND_PRIORITY[e.kind]) e.kind = kind;
+        if (e.lineageType.indexOf(code) < 0) e.lineageType += "," + code;
+      }
+    };
+    for (const r of rows) {
+      if (!r.source || !r.target) continue;
+      const code = (r.lineageType || "").trim().toUpperCase();
+      const sT = letterType(code[0]);
+      const tT = letterType(code[1]);
+      const s = ensure(r.source, sT);
+      const t = ensure(r.target, tT);
+      const setSize = (n, v) => {
+        if (v === void 0 || !isFinite(v)) return;
+        hasSizes = true;
+        if (n.sizeMb === void 0 || v > n.sizeMb) n.sizeMb = v;
+      };
+      setSize(s, r.sourceSizeMb);
+      setSize(t, r.targetSizeMb);
+      deletedNow = deletedIds.has(s.id) || deletedIds.has(t.id);
+      modifiedNow = r.modified !== void 0 && isFinite(r.modified) ? r.modified : void 0;
+      if (modifiedNow !== void 0) hasModified = true;
+      s.rows.push(r.rowIndex);
+      if (r.source !== r.target) t.rows.push(r.rowIndex);
+      const ops = r.ops || 0;
+      if (r.ops !== void 0) hasOps = true;
+      if (!ops) {
+        const k = edgeKind(sT, tT);
+        if (k !== "call" || opt.includeCalls) addEdge(s, t, k, 0, code);
+        continue;
+      }
+      if (ops & OP.C && opt.includeCalls) {
+        if (opt.reverseCalls) addEdge(t, s, "call", OP.C, code);
+        else addEdge(s, t, "call", OP.C, code);
+      }
+      const w = ops & WRITE_OPS;
+      if (w) {
+        if (opt.flipWrites && tT === "P" && sT !== "P") addEdge(t, s, "write", w, code);
+        else addEdge(s, t, "write", w, code);
+      }
+      if (ops & OP.S) {
+        addEdge(s, t, tT === "P" ? "read" : "dep", OP.S, code);
+      }
+    }
+    mergeReadIntoWrite(nodes, edges);
+    const g = { nodes, edges, hasOps, hasSizes, hasModified };
+    if (opt.reverseCalls) g.callsReversed = true;
+    if (hasDeleted) {
+      g.hasDeleted = true;
+      nodes.forEach((n) => {
+        if (deletedIds.has(n.id)) n.deleted = true;
+      });
+      let alive = null;
+      g.withoutDeleted = () => {
+        if (!alive) {
+          alive = buildGraph(rows.filter((r) => !deletedIds.has(r.source) && !deletedIds.has(r.target)).map((r) => ({ ...r, sourceDeleted: false, targetDeleted: false })), opt);
+          alive.hasDeleted = true;
+        }
+        return alive;
+      };
+    }
+    return g;
+  }
+  function mergeReadIntoWrite(nodes, edges) {
+    edges.forEach((w) => {
+      if (w.kind !== "write") return;
+      const backKey = edgeKey(w.target, w.source);
+      const r = edges.get(backKey);
+      if (!r || r.kind !== "read") return;
+      w.ops |= r.ops | OP.S;
+      if (r.modified !== void 0 && (w.modified === void 0 || r.modified > w.modified)) w.modified = r.modified;
+      edges.delete(backKey);
+      nodes.get(r.source).children.delete(r.target);
+      nodes.get(r.target).parents.delete(r.source);
+    });
+  }
+
+  // src/audit.ts
+  var byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  var KIND_ORDER = { dep: 0, write: 1, read: 2, call: 3, calledBy: 4 };
+  function analyzeAudit(rows, reverseCalls = false, graph) {
+    const g = graph || buildGraph(rows, { flipWrites: true, includeCalls: true, reverseCalls });
+    const deleted2 = /* @__PURE__ */ new Set();
+    g.nodes.forEach((n) => {
+      if (n.deleted) deleted2.add(n.id);
+    });
+    const typeOf = (id) => g.nodes.get(id).type;
+    const refs = /* @__PURE__ */ new Map();
+    let unknown = 0;
+    rows.forEach((r, i) => {
+      if (!r.source || !r.target || r.source === r.target) return;
+      const sd = deleted2.has(r.source), td = deleted2.has(r.target);
+      if (sd === td) return;
+      const ops = r.ops || 0;
+      const sT = typeOf(r.source), tT = typeOf(r.target);
+      let holder, gone, kind;
+      if (sT === "P" && tT === "P") {
+        const from = reverseCalls ? r.target : r.source;
+        holder = sd ? r.target : r.source;
+        gone = sd ? r.source : r.target;
+        kind = holder === from ? "call" : "calledBy";
+      } else if (sd) {
+        holder = r.target;
+        gone = r.source;
+        if (tT === "V") kind = "dep";
+        else if (tT === "P") kind = ops & WRITE_OPS ? "write" : "read";
+        else {
+          if (tT === "U") unknown++;
+          return;
+        }
+      } else {
+        if (sT !== "P" || tT === "V") {
+          if (sT === "U" && tT === "U") unknown++;
+          return;
+        }
+        holder = r.source;
+        gone = r.target;
+        kind = "write";
+      }
+      const key = edgeKey(holder, gone);
+      const e = refs.get(key);
+      if (!e) refs.set(key, { holder, gone, kind, ops, rows: [i] });
+      else {
+        e.ops |= ops;
+        e.rows.push(i);
+        if (KIND_ORDER[kind] < KIND_ORDER[e.kind]) e.kind = kind;
+      }
+    });
+    const holders = /* @__PURE__ */ new Map();
+    const goneMap = /* @__PURE__ */ new Map();
+    const holderOf = (id) => {
+      let h = holders.get(id);
+      if (!h) {
+        const n = g.nodes.get(id);
+        let dep = 0;
+        n.children.forEach((c) => {
+          if (!deleted2.has(c)) dep++;
+        });
+        h = { id, ...splitName(id), type: n.type, refs: [], gone: 0, dependents: dep, via: [] };
+        holders.set(id, h);
+      }
+      return h;
+    };
+    refs.forEach((e) => {
+      const h = holderOf(e.holder);
+      h.refs.push(e);
+      if (e.kind === "calledBy") return;
+      h.gone++;
+      let d = goneMap.get(e.gone);
+      if (!d) {
+        d = { id: e.gone, ...splitName(e.gone), type: typeOf(e.gone), refs: [], views: 0, procs: 0 };
+        goneMap.set(e.gone, d);
+      }
+      d.refs.push(e);
+      if (h.type === "V") d.views++;
+      else d.procs++;
+    });
+    holders.forEach((h) => h.refs.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (a.gone < b.gone ? -1 : 1)));
+    goneMap.forEach((d) => d.refs.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (a.holder < b.holder ? -1 : 1)));
+    const direct = Array.from(holders.values()).filter((h) => h.gone > 0).sort(byId);
+    const directIds = new Set(direct.map((h) => h.id));
+    const via = /* @__PURE__ */ new Map();
+    const queue = direct.filter((h) => h.type === "V").map((h) => h.id);
+    const seen = new Set(queue);
+    for (let q = 0; q < queue.length; q++) {
+      g.nodes.get(queue[q]).children.forEach((c) => {
+        if (deleted2.has(c) || directIds.has(c)) return;
+        const t = typeOf(c);
+        if (t !== "V" && t !== "P") return;
+        if (!via.has(c)) via.set(c, /* @__PURE__ */ new Set());
+        via.get(c).add(queue[q]);
+        if (t === "V" && !seen.has(c)) {
+          seen.add(c);
+          queue.push(c);
+        }
+      });
+    }
+    const indirect = Array.from(via.entries()).map(([id, v]) => {
+      const h = holderOf(id);
+      return { ...h, refs: [], via: Array.from(v).sort() };
+    }).sort(byId);
+    return {
+      views: direct.filter((h) => h.type === "V"),
+      procs: direct.filter((h) => h.type === "P"),
+      indirectViews: indirect.filter((h) => h.type === "V"),
+      indirectProcs: indirect.filter((h) => h.type === "P"),
+      calledByGone: Array.from(holders.values()).filter((h) => !h.gone && h.refs.length > 0).sort(byId),
+      gone: Array.from(goneMap.values()).sort(byId),
+      deletedTotal: deleted2.size,
+      unknown
+    };
+  }
+  function sortHolders(list, key) {
+    const name = (a, b) => a.id.localeCompare(b.id);
+    if (key === "name") return list.slice().sort(name);
+    const other = key === "gone" ? "dependents" : "gone";
+    return list.slice().sort((a, b) => b[key] - a[key] || b[other] - a[other] || name(a, b));
+  }
+  function sortGone(list, key) {
+    const name = (a, b) => a.id.localeCompare(b.id);
+    return list.slice().sort(key === "name" ? name : (a, b) => b.refs.length - a.refs.length || name(a, b));
+  }
+  function writeLetters(r) {
+    return r.kind === "write" ? opsLabel(r.ops & (WRITE_OPS | OP.S)) : "";
+  }
+
+  // src/engine/linkfilter.ts
+  function normLinkId(v) {
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    if (typeof v === "string") return v.trim() === "" ? null : v;
+    return null;
+  }
+  function planLinks(rows, pick) {
+    const mask = new Uint8Array(rows.length);
+    const values = /* @__PURE__ */ new Set();
+    let count = 0;
+    for (let k = 0; k < rows.length; k++) {
+      if (!pick(rows[k])) continue;
+      mask[k] = 1;
+      count++;
+      const id = normLinkId(rows[k].linkId);
+      if (id !== null) values.add(id);
+    }
+    const shared = /* @__PURE__ */ new Set();
+    for (let k = 0; k < rows.length; k++) {
+      if (mask[k]) continue;
+      const id = normLinkId(rows[k].linkId);
+      if (id !== null && values.has(id)) shared.add(id);
+    }
+    return { values: Array.from(values), rows: count, shared: shared.size, examples: Array.from(shared).slice(0, 5) };
+  }
+  function filterTarget(col) {
+    if (!col) return null;
+    const expr = col.expr;
+    if (expr && typeof expr.ref === "string") {
+      const entity = expr.source && expr.source.entity || expr.arg && expr.arg.source && expr.arg.source.entity;
+      if (entity) return { table: entity, column: expr.ref };
+    }
+    const q = col.queryName || "";
+    const inner = /^[A-Za-z]+\((.*)\)$/.exec(q);
+    const name = inner ? inner[1] : q;
+    const dot = name.indexOf(".");
+    if (dot <= 0 || dot === name.length - 1) return null;
+    return { table: name.slice(0, dot), column: name.slice(dot + 1) };
+  }
+  function basicInFilter(target, values) {
+    return {
+      // Ідентифікатор схеми базового фільтра Power BI (як у powerbi-models), а не адреса для запиту: візуал нічого не завантажує.
+      // eslint-disable-next-line powerbi-visuals/no-http-string
+      $schema: "http://powerbi.com/product/schema#basic",
+      target: { table: target.table, column: target.column },
+      filterType: 1,
+      operator: "In",
+      values,
+      requireSingleSelection: false
+    };
+  }
+  function valuesSignature(values) {
+    let h = 2166136261;
+    for (const v of values) {
+      const s = typeof v + String(v);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      h ^= 44;
+    }
+    return values.length + ":" + (h >>> 0).toString(16);
+  }
+  function hasActiveJsonFilter(filters) {
+    if (!filters || !filters.length) return false;
+    return filters.some((f) => {
+      const x = f;
+      return !!x && x.operator === "In" && Array.isArray(x.values) && x.values.length > 0;
+    });
+  }
+
+  // src/engine/format.ts
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+  function fmtInt(n) {
+    const s = String(Math.round(Math.abs(n)));
+    const parts = [];
+    for (let i = s.length; i > 0; i -= 3) parts.unshift(s.slice(Math.max(0, i - 3), i));
+    return (n < 0 ? "−" : "") + parts.join(" ");
+  }
+  function parseFlag(v) {
+    if (v === true || v === 1) return true;
+    if (typeof v === "string") {
+      const s = v.trim().toLowerCase();
+      return s === "1" || s === "true";
+    }
+    return false;
+  }
+
+  // src/common.ts
+  var UPDATE_DATA = 2;
+  var FILTER_MERGE = 0;
+  var CORE_ROLES = [
+    "source",
+    "target",
+    "lineageType",
+    "flagSelect",
+    "flagInsert",
+    "flagUpdate",
+    "flagDelete",
+    "flagTruncate",
+    "flagCall",
+    "sourceDeleted",
+    "targetDeleted"
+  ];
+  function columns(dv) {
+    return dv && dv.table && dv.table.columns ? dv.table.columns : [];
+  }
+  function roleIndex(cols, role) {
+    return cols.findIndex((c) => c.roles && c.roles[role]);
+  }
+  function hasRole(dv, role) {
+    return roleIndex(columns(dv), role) >= 0;
+  }
+  function rowsSnapshot(dv) {
+    const cols = columns(dv);
+    const rows = dv && dv.table && dv.table.rows ? dv.table.rows : [];
+    const id = roleIndex(cols, "linkId");
+    const core = CORE_ROLES.map((r) => roleIndex(cols, r));
+    const cs = JSON.stringify([
+      cols.map((c) => [c.index, c.queryName, Object.keys(c.roles || {}).sort()]),
+      id >= 0 ? filterTarget(cols[id]) : null
+    ]);
+    return { columns: cs, rows, core, id };
+  }
+  function readEdgeRows(dv) {
+    const cols = columns(dv);
+    const si = roleIndex(cols, "source"), ti = roleIndex(cols, "target"), li = roleIndex(cols, "lineageType");
+    const idI = roleIndex(cols, "linkId");
+    const target = idI >= 0 ? filterTarget(cols[idI]) : null;
+    if (si < 0 || ti < 0 || idI < 0 || !dv || !dv.table) return { rows: [], target };
+    const flagCols = [
+      ["flagSelect", OP.S],
+      ["flagInsert", OP.I],
+      ["flagUpdate", OP.U],
+      ["flagDelete", OP.D],
+      ["flagTruncate", OP.TR],
+      ["flagCall", OP.C]
+    ].map(([role, bit]) => [roleIndex(cols, role), bit]).filter(([i]) => i >= 0);
+    const hasFlags = flagCols.length > 0;
+    const sdI = roleIndex(cols, "sourceDeleted"), tdI = roleIndex(cols, "targetDeleted");
+    const out = [];
+    dv.table.rows.forEach((r, i) => {
+      const s = r[si], t = r[ti];
+      if (s === null || s === void 0 || t === null || t === void 0) return;
+      if (normLinkId(r[idI]) === null) return;
+      out.push({
+        source: String(s).trim(),
+        target: String(t).trim(),
+        lineageType: li >= 0 && r[li] !== null && r[li] !== void 0 ? String(r[li]) : "",
+        ops: hasFlags ? flagCols.reduce((m, [ci, bit]) => Number(r[ci]) > 0 ? m | bit : m, 0) : void 0,
+        rowIndex: i,
+        sourceDeleted: sdI >= 0 ? parseFlag(r[sdI]) : void 0,
+        targetDeleted: tdI >= 0 ? parseFlag(r[tdI]) : void 0,
+        linkId: r[idI]
+      });
+    });
+    return { rows: out, target };
+  }
+  function idsKey(values) {
+    return valuesSignature(values.map(String).sort());
+  }
+  function filterValues(filters) {
+    if (!hasActiveJsonFilter(filters)) return null;
+    const f = filters.find((x) => hasActiveJsonFilter([x]));
+    return f.values;
+  }
+  var CrossFilter = class {
+    constructor(host) {
+      this.host = host;
+      /** Чи діє фільтр, переданий візуалом. */
+      __publicField(this, "active", false);
+      /** Ключ набору ІД діючого фільтра. */
+      __publicField(this, "key", "");
+      /** Фільтр щойно передано: до його повернення в jsonFilters не вважаємо, що його зняли ззовні. */
+      __publicField(this, "awaiting", false);
+      /** Переданий набір уже повернувся в jsonFilters; лише після цього інший набір означає зміну ззовні. */
+      __publicField(this, "confirmed", false);
+      __publicField(this, "first", true);
+    }
+    /**
+     * Узгодження з jsonFilters з update(): restored — діє фільтр, якого візуал зараз не передавав (відкриття звіту,
+     * закладка), removed — фільтр зняли ззовні (панель фільтрів, закладка без нього), null — нічого не змінилось.
+     */
+    sync(filters) {
+      const values = filterValues(filters);
+      const first = this.first;
+      this.first = false;
+      if (values) {
+        const key = idsKey(values);
+        const changed = !this.active || this.confirmed && key !== this.key;
+        this.awaiting = false;
+        if (changed) {
+          this.active = true;
+          this.key = key;
+        }
+        if (key === this.key) this.confirmed = true;
+        return changed ? "restored" : null;
+      }
+      if (this.active && !this.awaiting && !first) {
+        this.reset();
+        return "removed";
+      }
+      return null;
+    }
+    reset() {
+      this.active = false;
+      this.key = "";
+      this.awaiting = false;
+      this.confirmed = false;
+    }
+    /** Передати фільтр (null чи порожньо — зняти). */
+    apply(target, values) {
+      if (!values || !values.length || !target) {
+        if (this.active) this.host.applyJsonFilter(null, "general", "filter", FILTER_MERGE);
+        this.reset();
+        return;
+      }
+      const key = idsKey(values);
+      if (this.active && key === this.key) return;
+      this.host.applyJsonFilter(basicInFilter(target, values), "general", "filter", FILTER_MERGE);
+      this.active = true;
+      this.key = key;
+      this.awaiting = true;
+      this.confirmed = false;
+    }
+  };
+  function savedColors(dv, objectName, props) {
+    const saved = dv && dv.metadata && dv.metadata.objects && dv.metadata.objects[objectName] || {};
+    const out = {};
+    for (const p of props) {
+      const v = saved[p];
+      if (v && v.solid && v.solid.color) out[p] = v.solid.color;
+    }
+    return out;
+  }
+
+  // src/engine/datachange.ts
+  function same(a, b) {
+    if (a === b) return true;
+    return a instanceof Date && b instanceof Date && a.getTime() === b.getTime();
+  }
+  function detectChange(prev, next) {
+    if (!prev || prev.columns !== next.columns || prev.id !== next.id || prev.core.length !== next.core.length || prev.core.some((c, i) => c !== next.core[i])) return "all";
+    if (prev.rows === next.rows) return "none";
+    const a = prev.rows, b = next.rows;
+    if (a.length !== b.length) return "all";
+    const core = next.core, id = next.id;
+    let ids = false;
+    for (let i = 0; i < b.length; i++) {
+      const ra = a[i], rb = b[i];
+      if (ra === rb) continue;
+      for (let k = 0; k < core.length; k++) if (!same(ra[core[k]], rb[core[k]])) return "all";
+      if (id >= 0 && !same(ra[id], rb[id])) {
+        if (normLinkId(ra[id]) === null !== (normLinkId(rb[id]) === null)) return "all";
+        ids = true;
+      }
+    }
+    return ids ? "ids" : "none";
+  }
+
+  // src/engine/theme.ts
+  var THEME_COLORS = {
+    light: {
+      table: "#5C6B7A",
+      view: "#0E8A7E",
+      procedure: "#6E56CF",
+      unknown: "#A19F9D",
+      focusColor: "#D9480F",
+      readEdge: "#8A8886",
+      depEdge: "#A19F9D",
+      callEdge: "#E07A10",
+      modifyEdge: "#6E56CF"
+    },
+    dark: {
+      table: "#94A6BA",
+      view: "#2DB5A5",
+      procedure: "#A592F2",
+      unknown: "#9C9A98",
+      focusColor: "#F2763A",
+      // У світлій темі залежність світліша (менш помітна) за читання, у темній — темніша.
+      readEdge: "#ADABA9",
+      depEdge: "#908E8C",
+      callEdge: "#F09A35",
+      modifyEdge: "#A592F2"
+    }
+  };
+  function themeOf(value) {
+    return value === "dark" ? "dark" : "light";
+  }
+
+  // src/settings.ts
+  var Card = FormattingSettingsComponents_exports.SimpleCard;
+  var Model2 = FormattingSettingsComponents_exports.Model;
+  var VIEW_ITEMS = [
+    { value: "list", displayName: "Представлення й процедури" },
+    { value: "gone", displayName: "Видалені об'єкти" }
+  ];
+  var TAB_ITEMS = [
+    { value: "V", displayName: "Представлення" },
+    { value: "P", displayName: "Процедури" }
+  ];
+  var SORT_ITEMS = [
+    { value: "gone", displayName: "За кількістю видалених" },
+    { value: "dependents", displayName: "За кількістю залежних" },
+    { value: "name", displayName: "За назвою" }
+  ];
+  var THEME_ITEMS = [
+    { value: "light", displayName: "Світла" },
+    { value: "dark", displayName: "Темна" }
+  ];
+  var AuditCard = class extends Card {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "view", new FormattingSettingsComponents_exports.ItemDropdown({ name: "view", displayName: "Вигляд", items: VIEW_ITEMS, value: VIEW_ITEMS[0] }));
+      __publicField(this, "tab", new FormattingSettingsComponents_exports.ItemDropdown({ name: "tab", displayName: "Список", items: TAB_ITEMS, value: TAB_ITEMS[0] }));
+      __publicField(this, "sort", new FormattingSettingsComponents_exports.ItemDropdown({ name: "sort", displayName: "Порядок у списку", items: SORT_ITEMS, value: SORT_ITEMS[0] }));
+      __publicField(this, "indirect", new FormattingSettingsComponents_exports.ToggleSwitch({ name: "indirect", displayName: "І через інші представлення", value: false }));
+      __publicField(this, "reverseCalls", new FormattingSettingsComponents_exports.ToggleSwitch({ name: "reverseCalls", displayName: "Розвернути напрямок викликів", value: false }));
+      __publicField(this, "name", "audit");
+      __publicField(this, "displayName", "Аудит");
+      __publicField(this, "slices", [this.view, this.tab, this.sort, this.indirect, this.reverseCalls]);
+    }
+  };
+  var ColorsCard = class extends Card {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "theme", new FormattingSettingsComponents_exports.ItemDropdown({ name: "theme", displayName: "Тема", items: THEME_ITEMS, value: THEME_ITEMS[0] }));
+      __publicField(this, "table", new FormattingSettingsComponents_exports.ColorPicker({ name: "table", displayName: "Таблиці", value: { value: THEME_COLORS.light.table } }));
+      __publicField(this, "view", new FormattingSettingsComponents_exports.ColorPicker({ name: "view", displayName: "Представлення", value: { value: THEME_COLORS.light.view } }));
+      __publicField(this, "procedure", new FormattingSettingsComponents_exports.ColorPicker({ name: "procedure", displayName: "Процедури", value: { value: THEME_COLORS.light.procedure } }));
+      __publicField(this, "name", "colors");
+      __publicField(this, "displayName", "Кольори");
+      __publicField(this, "slices", [this.theme, this.table, this.view, this.procedure]);
+    }
+  };
+  var AuditSettingsModel = class extends Model2 {
+    constructor() {
+      super(...arguments);
+      __publicField(this, "audit", new AuditCard());
+      __publicField(this, "colors", new ColorsCard());
+      __publicField(this, "cards", [this.audit, this.colors]);
+    }
+  };
+
+  // src/view.ts
+  var MODE_TEXT = { list: "Представлення й процедури", gone: "Видалені об'єкти" };
+  var VERB = { dep: "побудовано на", read: "читає", write: "змінює", call: "викликає", calledBy: "викликала" };
+  var TYPE_ONE = { T: "таблиця", V: "представлення", P: "процедура", U: "тип невідомий" };
+  var LETTER_TEXT = { S: "читає", I: "вставляє", U: "оновлює", D: "видаляє рядки", TR: "очищає" };
+  var PAGE = 100;
+  var LINES = 4;
+  var NARROW = 640;
+  var views = (n) => `${fmtInt(n)} ${plural(n, "представлення", "представлення", "представлень")}`;
+  var procs = (n) => `${fmtInt(n)} ${plural(n, "процедура", "процедури", "процедур")}`;
+  function el(tag, cls = "", ...children) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    children.forEach((c) => {
+      if (c !== null) e.append(c);
+    });
+    return e;
+  }
+  function button(cls, text, onClick, title = "") {
+    const b = el("button", cls, text);
+    b.type = "button";
+    if (title) b.title = title;
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      onClick();
+    });
+    return b;
+  }
+  var AuditView = class {
+    constructor(host, settings, cb) {
+      this.cb = cb;
+      __publicField(this, "root", el("div", "da-root"));
+      __publicField(this, "bar", el("div", "da-bar"));
+      __publicField(this, "body", el("div", "da-body"));
+      __publicField(this, "model", null);
+      __publicField(this, "message", null);
+      __publicField(this, "s");
+      __publicField(this, "sel", null);
+      __publicField(this, "query", "");
+      __publicField(this, "schema", "");
+      __publicField(this, "goneSort", "refs");
+      __publicField(this, "limit", PAGE);
+      __publicField(this, "open", /* @__PURE__ */ new Set());
+      __publicField(this, "width", 900);
+      /** Пояснення до діючого фільтра (підказка позначки вибору) і чи це застереження. */
+      __publicField(this, "note", "");
+      __publicField(this, "warn", false);
+      /** Застереження про дані, які видно під таблицею. */
+      __publicField(this, "dataNotes", []);
+      this.s = settings;
+      this.root.append(this.bar, this.body);
+      host.appendChild(this.root);
+    }
+    setData(model, message) {
+      this.model = model;
+      this.message = message;
+    }
+    setSettings(s) {
+      this.s = s;
+    }
+    setSelection(sel) {
+      this.sel = sel;
+    }
+    setNote(text, warn) {
+      this.note = text;
+      this.warn = warn;
+    }
+    setDataNotes(notes) {
+      this.dataNotes = notes;
+    }
+    resize(w, h) {
+      this.width = w;
+      this.root.style.width = w + "px";
+      this.root.style.height = h + "px";
+    }
+    render() {
+      const m = this.model;
+      this.root.classList.toggle("da-dark", this.s.dark);
+      this.root.classList.toggle("da-narrow", this.width < NARROW);
+      ["T", "V", "P", "U"].forEach((t) => this.root.style.setProperty("--da-" + t.toLowerCase(), this.s.colors[t]));
+      this.bar.replaceChildren();
+      const top = this.body.scrollTop;
+      const left = this.body.querySelector(".da-left");
+      const leftTop = left ? left.scrollTop : 0;
+      const active = document.activeElement;
+      const focusId = active && this.body.contains(active) ? active.dataset.id : void 0;
+      this.body.replaceChildren();
+      this.body.className = "da-body";
+      const none = this.message || (!m ? "Немає даних." : !m.deletedTotal ? "Видалених об'єктів у даних немає." : !m.gone.length && !m.calledByGone.length ? "Жодне діюче представлення чи процедура не посилається на видалені об'єкти." : null);
+      if (none || !m) {
+        this.bar.append(el("span", "da-spacer"), this.themeButton());
+        this.body.append(el("div", "da-msg", none || ""));
+        return;
+      }
+      this.renderBar(m);
+      if (this.s.mode === "gone") this.renderGone(m);
+      else this.renderList(m);
+      this.body.scrollTop = top;
+      const left2 = this.body.querySelector(".da-left");
+      if (left2) left2.scrollTop = leftTop;
+      if (focusId !== void 0) {
+        const row = Array.from(this.body.querySelectorAll(".da-tr")).find((r) => r.dataset.id === focusId);
+        if (row) row.focus({ preventScroll: true });
+      }
+    }
+    // ---------- панель ----------
+    change(patch) {
+      this.s = { ...this.s, ...patch };
+      this.limit = PAGE;
+      this.cb.onChange(patch);
+      this.body.scrollTop = 0;
+      this.render();
+    }
+    themeButton() {
+      const t = this.s.dark ? "Світла тема" : "Темна тема";
+      const b = button("da-btn", this.s.dark ? "☀" : "☾", () => this.change({ dark: !this.s.dark }), t);
+      b.setAttribute("aria-label", t);
+      return b;
+    }
+    seg(items) {
+      const box = el("div", "da-seg");
+      items.forEach(([text, on, go]) => {
+        const b = button(on ? "on" : "", text, () => {
+          if (!on) go();
+        });
+        b.setAttribute("aria-pressed", String(on));
+        box.append(b);
+      });
+      return box;
+    }
+    renderBar(m) {
+      const s = this.s;
+      this.bar.append(this.seg(["list", "gone"].map((v) => [MODE_TEXT[v], v === s.mode, () => this.change({ mode: v })])));
+      if (s.mode === "list") {
+        this.bar.append(this.seg([
+          [`Представлення ${fmtInt(this.holders(m, "V").length)}`, s.tab === "V", () => this.change({ tab: "V" })],
+          [`Процедури ${fmtInt(this.holders(m, "P").length)}`, s.tab === "P", () => this.change({ tab: "P" })]
+        ]));
+      }
+      this.bar.append(this.schemaSelect(m), this.search());
+      if (s.mode === "list") {
+        const n = (s.tab === "V" ? m.indirectViews : m.indirectProcs).length;
+        if (n) {
+          const cb = el("input");
+          cb.type = "checkbox";
+          cb.checked = s.indirect;
+          cb.addEventListener("change", () => this.change({ indirect: cb.checked }));
+          const lab = el("label", "da-check", cb, `і через інші представлення (+${fmtInt(n)})`);
+          lab.title = "Об'єкти, які самі на видалене не посилаються, але читають представлення з цього списку";
+          this.bar.append(lab);
+        }
+      }
+      if (this.sel) {
+        const x = button("da-x", "✕", () => {
+          this.sel = null;
+          this.cb.onSelect(null, []);
+          this.render();
+        }, "Зняти вибір");
+        x.setAttribute("aria-label", "Зняти вибір");
+        const chip = el("span", "da-chip", el("span", "", this.sel.id), x);
+        chip.title = this.note || this.sel.id;
+        if (this.warn) chip.classList.add("warn");
+        this.bar.append(chip);
+      }
+      this.bar.append(el("span", "da-spacer"), this.themeButton());
+    }
+    schemaSelect(m) {
+      const counts = /* @__PURE__ */ new Map();
+      const list = this.s.mode === "gone" ? m.gone : this.holders(m, this.s.tab, true);
+      list.forEach((o) => counts.set(o.schema, (counts.get(o.schema) || 0) + 1));
+      if (this.schema && !counts.has(this.schema)) counts.set(this.schema, 0);
+      const sel = el("select", "da-select");
+      sel.setAttribute("aria-label", "Схема");
+      const opt = (value, text) => {
+        const o = el("option", "", text);
+        o.value = value;
+        o.selected = value === this.schema;
+        sel.append(o);
+      };
+      opt("", "Усі схеми");
+      Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach(([n, k]) => opt(n, `${n || "(без схеми)"} (${fmtInt(k)})`));
+      sel.addEventListener("change", () => {
+        this.schema = sel.value;
+        this.limit = PAGE;
+        this.render();
+      });
+      return sel;
+    }
+    search() {
+      const i = el("input", "da-search");
+      i.type = "search";
+      i.placeholder = "Пошук за назвою";
+      i.setAttribute("aria-label", "Пошук за назвою");
+      i.value = this.query;
+      i.addEventListener("input", () => {
+        this.query = i.value;
+        this.limit = PAGE;
+        this.body.replaceChildren();
+        if (this.s.mode === "gone") this.renderGone(this.model);
+        else this.renderList(this.model);
+      });
+      return i;
+    }
+    // ---------- спільні частини ----------
+    badge(t) {
+      const b = el("span", "da-badge da-t-" + t.toLowerCase(), t === "U" ? "?" : t);
+      b.title = TYPE_ONE[t];
+      return b;
+    }
+    objName(o) {
+      const e = el("span", "da-name", o.schema ? el("span", "da-schema", o.schema + ".") : null, el("b", "", o.name));
+      e.title = o.id;
+      return e;
+    }
+    match(q, ...names) {
+      return !q || names.some((n) => n.toLowerCase().includes(q));
+    }
+    /** Діючі об'єкти вкладки: прямі й, якщо ввімкнено, непрямі. all — без фільтра схеми. */
+    holders(m, tab, all = false) {
+      const list = tab === "V" ? m.views : m.procs;
+      const ind = this.s.indirect ? tab === "V" ? m.indirectViews : m.indirectProcs : [];
+      return [...list, ...ind].filter((h) => all || !this.schema || h.schema === this.schema);
+    }
+    letters(r) {
+      const t = writeLetters(r);
+      if (!t) return null;
+      const e = el("span", "da-ops", t);
+      e.title = t.split("·").map((x) => LETTER_TEXT[x]).join(", ");
+      return e;
+    }
+    refLine(verb, r, type, id) {
+      const dot = id.lastIndexOf(".");
+      return el(
+        "div",
+        "da-line",
+        verb ? el("span", "da-verb", verb, r ? this.letters(r) : null) : null,
+        this.badge(type),
+        this.objName({ id, schema: dot > 0 ? id.slice(0, dot) : "", name: id.slice(dot + 1) })
+      );
+    }
+    more(key, total, shown) {
+      if (total <= shown) return null;
+      return button("da-link", `ще ${fmtInt(total - shown)}`, () => {
+        this.open.add(key);
+        this.render();
+      });
+    }
+    pager(total) {
+      if (total <= this.limit) return null;
+      return button(
+        "da-btn da-pager",
+        `Показати ще ${fmtInt(Math.min(PAGE, total - this.limit))} з ${fmtInt(total - this.limit)}`,
+        () => {
+          this.limit += PAGE;
+          this.render();
+        }
+      );
+    }
+    toggle(sel, refs) {
+      const same2 = this.sel && this.sel.kind === sel.kind && this.sel.id === sel.id;
+      this.sel = same2 ? null : sel;
+      this.cb.onSelect(this.sel, same2 ? [] : refs);
+      this.render();
+    }
+    clickable(e, go) {
+      e.tabIndex = 0;
+      e.addEventListener("click", go);
+      e.addEventListener("keydown", (ev) => {
+        if (ev.target === e && (ev.key === "Enter" || ev.key === " ")) {
+          ev.preventDefault();
+          go();
+        }
+      });
+    }
+    head(cls, label, key, cur, go) {
+      if (key === null) return el("div", "da-th " + cls, label);
+      const on = key === cur;
+      return el("div", "da-th " + cls, button(on ? "on" : "", label + (on ? key === "name" ? " ▲" : " ▼" : ""), () => {
+        if (!on) go(key);
+      }));
+    }
+    // ---------- А: список ----------
+    renderList(m) {
+      const q = this.query.trim().toLowerCase();
+      const tab = this.s.tab;
+      const gone = new Map(m.gone.map((d) => [d.id, d]));
+      const list = sortHolders(this.holders(m, tab).filter((h) => this.match(q, h.id, ...h.refs.map((r) => r.gone), ...h.via)), this.s.sort);
+      const tbl = el("div", "da-table da-list");
+      const sort = (k) => this.change({ sort: k });
+      tbl.append(el(
+        "div",
+        "da-tr da-head",
+        this.head("", tab === "V" ? "Представлення" : "Процедура", "name", this.s.sort, sort),
+        this.head("num", "Видалених", "gone", this.s.sort, sort),
+        this.head("", tab === "V" ? "Побудовано на видаленому" : "Зв'язок з видаленим", null, this.s.sort, sort),
+        this.head("num dep", "Залежних", "dependents", this.s.sort, sort)
+      ));
+      list.slice(0, this.limit).forEach((h) => {
+        const cell2 = el("div", "da-lines");
+        const refs = h.refs.filter((r) => r.kind !== "calledBy");
+        const cut = this.open.has(h.id) ? Infinity : LINES;
+        refs.slice(0, cut).forEach((r) => cell2.append(this.refLine(r.kind === "dep" ? "" : VERB[r.kind], r, gone.get(r.gone).type, r.gone)));
+        h.via.slice(0, cut).forEach((v) => cell2.append(this.refLine("через", null, "V", v)));
+        const n = refs.length + h.via.length;
+        const mb = this.more(h.id, n, Math.min(n, cut));
+        if (mb) cell2.append(mb);
+        const on = this.sel && this.sel.kind === "holder" && this.sel.id === h.id;
+        const tr = el(
+          "div",
+          "da-tr" + (on ? " sel" : "") + (h.via.length ? " via" : ""),
+          el("div", "da-obj", this.badge(h.type), this.objName(h)),
+          el("div", "num", h.gone ? fmtInt(h.gone) : "–"),
+          cell2,
+          el("div", "num dep", fmtInt(h.dependents))
+        );
+        tr.dataset.id = h.id;
+        if (refs.length) this.clickable(tr, () => this.toggle({ kind: "holder", id: h.id }, refs));
+        tbl.append(tr);
+      });
+      this.body.append(tbl);
+      if (!list.length) this.body.append(el("div", "da-msg", q || this.schema ? "Нічого не знайдено." : tab === "V" ? "Представлень, що залежать від видалених об'єктів, немає." : "Процедур, пов'язаних з видаленими об'єктами, немає."));
+      const p = this.pager(list.length);
+      if (p) this.body.append(p);
+      if (tab === "P") this.renderCalledBy(m, q);
+      this.renderNotes(m);
+    }
+    /** Процедури, яких лише викликала видалена процедура: виправляти в них нічого, тому окремо й згорнуто. */
+    renderCalledBy(m, q) {
+      const list = m.calledByGone.filter((h) => (!this.schema || h.schema === this.schema) && this.match(q, h.id, ...h.refs.map((r) => r.gone)));
+      if (!list.length) return;
+      const key = "calledBy", open = this.open.has(key);
+      const n = list.length;
+      const box = el(
+        "div",
+        "da-extra",
+        `Ще ${procs(n)}: ${n === 1 ? "її" : "їх"} викликала видалена процедура, у самому коді посилань немає. `,
+        button("da-link", open ? "сховати" : "показати", () => {
+          if (open) this.open.delete(key);
+          else this.open.add(key);
+          this.render();
+        })
+      );
+      if (open) list.slice(0, PAGE).forEach((h) => box.append(el(
+        "div",
+        "da-line",
+        this.badge("P"),
+        this.objName(h),
+        el("span", "da-muted", " ← " + h.refs.map((r) => r.gone).join(", "))
+      )));
+      this.body.append(box);
+    }
+    renderNotes(m) {
+      if (m.unknown) this.body.append(el(
+        "div",
+        "da-extra",
+        `Не враховано зв'язків: ${fmtInt(m.unknown)}. Тип об'єктів невідомий: перевірте LineageType.`
+      ));
+      this.dataNotes.forEach((t) => this.body.append(el("div", "da-extra warn", t)));
+    }
+    // ---------- Б: від видаленого об'єкта ----------
+    renderGone(m) {
+      const q = this.query.trim().toLowerCase();
+      const list = sortGone(m.gone.filter((d) => (!this.schema || d.schema === this.schema) && this.match(q, d.id, ...d.refs.map((r) => r.holder))), this.goneSort);
+      this.body.classList.add("da-split");
+      const max = Math.max(1, ...list.map((d) => d.refs.length));
+      const left = el("div", "da-left");
+      const sort = (k) => {
+        this.goneSort = k;
+        this.render();
+      };
+      left.append(el(
+        "div",
+        "da-tr da-head",
+        this.head("", "Видалений об'єкт", "name", this.goneSort, sort),
+        this.head("", "Посилань на нього", "refs", this.goneSort, sort)
+      ));
+      const cur = list.find((d) => this.sel && this.sel.kind === "gone" && this.sel.id === d.id) || list[0];
+      list.slice(0, this.limit).forEach((d) => {
+        const bar = el("span", "da-bar2");
+        const part = (n, t) => {
+          if (!n) return;
+          const s = el("span", "da-f-" + t);
+          s.style.width = 100 * n / max + "%";
+          bar.append(s);
+        };
+        part(d.views, "v");
+        part(d.procs, "p");
+        const tr = el(
+          "div",
+          "da-tr" + (d !== cur ? "" : this.sel ? " sel" : " cur"),
+          el("div", "da-obj", this.badge(d.type), this.objName(d)),
+          el("div", "da-cnt", el("b", "", fmtInt(d.refs.length)), bar)
+        );
+        tr.dataset.id = d.id;
+        tr.title = `${d.id}: ${views(d.views)}, ${procs(d.procs)}`;
+        this.clickable(tr, () => this.toggle({ kind: "gone", id: d.id }, d.refs));
+        left.append(tr);
+      });
+      if (!list.length) left.append(el("div", "da-msg", "Нічого не знайдено."));
+      const p = this.pager(list.length);
+      if (p) left.append(p);
+      this.dataNotes.forEach((t) => left.append(el("div", "da-extra warn", t)));
+      this.body.append(left);
+      if (cur) this.body.append(this.goneDetail(cur));
+    }
+    goneDetail(d) {
+      const box = el("div", "da-right", el("h3", "", d.id), el("div", "da-muted", `Видалено: ${TYPE_ONE[d.type]}`));
+      const dep = d.refs.filter((r) => r.kind === "dep"), pr = d.refs.filter((r) => r.kind !== "dep");
+      const part = (title, refs, t) => {
+        if (!refs.length) return;
+        box.append(el("h4", "", title));
+        const key = d.id + t, cut = this.open.has(key) ? Infinity : 30;
+        refs.slice(0, cut).forEach((r) => box.append(this.refLine(t === "V" ? "" : VERB[r.kind], r, t, r.holder)));
+        const mb = this.more(key, refs.length, Math.min(refs.length, cut));
+        if (mb) box.append(mb);
+      };
+      part(`Представлення, побудовані на ньому: ${fmtInt(dep.length)}`, dep, "V");
+      part(`Процедури, які на нього посилаються: ${fmtInt(pr.length)}`, pr, "P");
+      return box;
+    }
+  };
+
+  // src/visual.ts
+  var TEXT = {
+    needFields: "Додайте поля Source, Target, LineageType і «ІД зв'язку» — як в основному візуалі DWH Lineage.",
+    needDeleted: "Додайте поля «Source видалено» і «Target видалено»: за ними візуал бачить, що видалено.",
+    onlySource: "Поле «Target видалено» не підключено: об'єкти, видалені лише там, не враховано.",
+    onlyTarget: "Поле «Source видалено» не підключено: об'єкти, видалені лише там, не враховано.",
+    partial: "Power BI передав не всі рядки, тож список може бути неповним. Відфільтруйте дані, щоб рядків стало менше."
+  };
+  function enumValue(v) {
+    return v && typeof v === "object" ? String(v.value) : String(v || "");
+  }
+  var item = (items, value) => items.find((i) => i.value === value) || items[0];
+  function decodeSelection(v) {
+    if (typeof v !== "string" || !v) return null;
+    try {
+      const s = JSON.parse(v);
+      return s && (s.kind === "holder" || s.kind === "gone") && typeof s.id === "string" ? { kind: s.kind, id: s.id } : null;
+    } catch {
+      return null;
+    }
+  }
+  var Visual = class {
+    constructor(options) {
+      __publicField(this, "host");
+      __publicField(this, "selectionManager");
+      __publicField(this, "settings", new AuditSettingsModel());
+      __publicField(this, "settingsService", new FormattingSettingsService_default());
+      __publicField(this, "view");
+      __publicField(this, "filter");
+      __publicField(this, "dataView", null);
+      __publicField(this, "snap", null);
+      __publicField(this, "rows", []);
+      __publicField(this, "linkTarget", null);
+      __publicField(this, "model", null);
+      __publicField(this, "modelKey", "");
+      /** Зростає з кожним новим розрахунком — щоб не перемальовувати, коли нічого не змінилося. */
+      __publicField(this, "modelVersion", 0);
+      __publicField(this, "theme", "light");
+      __publicField(this, "sel", null);
+      __publicField(this, "partial", false);
+      __publicField(this, "width", 800);
+      __publicField(this, "height", 500);
+      __publicField(this, "lastDrawKey", "");
+      /** Скільки тривав останній розрахунок, мс (для перевірки на великих даних). */
+      __publicField(this, "lastMs", 0);
+      this.host = options.host;
+      this.selectionManager = this.host.createSelectionManager();
+      this.filter = new CrossFilter(this.host);
+      this.view = new AuditView(options.element, this.viewSettings(), {
+        onChange: (patch) => this.change(patch),
+        onSelect: (sel) => this.select(sel)
+      });
+      options.element.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        this.selectionManager.showContextMenu({}, { x: e.clientX, y: e.clientY });
+      });
+    }
+    update(options) {
+      this.host.eventService.renderingStarted(options);
+      try {
+        const dv = options.dataViews && options.dataViews[0];
+        const more = !!(dv && dv.metadata && dv.metadata.segment);
+        if (more && this.host.fetchMoreData(true)) {
+          this.host.eventService.renderingFinished(options);
+          return;
+        }
+        this.partial = more;
+        this.settings = this.settingsService.populateFormattingSettingsModel(AuditSettingsModel, dv);
+        this.dataView = dv || null;
+        this.applyTheme(dv);
+        const change = this.snap && !(options.type & UPDATE_DATA) ? "none" : this.detect(dv);
+        if (change !== "none") {
+          const r = readEdgeRows(dv);
+          this.rows = r.rows;
+          this.linkTarget = r.target;
+        }
+        this.rebuild(change === "all");
+        this.syncFilter(options.jsonFilters, dv);
+        if (change !== "none") this.refreshFilter();
+        this.width = options.viewport.width;
+        this.height = options.viewport.height;
+        this.draw();
+        this.host.eventService.renderingFinished(options);
+      } catch (e) {
+        this.host.eventService.renderingFailed(options, String(e));
+        throw e;
+      }
+    }
+    getFormattingModel() {
+      return this.settingsService.buildFormattingModel(this.settings);
+    }
+    // ---------- дані ----------
+    detect(dv) {
+      const next = rowsSnapshot(dv);
+      const change = detectChange(this.snap, next);
+      this.snap = next;
+      return change;
+    }
+    rebuild(rowsChanged) {
+      const reverse = this.settings.audit.reverseCalls.value;
+      const key = String(reverse);
+      if (!rowsChanged && this.model && key === this.modelKey) return false;
+      const t0 = Date.now();
+      this.model = analyzeAudit(this.rows, reverse);
+      this.modelKey = key;
+      this.modelVersion++;
+      this.lastMs = Date.now() - t0;
+      if (!rowsChanged) this.refreshFilter();
+      return true;
+    }
+    message() {
+      const dv = this.dataView || void 0;
+      if (!["source", "target", "lineageType", "linkId"].every((r) => hasRole(dv, r))) return TEXT.needFields;
+      if (!hasRole(dv, "sourceDeleted") && !hasRole(dv, "targetDeleted")) return TEXT.needDeleted;
+      return null;
+    }
+    dataNotes() {
+      const dv = this.dataView || void 0;
+      const out = [];
+      if (!hasRole(dv, "targetDeleted")) out.push(TEXT.onlySource);
+      if (!hasRole(dv, "sourceDeleted")) out.push(TEXT.onlyTarget);
+      if (this.partial) out.push(TEXT.partial);
+      return out;
+    }
+    // ---------- тема й налаштування ----------
+    applyTheme(dv) {
+      const c = this.settings.colors;
+      this.theme = themeOf(c.theme.value && c.theme.value.value);
+      const explicit = savedColors(dv, "colors", ["table", "view", "procedure"]);
+      const def = THEME_COLORS[this.theme];
+      c.table.value = { value: explicit.table || def.table };
+      c.view.value = { value: explicit.view || def.view };
+      c.procedure.value = { value: explicit.procedure || def.procedure };
+    }
+    viewSettings() {
+      const a = this.settings.audit, c = this.settings.colors;
+      const sort = enumValue(a.sort.value);
+      return {
+        dark: this.theme === "dark",
+        colors: { T: c.table.value.value, V: c.view.value.value, P: c.procedure.value.value, U: THEME_COLORS[this.theme].unknown },
+        mode: enumValue(a.view.value) === "gone" ? "gone" : "list",
+        tab: enumValue(a.tab.value) === "P" ? "P" : "V",
+        indirect: a.indirect.value,
+        sort: sort === "dependents" || sort === "name" ? sort : "gone"
+      };
+    }
+    /** Зміна на самому візуалі: одразу показуємо й зберігаємо в тому самому налаштуванні панелі форматування. */
+    change(patch) {
+      const a = this.settings.audit;
+      const props = {};
+      if (patch.mode) {
+        a.view.value = item(VIEW_ITEMS, patch.mode);
+        props.view = patch.mode;
+      }
+      if (patch.tab) {
+        a.tab.value = item(TAB_ITEMS, patch.tab);
+        props.tab = patch.tab;
+      }
+      if (patch.sort) {
+        a.sort.value = item(SORT_ITEMS, patch.sort);
+        props.sort = patch.sort;
+      }
+      if (patch.indirect !== void 0) {
+        a.indirect.value = patch.indirect;
+        props.indirect = patch.indirect;
+      }
+      const merge = [];
+      if (Object.keys(props).length) merge.push({ objectName: "audit", selector: null, properties: props });
+      if (patch.dark !== void 0) {
+        const theme = patch.dark ? "dark" : "light";
+        this.settings.colors.theme.value = item(THEME_ITEMS, theme);
+        this.applyTheme(this.dataView || void 0);
+        merge.push({ objectName: "colors", selector: null, properties: { theme } });
+      }
+      this.draw();
+      this.host.persistProperties({ merge });
+    }
+    draw() {
+      const vs = this.viewSettings();
+      const message = this.message();
+      const notes = message ? [] : this.dataNotes();
+      const key = JSON.stringify([vs, message, notes, this.width, this.height, this.sel, this.modelVersion]);
+      if (key === this.lastDrawKey) return;
+      this.lastDrawKey = key;
+      this.view.setData(message ? null : this.model, message);
+      this.view.setDataNotes(notes);
+      this.view.setSettings(vs);
+      this.view.setSelection(this.sel);
+      this.view.resize(this.width, this.height);
+      this.view.render();
+    }
+    // ---------- вибір і фільтр ----------
+    /** Зв'язки вибраного об'єкта з видаленими (або вибраного видаленого — з діючими). */
+    refsOf(s) {
+      const m = this.model;
+      if (!m || !s) return [];
+      if (s.kind === "gone") {
+        const d = m.gone.find((x) => x.id === s.id);
+        return d ? d.refs : [];
+      }
+      const h = m.views.find((x) => x.id === s.id) || m.procs.find((x) => x.id === s.id);
+      return h ? h.refs.filter((r) => r.kind !== "calledBy") : [];
+    }
+    select(sel) {
+      this.sel = sel;
+      this.applyFilter();
+      this.host.persistProperties({ merge: [{ objectName: "state", selector: null, properties: { selection: sel ? JSON.stringify(sel) : "" } }] });
+      this.draw();
+    }
+    applyFilter() {
+      const refs = this.refsOf(this.sel);
+      if (!refs.length) {
+        this.sel = null;
+        this.filter.apply(null, null);
+        this.view.setNote("", false);
+        return;
+      }
+      if (!this.host.hostCapabilities.allowInteractions) return;
+      const picked = /* @__PURE__ */ new Set();
+      refs.forEach((r) => r.rows.forEach((i) => picked.add(this.rows[i])));
+      const plan = planLinks(this.rows, (r) => picked.has(r));
+      this.filter.apply(this.linkTarget, plan.values);
+      this.view.setNote(plan.shared ? `${fmtInt(plan.shared)} ІД трапляються й поза вибраними зв'язками (наприклад, ${plan.examples.join(", ")}): інші візуали покажуть і ці рядки.` : `Фільтр для інших візуалів: ${fmtInt(plan.rows)} ${plural(plan.rows, "зв'язок", "зв'язки", "зв'язків")}.`, plan.shared > 0);
+    }
+    /** Об'єкт, чиї зв'язки збігаються з діючим фільтром; спершу перевіряємо збережений вибір. */
+    matchFilter(saved) {
+      const m = this.model;
+      if (!m) return null;
+      const fits = (s) => {
+        const refs = this.refsOf(s);
+        const ids = new Set(refs.flatMap((r) => r.rows.map((i) => this.rows[i].linkId)));
+        return ids.size > 0 && idsKey(Array.from(ids)) === this.filter.key;
+      };
+      if (fits(saved)) return saved;
+      const all = [...m.views, ...m.procs].map((h) => ({ kind: "holder", id: h.id })).concat(m.gone.map((d) => ({ kind: "gone", id: d.id })));
+      return all.find(fits) || null;
+    }
+    refreshFilter() {
+      if (this.sel && this.filter.active) this.applyFilter();
+    }
+    syncFilter(filters, dv) {
+      const r = this.filter.sync(filters);
+      if (r === "restored") {
+        const o = dv && dv.metadata && dv.metadata.objects;
+        const saved = decodeSelection(o && o.state && o.state.selection);
+        this.sel = this.matchFilter(saved) || saved;
+        this.applyFilter();
+      } else if (r === "removed") {
+        this.sel = null;
+        this.view.setNote("", false);
+      }
+    }
+  };
+
+  // test/engine/fake-host.ts
+  var UpdateType = {
+    Data: 2,
+    Resize: 4,
+    ViewMode: 8,
+    Style: 16,
+    ResizeEnd: 32,
+    All: 62
+  };
+  var SEGMENT_ROWS = 3e4;
+  var ROLE_FIELDS = [
+    // роль, поле, назва колонки в моделі, чи це міра (Sum/Max)
+    ["source", "source", "Source", false],
+    ["target", "target", "Target", false],
+    ["lineageType", "type", "LineageType", false],
+    ["linkId", "linkId", "LinkId", false],
+    ["sourceDeleted", "srcDel", "SourceDeleted", false],
+    ["targetDeleted", "tgtDel", "TargetDeleted", false],
+    ["flagSelect", "s", "flagselect", true],
+    ["flagInsert", "i", "flaginsert", true],
+    ["flagUpdate", "u", "flagupdate", true],
+    ["flagDelete", "d", "flagdelete", true],
+    ["flagTruncate", "tr", "flagtruncate", true],
+    ["flagCall", "c", "flagcall", true],
+    ["sourceSizeMb", "srcMb", "SourceSizeMb", true],
+    ["targetSizeMb", "tgtMb", "TargetSizeMb", true],
+    ["lastModified", "modified", "LastModified", true]
+  ];
+  var ALL_ROLES = ROLE_FIELDS.map((r) => r[0]);
+  var DEFAULT_ROLES = [
+    "source",
+    "target",
+    "lineageType",
+    "linkId",
+    "flagSelect",
+    "flagInsert",
+    "flagUpdate",
+    "flagDelete",
+    "flagTruncate",
+    "flagCall"
+  ];
+  var clone = (v) => v === void 0 ? v : JSON.parse(JSON.stringify(v));
+  var FakeReport = class {
+    constructor(opt) {
+      __publicField(this, "rows");
+      __publicField(this, "roles");
+      __publicField(this, "table");
+      __publicField(this, "width");
+      __publicField(this, "height");
+      __publicField(this, "delayMs");
+      __publicField(this, "manual");
+      __publicField(this, "allowInteractions");
+      __publicField(this, "fetchLimitRows");
+      __publicField(this, "objects");
+      __publicField(this, "jsonFilters");
+      __publicField(this, "log", []);
+      /** Збережені закладки: назва → знімок. */
+      __publicField(this, "bookmarks", /* @__PURE__ */ new Map());
+      /** Чи відновлює закладка властивості візуалу (objects). НЕ ПЕРЕВІРЕНО в Power BI: закладка з «Дані»
+       *  точно відновлює фільтри; чи відновлює вона властивості, збережені persistProperties, не перевірено. */
+      __publicField(this, "bookmarksRestoreObjects", false);
+      __publicField(this, "element", null);
+      __publicField(this, "visual", null);
+      __publicField(this, "VisualClass", null);
+      /** Скільки рядків уже віддано візуалу (порції по SEGMENT_ROWS). */
+      __publicField(this, "loadedRows", 0);
+      __publicField(this, "pending", null);
+      __publicField(this, "pendingTimer", null);
+      __publicField(this, "callN", 0);
+      /** Помилка з останнього update() (візуал її прокидає далі, як у Power BI). */
+      __publicField(this, "lastError", null);
+      /** Слухачі для сторінки: викликаються після кожного update і кожного виклику хоста. */
+      __publicField(this, "onChange", null);
+      /** Об'єкт, який візуал отримує як options.host. */
+      __publicField(this, "host", {
+        createSelectionManager: () => ({
+          select: (ids, multi) => {
+            this.record("select", [ids, multi]);
+            return Promise.resolve([]);
+          },
+          clear: () => {
+            this.record("clear", []);
+            return Promise.resolve();
+          },
+          showContextMenu: (id, pos) => {
+            this.record("showContextMenu", [id, pos]);
+            return Promise.resolve();
+          },
+          registerOnSelectCallback: () => void 0,
+          hasSelection: () => false,
+          getSelectionIds: () => []
+        }),
+        createSelectionIdBuilder: () => {
+          const id = {};
+          const b = {
+            withTable: (_t, row) => {
+              id.row = row;
+              return b;
+            },
+            withCategory: () => b,
+            withMeasure: () => b,
+            createSelectionId: () => ({ ...id })
+          };
+          return b;
+        },
+        /**
+         * Зберегти властивості. Повертаються візуалу в наступному update() через dataView.metadata.objects.
+         * НЕ ПЕРЕВІРЕНО в Power BI: тип цього update (тут — Data) і чи приходить він, коли значення не змінилось.
+         */
+        persistProperties: (changes) => {
+          this.record("persistProperties", [changes]);
+          for (const m of changes && changes.merge || []) {
+            const o = this.objects[m.objectName] = this.objects[m.objectName] || {};
+            Object.assign(o, clone(m.properties));
+          }
+          for (const r of changes && changes.remove || []) {
+            const o = this.objects[r.objectName];
+            if (o) for (const k of Object.keys(r.properties || {})) delete o[k];
+          }
+          this.schedule(UpdateType.Data);
+        },
+        /**
+         * Фільтр для інших візуалів. Повертається в options.jsonFilters наступного update().
+         * null знімає фільтр. НЕ ПЕРЕВІРЕНО в Power BI: тип update після фільтра (тут — Data).
+         */
+        applyJsonFilter: (filter, objectName, property, action) => {
+          this.record("applyJsonFilter", [filter, objectName, property, action]);
+          this.jsonFilters = filter ? [clone(filter)] : [];
+          this.schedule(UpdateType.Data);
+        },
+        /**
+         * Довантажити наступну порцію (aggregateSegments = true): true — порцію буде віддано в наступному update.
+         * Межа fetchLimitRows імітує відмову хоста (у Power BI — межа пам'яті), тоді повертає false.
+         */
+        fetchMoreData: (aggregate) => {
+          const more = this.loadedRows < this.rows.length && this.loadedRows < this.fetchLimitRows;
+          this.record("fetchMoreData", [aggregate, more]);
+          if (!more) return false;
+          this.loadedRows = Math.min(this.rows.length, this.loadedRows + SEGMENT_ROWS, this.fetchLimitRows);
+          this.schedule(UpdateType.Data);
+          return true;
+        },
+        eventService: {
+          renderingStarted: () => this.record("renderingStarted", []),
+          renderingFinished: () => this.record("renderingFinished", []),
+          renderingFailed: (_o, reason) => this.record("renderingFailed", [reason])
+        },
+        hostCapabilities: {},
+        colorPalette: { isHighContrast: false, getColor: () => ({ value: "#000000" }) },
+        tooltipService: { enabled: () => false, show: () => void 0, hide: () => void 0, move: () => void 0 },
+        launchUrl: () => void 0
+      });
+      /**
+       * Кожен виклик хоста — окремий update зі станом звіту на момент виклику (а не один спільний update
+       * з останнім станом). НЕ ПЕРЕВІРЕНО в Power BI: чи об'єднує він кілька швидких persistProperties в один update.
+       * Лише для ручного режиму (flush).
+       */
+      __publicField(this, "echoEach", false);
+      __publicField(this, "echoQueue", []);
+      // ---------- дані ----------
+      /**
+       * Рядки dataView між update() без змін даних — той самий масив (як і очікується від Power BI).
+       * НЕ ПЕРЕВІРЕНО в Power BI: чи зберігається посилання на table.rows, коли дані не змінилися.
+       * freshRowsEachUpdate = true — щоразу новий масив з тими самими значеннями (перевірка повного порівняння).
+       */
+      __publicField(this, "freshRowsEachUpdate", false);
+      __publicField(this, "rowsCache", null);
+      Object.defineProperty(this.host.hostCapabilities, "allowInteractions", { get: () => this.allowInteractions });
+      this.rows = opt.rows;
+      this.roles = opt.roles || DEFAULT_ROLES.slice();
+      this.table = opt.table || "lineage";
+      this.width = opt.width || 1100;
+      this.height = opt.height || 700;
+      this.delayMs = opt.delayMs || 0;
+      this.manual = opt.manual !== false && !opt.delayMs;
+      this.allowInteractions = opt.allowInteractions !== false;
+      this.fetchLimitRows = opt.fetchLimitRows || Infinity;
+      this.objects = clone(opt.objects || {});
+      this.jsonFilters = clone(opt.jsonFilters || []);
+    }
+    // ---------- хост ----------
+    record(method, args) {
+      this.log.push({ n: ++this.callN, method, args: clone(args) });
+      if (this.onChange) this.onChange();
+    }
+    // ---------- керування «звітом» ----------
+    /** Створює візуал і робить перший update (тип All, як при відкритті звіту). */
+    open(VisualClass, element) {
+      this.VisualClass = VisualClass;
+      this.element = element || document.createElement("div");
+      if (!this.element.parentNode && typeof document !== "undefined") document.body.appendChild(this.element);
+      this.loadedRows = Math.min(this.rows.length, SEGMENT_ROWS);
+      this.visual = new VisualClass({ element: this.element, host: this.host });
+      this.update(UpdateType.All);
+      return this.visual;
+    }
+    /** «Відкрити звіт знову»: новий екземпляр візуалу зі збереженими властивостями й фільтром. */
+    reopen() {
+      this.cancelPending();
+      if (this.element) this.element.replaceChildren();
+      return this.open(this.VisualClass, this.element || void 0);
+    }
+    /** Будує options для update(). snap — стан звіту на момент виклику хоста (режим echoEach). */
+    options(type, snap) {
+      return {
+        type,
+        viewport: { width: this.width, height: this.height },
+        viewMode: 1,
+        editMode: 0,
+        dataViews: [this.dataView(snap ? snap.objects : void 0)],
+        jsonFilters: clone(snap ? snap.jsonFilters : this.jsonFilters)
+      };
+    }
+    /** Викликає update() візуалу. Помилку записує в lastError і не прокидає далі (Power BI теж її ловить). */
+    update(type = UpdateType.Data, snap) {
+      if (!this.visual) return;
+      this.record("update", [type]);
+      this.lastError = null;
+      try {
+        this.visual.update(this.options(type, snap));
+      } catch (e) {
+        this.lastError = e;
+      }
+      if (this.onChange) this.onChange();
+    }
+    /** Відповіді хоста, що чекають (після persistProperties, applyJsonFilter, fetchMoreData). */
+    get hasPending() {
+      return this.pending !== null || this.echoQueue.length > 0;
+    }
+    /** Доставити всі відповіді хоста, поки вони є (для тестів і ручного режиму). */
+    flush(maxRounds = 20) {
+      let n = 0;
+      while (this.hasPending && n++ < maxRounds) {
+        if (this.echoQueue.length) {
+          const e = this.echoQueue.shift();
+          this.update(e.type, e);
+          continue;
+        }
+        const type = this.pending;
+        this.cancelPending();
+        this.update(type);
+      }
+    }
+    schedule(type) {
+      if (this.echoEach && this.manual) {
+        this.echoQueue.push({ type, objects: clone(this.objects), jsonFilters: clone(this.jsonFilters) });
+        return;
+      }
+      this.pending = this.pending === null ? type : this.pending | type;
+      if (this.manual) return;
+      if (this.pendingTimer) clearTimeout(this.pendingTimer);
+      this.pendingTimer = setTimeout(() => {
+        this.pendingTimer = null;
+        const t = this.pending;
+        this.pending = null;
+        if (t !== null) this.update(t);
+      }, this.delayMs);
+    }
+    cancelPending() {
+      this.pending = null;
+      if (this.pendingTimer) clearTimeout(this.pendingTimer);
+      this.pendingTimer = null;
+    }
+    /** Нові дані (оновлення набору даних): починаємо з першої порції. */
+    setRows(rows) {
+      this.rows = rows;
+      this.loadedRows = Math.min(rows.length, SEGMENT_ROWS);
+      this.update(UpdateType.Data);
+    }
+    /** Змінити набір полів (прибрати чи додати поле в панелі полів). */
+    setRoles(roles) {
+      this.roles = roles;
+      this.update(UpdateType.Data);
+    }
+    resize(width2, height2) {
+      this.width = width2;
+      this.height = height2;
+      this.update(UpdateType.Resize);
+    }
+    /** Змінити властивість у панелі форматування (як користувач). */
+    format(objectName, props) {
+      const o = this.objects[objectName] = this.objects[objectName] || {};
+      for (const [k, v] of Object.entries(props)) {
+        if (v === void 0) delete o[k];
+        else o[k] = clone(v);
+      }
+      this.update(UpdateType.Style | UpdateType.Data);
+    }
+    /** Зняти фільтр ззовні (панель фільтрів, «Очистити фільтри»). */
+    clearFilterExternally() {
+      this.jsonFilters = [];
+      this.update(UpdateType.Data);
+    }
+    saveBookmark(name) {
+      this.bookmarks.set(name, { jsonFilters: clone(this.jsonFilters), objects: clone(this.objects) });
+    }
+    /** Перейти до закладки: відновлює фільтр (і властивості, якщо bookmarksRestoreObjects). */
+    applyBookmark(name) {
+      const b = this.bookmarks.get(name);
+      if (!b) return;
+      this.jsonFilters = clone(b.jsonFilters);
+      if (this.bookmarksRestoreObjects && b.objects) this.objects = clone(b.objects);
+      this.update(UpdateType.Data);
+    }
+    /** dataView у форматі таблиці (як у Power BI для table mapping), з порціями. */
+    dataView(objects) {
+      const present = ROLE_FIELDS.filter(([role]) => this.roles.includes(role));
+      const columns2 = present.map(([role, , name, measure], index) => ({
+        displayName: name,
+        queryName: measure ? `Sum(${this.table}.${name})` : `${this.table}.${name}`,
+        roles: { [role]: true },
+        index,
+        isMeasure: measure,
+        type: {},
+        expr: measure ? void 0 : { source: { entity: this.table }, ref: name }
+      }));
+      const c = this.rowsCache;
+      const rolesKey = present.map((p) => p[0]).join(",");
+      let rows;
+      if (!this.freshRowsEachUpdate && c && c.src === this.rows && c.roles === rolesKey && c.loaded === this.loadedRows) {
+        rows = c.rows;
+      } else {
+        rows = this.rows.slice(0, this.loadedRows).map((r) => present.map(([, field]) => {
+          const v = r[field];
+          return v === void 0 ? null : v;
+        }));
+        this.rowsCache = { src: this.rows, roles: rolesKey, loaded: this.loadedRows, rows };
+      }
+      const metadata = { columns: columns2, objects: clone(objects || this.objects) };
+      if (this.loadedRows < this.rows.length) metadata.segment = {};
+      return { metadata, table: { columns: columns2, rows, identity: rows.map((_, i) => ({ key: "r" + i })) } };
+    }
+    // ---------- журнал ----------
+    calls(method) {
+      return this.log.filter((c) => c.method === method);
+    }
+    clearLog() {
+      this.log = [];
+    }
+    /** Останній фільтр, переданий візуалом (null — знято, undefined — не передавався). */
+    lastFilter() {
+      const c = this.calls("applyJsonFilter");
+      return c.length ? c[c.length - 1].args[0] : void 0;
+    }
+    /** Значення поточного фільтра (те, що бачать інші візуали). */
+    filterValues() {
+      const f = this.jsonFilters[0];
+      return f && Array.isArray(f.values) ? f.values : null;
+    }
+    /** Рядки, які пройшли б фільтр візуалу (для таблиці поруч на сторінці). */
+    filteredRows() {
+      const vals = this.filterValues();
+      if (!vals) return this.rows;
+      const set = new Set(vals.map((v) => typeof v + ":" + v));
+      return this.rows.filter((r) => r.linkId !== null && r.linkId !== void 0 && set.has(typeof r.linkId + ":" + r.linkId));
+    }
+  };
+
+  // test/engine/synthetic.ts
+  var SYNTHETIC_HUB = "dw.DimDate";
+  function syntheticRows(seed = 42) {
+    let s = seed >>> 0;
+    const rnd = () => {
+      s = s * 1103515245 + 12345 & 2147483647;
+      return s / 2147483647;
+    };
+    const pick = (a) => a[Math.floor(Math.pow(rnd(), 2.2) * a.length)];
+    const layers = [];
+    const sizes = [8e3, 6500, 6500, 5300, 5300, 4e3, 4e3];
+    sizes.forEach((n, i) => {
+      const L = { t: [], p: [], v: [] };
+      for (let k = 0; k < n; k++) {
+        const r = rnd();
+        if (i === 0 || r < 0.45) L.t.push(`l${i}.tbl_${k}`);
+        else if (r < 0.75) L.p.push(`l${i}.usp_${k}`);
+        else L.v.push(`l${i}.vw_${k}`);
+      }
+      layers.push(L);
+    });
+    const rows = [];
+    const add = (src, tgt, type, f) => {
+      const row = { source: src, target: tgt, type, linkId: rows.length + 1, s: 0, i: 0, u: 0, d: 0, tr: 0, c: 0 };
+      for (const k of f.split(" ").filter(Boolean)) row[k] = 1;
+      rows.push(row);
+    };
+    for (let i = 1; i < layers.length; i++) {
+      const L = layers[i], prev = layers[i - 1], prev2 = layers[Math.max(0, i - 2)];
+      const srcT = [...prev.t, ...prev2.t], srcV = [...prev.v, ...L.v.slice(0, 50)];
+      for (const p of L.p) {
+        const nIn = 3 + Math.floor(rnd() * 6);
+        for (let k = 0; k < nIn; k++) add(pick(srcT), p, "TP", "s");
+        if (srcV.length && rnd() < 0.3) add(pick(srcV), p, "VP", "s");
+        const tgt = L.t.length ? pick(L.t) : prev.t[0];
+        add(tgt, p, "TP", rnd() < 0.3 ? "i d" : rnd() < 0.5 ? "tr i" : "s i u");
+        if (rnd() < 0.1 && L.p.length > 1) add(p, pick(L.p), "PP", "c");
+        if (rnd() < 0.3) add(SYNTHETIC_HUB, p, "TP", "s");
+      }
+      for (const v of L.v) {
+        const nIn = 2 + Math.floor(rnd() * 3);
+        for (let k = 0; k < nIn; k++) add(pick(srcT), v, "TV", "s");
+        if (srcV.length && rnd() < 0.3) add(pick(srcV), v, "VV", "s");
+        if (rnd() < 0.3) add(SYNTHETIC_HUB, v, "TV", "s");
+      }
+    }
+    return rows;
+  }
+
+  // test/data.ts
+  var AREAS = [
+    {
+      key: "sales",
+      title: "Продажі",
+      stg: "stg_crm",
+      mart: "mart_sales",
+      entities: ["Customer", "Order", "OrderLine", "Invoice", "Payment", "Return", "Store", "Channel", "PriceList", "Discount", "Contract", "Lead"],
+      facts: ["FactSales", "FactReturns", "FactPayments", "FactOrders"],
+      dims: ["DimStore", "DimChannel", "DimPromo"]
+    },
+    {
+      key: "fin",
+      title: "Фінанси",
+      stg: "stg_erp",
+      mart: "mart_fin",
+      entities: ["GLEntry", "Account", "CostCenter", "Budget", "Forecast", "Journal", "Vendor", "APInvoice", "ARInvoice", "FXRate", "Tax", "Ledger"],
+      facts: ["FactGL", "FactBudget", "FactAP", "FactAR"],
+      dims: ["DimAccount", "DimCostCenter", "DimVendor"]
+    },
+    {
+      key: "hr",
+      title: "Персонал",
+      stg: "stg_hr",
+      mart: "mart_hr",
+      entities: ["Employee", "Position", "Department", "Payroll", "Absence", "Timesheet", "Hiring", "Training", "Grade", "Bonus"],
+      facts: ["FactPayroll", "FactAbsence", "FactHeadcount"],
+      dims: ["DimPosition", "DimDepartment", "DimGrade"]
+    },
+    {
+      key: "inv",
+      title: "Склад",
+      stg: "stg_erp",
+      mart: "mart_ops",
+      entities: ["Item", "Warehouse", "Stock", "Movement", "Batch", "Bin", "Inventory", "Transfer", "Writeoff", "Supplier"],
+      facts: ["FactStock", "FactMovement", "FactWriteoff"],
+      dims: ["DimWarehouse", "DimBatch"]
+    },
+    {
+      key: "mkt",
+      title: "Маркетинг",
+      stg: "stg_web",
+      mart: "mart_sales",
+      entities: ["Campaign", "Click", "Session", "Visit", "Banner", "Coupon", "Segment", "Survey", "Email", "Ad"],
+      facts: ["FactCampaign", "FactWebVisits", "FactCoupons"],
+      dims: ["DimCampaign", "DimSegment"]
+    },
+    {
+      key: "pur",
+      title: "Закупівлі",
+      stg: "stg_erp",
+      mart: "mart_ops",
+      entities: ["PurchaseOrder", "POLine", "Receipt", "Requisition", "SupplierPrice", "Tender", "Delivery", "Claim"],
+      facts: ["FactPurchases", "FactDeliveries"],
+      dims: ["DimTender"]
+    }
+  ];
+  var SHARED_DIMS = ["DimDate", "DimCustomer", "DimProduct", "DimEmployee", "DimCurrency", "DimOrganization"];
+  function realisticRows(seed = 7) {
+    let s = seed >>> 0;
+    const rnd = () => {
+      s = s * 1103515245 + 12345 & 2147483647;
+      return s / 2147483647;
+    };
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const some = (a, n) => {
+      const c = a.slice(), out = [];
+      while (out.length < n && c.length) out.push(c.splice(Math.floor(rnd() * c.length), 1)[0]);
+      return out;
+    };
+    const rows = [];
+    const add = (source, target, lineageType, ops) => {
+      rows.push({ source, target, lineageType, ops, rowIndex: rows.length, linkId: rows.length + 1 });
+    };
+    const read = (t, p) => add(t, p, "TP", OP.S);
+    const write = (t, p, ops = OP.I) => add(t, p, "TP", ops);
+    const call = (a, b) => add(a, b, "PP", OP.C);
+    const sharedProcs = [];
+    for (const d of SHARED_DIMS) {
+      const p = `etl.usp_Load_${d}`;
+      sharedProcs.push(p);
+      write(`dw.${d}`, p, OP.TR | OP.I);
+      read(`ods.${d.replace("Dim", "")}_src`, p);
+      add(`stg_erp.${d.replace("Dim", "")}`, `etl.usp_Ods_${d.replace("Dim", "")}`, "TP", OP.S);
+      write(`ods.${d.replace("Dim", "")}_src`, `etl.usp_Ods_${d.replace("Dim", "")}`);
+      call(`etl.usp_Master_Shared`, p);
+      call(p, "util.usp_Log");
+    }
+    const areaFacts = {};
+    for (const A of AREAS) {
+      const procs2 = [];
+      const ods = [];
+      for (const e of A.entities) {
+        const p = `etl.usp_Ods_${A.key}_${e}`;
+        procs2.push(p);
+        const o = `ods.${A.key}_${e}`;
+        ods.push(o);
+        for (let k = 0; k < 1 + Math.floor(rnd() * 3); k++) read(`${A.stg}.${e}${k ? "_" + k : ""}`, p);
+        write(o, p, rnd() < 0.4 ? OP.TR | OP.I : OP.I | OP.U);
+        if (rnd() < 0.25) add(o, `ods.v_${A.key}_${e}`, "TV", 0);
+      }
+      const dims = A.dims.map((d) => `dw.${d}`);
+      for (const d of dims) {
+        const p = `etl.usp_Load_${d.slice(3)}`;
+        procs2.push(p);
+        for (const o of some(ods, 2)) read(o, p);
+        write(d, p, OP.I | OP.U);
+      }
+      const facts = A.facts.map((f) => `dw.${f}`);
+      areaFacts[A.key] = facts;
+      for (const f of facts) {
+        const p = `etl.usp_Load_${f.slice(3)}`;
+        procs2.push(p);
+        for (const o of some(ods, 2 + Math.floor(rnd() * 3))) read(o, p);
+        for (const d of some(dims, 1 + Math.floor(rnd() * dims.length))) read(d, p);
+        for (const d of some(SHARED_DIMS, 2 + Math.floor(rnd() * 3))) read(`dw.${d}`, p);
+        read("dw.DimDate", p);
+        write(f, p, rnd() < 0.5 ? OP.D | OP.I : OP.I | OP.U);
+      }
+      const martObjs = [];
+      for (let k = 0; k < 6 + Math.floor(rnd() * 5); k++) {
+        const t = `${A.mart}.${A.key}_Agg${String(k + 1).padStart(2, "0")}`;
+        const p = `etl.usp_Mart_${A.key}_Agg${String(k + 1).padStart(2, "0")}`;
+        procs2.push(p);
+        for (const f of some(facts, 1 + Math.floor(rnd() * 2))) read(f, p);
+        for (const d of some([...dims, ...SHARED_DIMS.map((x) => `dw.${x}`)], 2)) read(d, p);
+        write(t, p, OP.TR | OP.I);
+        martObjs.push(t);
+        const v = `${A.mart}.v_${A.key}_Agg${String(k + 1).padStart(2, "0")}`;
+        add(t, v, "TV", 0);
+        add("dw.DimDate", v, "TV", 0);
+        martObjs.push(v);
+      }
+      for (let k = 0; k < 5 + Math.floor(rnd() * 6); k++) {
+        const v = `rpt.v_${A.key}_Report${String(k + 1).padStart(2, "0")}`;
+        for (const m of some(martObjs.filter((x) => x.includes(".v_")), 1 + Math.floor(rnd() * 3))) add(m, v, "VV", 0);
+        if (rnd() < 0.3) add(pick(facts), v, "TV", 0);
+      }
+      for (const p of procs2) {
+        call(`etl.usp_Master_${A.key}`, p);
+        call(p, "util.usp_Log");
+        if (rnd() < 0.3) call(p, "util.usp_Audit");
+      }
+      call("etl.usp_Master_All", `etl.usp_Master_${A.key}`);
+    }
+    call("etl.usp_Master_All", "etl.usp_Master_Shared");
+    const cross = [["sales", "fin", 3], ["pur", "fin", 2], ["sales", "mkt", 2], ["pur", "inv", 2], ["inv", "fin", 1], ["hr", "fin", 1]];
+    for (const [from, to, n] of cross) {
+      for (let k = 0; k < n; k++) {
+        const p = `etl.usp_Load_${areaFacts[to][k % areaFacts[to].length].slice(3)}`;
+        read(pick(areaFacts[from]), p);
+      }
+    }
+    for (let k = 0; k < 12; k++) {
+      const p = `arch.usp_Old_${k}`;
+      const del = k < 6;
+      rows.push({ source: `arch.Old_${k}`, target: p, lineageType: "TP", ops: OP.S, rowIndex: rows.length, linkId: rows.length + 1, sourceDeleted: del, targetDeleted: del });
+      rows.push({ source: `arch.Old_${k}_hist`, target: p, lineageType: "TP", ops: OP.I, rowIndex: rows.length, linkId: rows.length + 1, sourceDeleted: del, targetDeleted: del });
+    }
+    return rows;
+  }
+  function toFakeRows(rows) {
+    return rows.map((r, i) => {
+      const ops = r.ops || 0;
+      return {
+        source: r.source,
+        target: r.target,
+        type: r.lineageType,
+        linkId: r.linkId ?? i + 1,
+        s: ops & OP.S ? 1 : 0,
+        i: ops & OP.I ? 1 : 0,
+        u: ops & OP.U ? 1 : 0,
+        d: ops & OP.D ? 1 : 0,
+        tr: ops & OP.TR ? 1 : 0,
+        c: ops & OP.C ? 1 : 0,
+        srcDel: r.sourceDeleted ? 1 : 0,
+        tgtDel: r.targetDeleted ? 1 : 0
+      };
+    });
+  }
+  function manySchemasRows(seed = 11) {
+    let s = seed >>> 0;
+    const rnd = () => {
+      s = s * 1103515245 + 12345 & 2147483647;
+      return s / 2147483647;
+    };
+    const names = [
+      "dwh",
+      "core",
+      "sales",
+      "finance",
+      "crm",
+      "erp",
+      "logistics",
+      "hr",
+      "marketing",
+      "risk",
+      "treasury",
+      "billing",
+      "pricing",
+      "stock",
+      "procurement",
+      "loyalty",
+      "web",
+      "mobile",
+      "support",
+      "contracts",
+      "partners",
+      "claims",
+      "audit",
+      "planning",
+      "budget",
+      "reporting",
+      "mart_sales",
+      "mart_fin",
+      "mart_ops",
+      "mart_hr",
+      "stage",
+      "landing",
+      "ref",
+      "geo",
+      "calendar",
+      "etl",
+      "util",
+      "archive",
+      "ml",
+      "scoring",
+      "kpi",
+      "exports",
+      "fraud",
+      "tax",
+      "assets"
+    ];
+    const T = [], P = [], V = [];
+    names.forEach((sch, i) => {
+      const size = Math.round(12 + 900 / Math.pow(i + 1, 0.85));
+      const nt = Math.round(size * (0.35 + 0.25 * rnd())), np = Math.round(size * (0.2 + 0.15 * rnd()));
+      T.push(Array.from({ length: nt }, (_, k) => `${sch}.${sch}_table_${k + 1}`));
+      P.push(Array.from({ length: np }, (_, k) => `${sch}.usp_${sch}_${k + 1}`));
+      V.push(Array.from({ length: Math.max(1, size - nt - np) }, (_, k) => `${sch}.v_${sch}_${k + 1}`));
+    });
+    const hub = (a) => a[Math.floor(Math.pow(rnd(), 2.6) * a.length)];
+    const other = (i) => rnd() < 0.55 ? i : Math.floor(Math.pow(rnd(), 1.4) * names.length);
+    const rows = [];
+    const add = (source, target, lineageType, ops) => {
+      rows.push({ source, target, lineageType, ops, rowIndex: rows.length, linkId: rows.length + 1 });
+    };
+    names.forEach((_, i) => {
+      for (const p of P[i]) {
+        const n = 2 + Math.floor(rnd() * 6);
+        for (let k = 0; k < n; k++) add(hub(T[other(i)]), p, "TP", OP.S);
+        if (rnd() < 0.3) add(hub(V[other(i)]), p, "VP", OP.S);
+        add(T[i][Math.floor(rnd() * T[i].length)], p, "TP", rnd() < 0.5 ? OP.I | OP.U : OP.TR | OP.I);
+        if (rnd() < 0.15) add(p, hub(P[other(i)]), "PP", OP.C);
+      }
+      for (const v of V[i]) {
+        const n = 1 + Math.floor(rnd() * 4);
+        for (let k = 0; k < n; k++) add(hub(T[other(i)]), v, "TV", 0);
+      }
+    });
+    return rows;
+  }
+
+  // test/audit-data.ts
+  function mark(rows, deleted2) {
+    return rows.map((r, i) => ({ ...r, rowIndex: i, linkId: i + 1, sourceDeleted: deleted2.has(r.source), targetDeleted: deleted2.has(r.target) }));
+  }
+  function auditRows() {
+    const rows = realisticRows();
+    const deleted2 = new Set(rows.filter((r) => r.sourceDeleted).flatMap((r) => [r.source, r.target]));
+    const gone = (id) => {
+      deleted2.add(id);
+      return id;
+    };
+    const add = (source, target, lineageType, ops = 0) => {
+      rows.push({ source, target, lineageType, ops, rowIndex: 0, linkId: 0 });
+    };
+    const f22 = gone("dw.FactSales_2022"), cust = gone("stg_crm.Customer_old"), rate = gone("ods.FXRate_manual"), acc = gone("dw.DimAccount_v1"), legacy = gone("dw.v_FactSales_Legacy"), plan = gone("mart_fin.v_fin_Plan"), tmp = gone("stg_erp.GLEntry_tmp"), dept = gone("stg_hr.Department_bak"), log = gone("util.usp_LogOld"), fix = gone("etl.usp_Fix_Duplicates"), master = gone("etl.usp_Master_Night"), seg = gone("ods.mkt_Segment_v1");
+    ["etl.usp_Load_FactReturns", "etl.usp_Mart_sales_Agg01", "etl.usp_Mart_sales_Agg02", "etl.usp_Load_FactCampaign"].forEach((p) => add(f22, p, "TP", OP.S));
+    add(f22, "etl.usp_Load_FactSales", "TP", OP.D | OP.I);
+    ["rpt.v_sales_Report01", "rpt.v_sales_Report02", "mart_sales.v_sales_Agg01"].forEach((v) => add(f22, v, "TV"));
+    add(f22, legacy, "TV");
+    ["rpt.v_sales_Report02", "rpt.v_mkt_Report01"].forEach((v) => add(legacy, v, "VV"));
+    add(legacy, "etl.usp_Load_FactCampaign", "VP", OP.S);
+    add(cust, "etl.usp_Ods_sales_Customer", "TP", OP.S);
+    add(cust, "etl.usp_Load_DimCustomer", "TP", OP.S);
+    ["etl.usp_Load_FactGL", "etl.usp_Load_FactAP", "etl.usp_Load_FactAR", "etl.usp_Load_FactBudget"].forEach((p) => add(rate, p, "TP", OP.S));
+    add(rate, "etl.usp_Ods_fin_FXRate", "TP", OP.TR | OP.I);
+    add(rate, "rpt.v_fin_Report01", "TV");
+    add(acc, "etl.usp_Load_FactGL", "TP", OP.S);
+    add(acc, "etl.usp_Load_DimAccount", "TP", OP.S | OP.I | OP.U);
+    add(acc, "mart_fin.v_fin_Agg02", "TV");
+    ["rpt.v_fin_Report01", "rpt.v_fin_Report03"].forEach((v) => add(plan, v, "VV"));
+    add(tmp, "etl.usp_Load_FactGL", "TP", OP.TR | OP.I);
+    add(tmp, "etl.usp_Ods_fin_GLEntry", "TP", OP.D | OP.I);
+    add(dept, "etl.usp_Ods_hr_Department", "TP", OP.S);
+    add(dept, "rpt.v_hr_Report01", "TV");
+    add(seg, "ods.v_mkt_Segments", "TV");
+    add("ods.v_mkt_Segments", "rpt.v_mkt_Report02", "VV");
+    ["etl.usp_Load_FactGL", "etl.usp_Load_FactStock", "etl.usp_Load_FactPayroll"].forEach((p) => add(p, log, "PP", OP.C));
+    ["etl.usp_Master_sales", "etl.usp_Load_FactMovement"].forEach((p) => add(p, fix, "PP", OP.C));
+    ["etl.usp_Master_hr", "etl.usp_Master_inv", "etl.usp_Load_FactGL"].forEach((p) => add(master, p, "PP", OP.C));
+    return mark(rows, deleted2);
+  }
+  function manyAuditRows(seed = 5) {
+    let s = seed >>> 0;
+    const rnd = () => {
+      s = s * 1103515245 + 12345 & 2147483647;
+      return s / 2147483647;
+    };
+    const rows = manySchemasRows();
+    const uses = /* @__PURE__ */ new Map();
+    rows.forEach((r) => {
+      [r.source, r.target].forEach((o) => uses.set(o, (uses.get(o) || 0) + 1));
+    });
+    const deleted2 = /* @__PURE__ */ new Set();
+    uses.forEach((n, id) => {
+      if (rnd() < (n > 60 ? 0 : n > 15 ? 0.012 : 0.016)) deleted2.add(id);
+    });
+    return mark(rows, deleted2);
+  }
+
+  // demo/demo.ts
+  var ROLES = [...DEFAULT_ROLES, "sourceDeleted", "targetDeleted"];
+  var $ = (id) => document.getElementById(id);
+  var int = (n) => n.toLocaleString("uk-UA");
+  var deleted = (id) => /_\d*37$/.test(id || "") ? 1 : 0;
+  var DATA = {
+    small: () => toFakeRows(auditRows()),
+    many: () => toFakeRows(manyAuditRows()),
+    big: () => syntheticRows().map((x) => ({ ...x, srcDel: deleted(x.source), tgtDel: deleted(x.target) }))
+  };
+  var report = null;
+  function cell(tag, text) {
+    const e = document.createElement(tag);
+    e.textContent = text;
+    return e;
+  }
+  function renderRows() {
+    if (!report) return;
+    const vals = report.filterValues();
+    const rows = vals ? report.filteredRows() : [];
+    $("size").textContent = `${int(report.rows.length)} зв'язків, розрахунок ${report.visual.lastMs} мс`;
+    $("filter").textContent = vals ? `Рядків, які показали б інші візуали звіту: ${int(rows.length)}${rows.length > 20 ? ", нижче перші 20" : ""}` : "Клік по рядку фільтрує інші візуали звіту, повторний знімає фільтр.";
+    const t = $("rows");
+    t.replaceChildren();
+    if (!vals) return;
+    const head = document.createElement("tr");
+    ["ІД", "Source", "Target", "LineageType"].forEach((x) => head.append(cell("th", x)));
+    t.append(head);
+    rows.slice(0, 20).forEach((r) => {
+      const tr = document.createElement("tr");
+      [r.linkId, r.source, r.target, r.type].forEach((v) => tr.append(cell("td", String(v ?? ""))));
+      t.append(tr);
+    });
+  }
+  var width = () => $("visual").clientWidth;
+  var height = () => width() < 640 ? 560 : 600;
+  function start(kind) {
+    const host = $("visual");
+    host.replaceChildren();
+    report = new FakeReport({ rows: DATA[kind](), roles: ROLES, width: width(), height: height(), delayMs: 30 });
+    report.onChange = () => {
+      renderRows();
+      host.classList.toggle("dark", !!host.querySelector(".da-dark"));
+    };
+    report.open(Visual, host);
+    renderRows();
+  }
+  var buttons = Array.from($("data").querySelectorAll("button"));
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    start(b.value);
+  }));
+  start("small");
+  var last = width();
+  var ro = new ResizeObserver(() => {
+    if (!report || width() === last) return;
+    last = width();
+    report.resize(last, height());
+  });
+  ro.observe($("visual"));
+})();
+
+</script></body></html>
