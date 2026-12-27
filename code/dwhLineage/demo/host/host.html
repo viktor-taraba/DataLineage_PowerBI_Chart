@@ -1,0 +1,52 @@
+<header class="bar">
+  <div class="title">DWH Lineage · імітація Power BI <span class="muted">— справжній код візуалу, вигадані дані, без мережі</span></div>
+</header>
+<section class="controls">
+  <fieldset><legend>Дані</legend>
+    <select id="data-kind" title="Демо — ілюстративні дані; великий — ~95 тис. зв'язків, генерується тут із фіксованим seed">
+      <option value="demo">Демо (ілюстративні дані)</option>
+      <option value="big">Великий синтетичний набір (~95 тис. зв'язків)</option>
+      <option value="limits">Межі: ланцюжок на 16 рівнів (фокус c.t0) і віяло s.F</option>
+    </select>
+    <button id="btn-ids" title="Додає 100 000 до кожного «ІД зв'язку» — як оновлення моделі з новими ІД">Змінити ІД у даних</button>
+    <button id="btn-remove" title="Прибирає з даних усі рядки об'єкта, збереженого як фокус">Прибрати об'єкт у фокусі</button>
+    <button id="btn-restore">Повернути об'єкт</button>
+  </fieldset>
+  <fieldset><legend>Звіт</legend>
+    <button id="btn-clear" title="Як «Очистити фільтри» або хрестик у панелі фільтрів">Зняти фільтр ззовні</button>
+    <button id="btn-save">Зберегти закладку</button>
+    <select id="bm-list"></select>
+    <button id="btn-goto">Перейти до закладки</button>
+    <label title="НЕ ПЕРЕВІРЕНО в Power BI: чи відновлює закладка властивості, збережені візуалом"><input type="checkbox" id="bm-objects"> закладка відновлює властивості</label>
+    <button id="btn-reopen" title="Новий екземпляр візуалу зі збереженими властивостями й фільтром">Відкрити звіт знову</button>
+  </fieldset>
+  <fieldset><legend>Вигляд і хост</legend>
+    <button id="btn-theme" title="Тема в панелі форматування (colors.theme)">Змінити тему</button>
+    <select id="size" title="Розмір візуалу">
+      <option value="900x620" selected>900 × 620</option>
+      <option value="1200x720">1200 × 720</option>
+      <option value="640x460">640 × 460</option>
+    </select>
+    <label title="Через скільки мс хост відповідає на persistProperties, applyJsonFilter, fetchMoreData">затримка хоста <input type="number" id="delay" value="0" min="0" step="50"> мс</label>
+    <label title="false — як на плитці дашборда: фільтр не передається"><input type="checkbox" id="allow" checked> allowInteractions</label>
+  </fieldset>
+</section>
+<section class="state">
+  Фокус у звіті: <b id="st-focus"></b> · фільтр: <b id="st-filter"></b> · вид фільтра: <b id="st-kind"></b>
+  <span id="st-pending" class="warn"></span> <span id="st-time" class="muted"></span> <span id="st-error" class="err"></span>
+</section>
+<main>
+  <div class="frame"><div id="visual"></div></div>
+  <aside class="table">
+    <div class="head">Таблиця моделі, яку фільтрує візуал · <span id="tbl-count"></span></div>
+    <div class="scroll"><table><thead><tr><th>ІД</th><th>Source</th><th>Target</th><th>Тип</th></tr></thead><tbody id="tbl-body"></tbody></table>
+    <div id="tbl-more" class="muted"></div></div>
+  </aside>
+</main>
+<section class="log">
+  <div class="head">Журнал викликів хоста (<span id="log-count"></span>) · нові вгорі
+    <label><input type="checkbox" id="log-quiet"> сховати rendering*</label> <button id="log-clear">Очистити</button></div>
+  <div id="log"></div>
+</section>
+<footer class="muted">Чого ця сторінка не гарантує: тип update після persistProperties / applyJsonFilter, поведінку закладок із властивостями візуалу,
+межу пам'яті для fetchMoreData і вигляд у самому Power BI — це треба перевірити у справжньому звіті (див. README, «Автотести»).</footer>

@@ -1,0 +1,52 @@
+{
+    "dataRoles": [],
+    "objects": {
+        "help": {
+            "properties": {
+                "theme": {
+                    "type": {
+                        "enumeration": [
+                            {
+                                "value": "light",
+                                "displayName": "Світла"
+                            },
+                            {
+                                "value": "dark",
+                                "displayName": "Темна"
+                            }
+                        ]
+                    }
+                },
+                "startSection": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "sidebarWidth": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "fontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "accent": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "supportsMultiVisualSelection": true,
+    "suppressDefaultTitle": true,
+    "privileges": [],
+    "supportsLandingPage": true,
+    "supportsEmptyDataView": true
+}

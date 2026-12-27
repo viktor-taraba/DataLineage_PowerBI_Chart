@@ -1,0 +1,29 @@
+{
+  "name": "dwh-lineage-help-visual",
+  "description": "Power BI custom visual: interactive guide for DWH Lineage",
+  "version": "1.0.0.0",
+  "license": "MIT",
+  "scripts": {
+    "pbiviz": "pbiviz",
+    "start": "pbiviz start",
+    "package": "python3 scripts/sync-engine.py && pbiviz package",
+    "lint": "npx eslint .",
+    "demo": "python3 demo/build-demo.py",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "sync": "python3 scripts/sync-engine.py"
+  },
+  "dependencies": {
+    "powerbi-visuals-api": "5.11.1",
+    "powerbi-visuals-utils-formattingmodel": "6.0.4"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.8.0",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.11.1",
+    "eslint-plugin-powerbi-visuals": "^1.0.0",
+    "less": "^4.9.1",
+    "typescript": "5.5.4",
+    "vitest": "^3.2.7"
+  }
+}

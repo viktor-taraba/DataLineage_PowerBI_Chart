@@ -1,0 +1,6 @@
+# Однакові кінці рядків на Windows, macOS і Linux — щоб у порівнянні версій були лише справжні зміни.
+/code/** text=auto eol=lf
+# Копії коду основного візуалу (npm run sync) і lock-файл: GitHub згортає їх у порівнянні.
+/code/dwhLineageHelp/src/engine/** linguist-generated=true
+/code/dwhLineageHelp/style/engine.less linguist-generated=true
+/code/dwhLineage/package-lock.json linguist-generated=true
