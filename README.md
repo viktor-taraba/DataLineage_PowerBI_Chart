@@ -495,6 +495,8 @@ unzip -p DWH-Lineage-1.35.0.0.pbiviz '*.pbiviz.json' | grep -oE 'fetch\(|XMLHttp
 
 ## Збірка з вихідного коду
 
+Код лежить у [`code/dwhLineage`](code/dwhLineage), код довідки — у [`code/dwhLineageHelp`](code/dwhLineageHelp). Команди нижче запускайте в папці візуалу.
+
 Потрібні Node.js 20.19+ і `powerbi-visuals-tools`:
 
 ```bash

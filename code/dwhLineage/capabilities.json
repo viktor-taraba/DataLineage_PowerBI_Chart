@@ -1,0 +1,514 @@
+{
+    "dataRoles": [
+        {
+            "displayName": "Source",
+            "name": "source",
+            "kind": "Grouping",
+            "description": "Об'єкт-джерело: таблиця, view або процедура"
+        },
+        {
+            "displayName": "Target",
+            "name": "target",
+            "kind": "Grouping",
+            "description": "Об'єкт, що залежить від джерела"
+        },
+        {
+            "displayName": "LineageType",
+            "name": "lineageType",
+            "kind": "Grouping",
+            "description": "Код зв'язку: VV, PP, VP, TV, TP, PT..."
+        },
+        {
+            "displayName": "ІД зв'язку",
+            "name": "linkId",
+            "kind": "Grouping",
+            "description": "Обов'язково: унікальний ІД рядка зв'язку. «Вибрати ланцюжок» передає іншим візуалам один фільтр за списком ІД — набагато швидше на великих ланцюжках, ніж вибір окремих рядків"
+        },
+        {
+            "displayName": "Source видалено",
+            "name": "sourceDeleted",
+            "kind": "Grouping",
+            "description": "Необов'язково: 1 — об'єкт Source видалено, 0 — діючий (або true / false)"
+        },
+        {
+            "displayName": "Target видалено",
+            "name": "targetDeleted",
+            "kind": "Grouping",
+            "description": "Необов'язково: 1 — об'єкт Target видалено, 0 — діючий (або true / false)"
+        },
+        {
+            "displayName": "flagselect",
+            "name": "flagSelect",
+            "kind": "Measure",
+            "description": "1 — об'єкт читається (SELECT)"
+        },
+        {
+            "displayName": "flaginsert",
+            "name": "flagInsert",
+            "kind": "Measure",
+            "description": "1 — INSERT у таблицю"
+        },
+        {
+            "displayName": "flagupdate",
+            "name": "flagUpdate",
+            "kind": "Measure",
+            "description": "1 — UPDATE"
+        },
+        {
+            "displayName": "flagdelete",
+            "name": "flagDelete",
+            "kind": "Measure",
+            "description": "1 — DELETE"
+        },
+        {
+            "displayName": "flagtruncate",
+            "name": "flagTruncate",
+            "kind": "Measure",
+            "description": "1 — TRUNCATE"
+        },
+        {
+            "displayName": "flagcall",
+            "name": "flagCall",
+            "kind": "Measure",
+            "description": "1 — процедура викликає процедуру"
+        },
+        {
+            "displayName": "Розмір Source, МБ",
+            "name": "sourceSizeMb",
+            "kind": "Measure",
+            "description": "Необов'язково: розмір об'єкта Source у мегабайтах (оберіть Max)"
+        },
+        {
+            "displayName": "Розмір Target, МБ",
+            "name": "targetSizeMb",
+            "kind": "Measure",
+            "description": "Необов'язково: розмір об'єкта Target у мегабайтах (оберіть Max)"
+        },
+        {
+            "displayName": "Дата зміни зв'язку",
+            "name": "lastModified",
+            "kind": "Measure",
+            "description": "Необов'язково: дата останньої зміни зв'язку (оберіть Latest / Максимум)"
+        }
+    ],
+    "dataViewMappings": [
+        {
+            "conditions": [
+                {
+                    "source": {
+                        "max": 1
+                    },
+                    "target": {
+                        "max": 1
+                    },
+                    "lineageType": {
+                        "max": 1
+                    },
+                    "linkId": {
+                        "max": 1
+                    },
+                    "sourceDeleted": {
+                        "max": 1
+                    },
+                    "targetDeleted": {
+                        "max": 1
+                    },
+                    "flagSelect": {
+                        "max": 1
+                    },
+                    "flagInsert": {
+                        "max": 1
+                    },
+                    "flagUpdate": {
+                        "max": 1
+                    },
+                    "flagDelete": {
+                        "max": 1
+                    },
+                    "flagTruncate": {
+                        "max": 1
+                    },
+                    "flagCall": {
+                        "max": 1
+                    },
+                    "lastModified": {
+                        "max": 1
+                    },
+                    "sourceSizeMb": {
+                        "max": 1
+                    },
+                    "targetSizeMb": {
+                        "max": 1
+                    }
+                }
+            ],
+            "table": {
+                "rows": {
+                    "select": [
+                        {
+                            "for": {
+                                "in": "source"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "target"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "lineageType"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "linkId"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "sourceDeleted"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "targetDeleted"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "flagSelect"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "flagInsert"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "flagUpdate"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "flagDelete"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "flagTruncate"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "flagCall"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "sourceSizeMb"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "targetSizeMb"
+                            }
+                        },
+                        {
+                            "for": {
+                                "in": "lastModified"
+                            }
+                        }
+                    ],
+                    "dataReductionAlgorithm": {
+                        "window": {
+                            "count": 30000
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "objects": {
+        "depth": {
+            "properties": {
+                "upstream": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "downstream": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "allLevels": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "maxPerColumn": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "focus": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "maxVisible": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "view": {
+                    "type": {
+                        "enumeration": [
+                            {
+                                "value": "graph",
+                                "displayName": "Граф"
+                            },
+                            {
+                                "value": "list",
+                                "displayName": "Список впливу"
+                            },
+                            {
+                                "value": "matrix",
+                                "displayName": "Матриця операцій"
+                            }
+                        ]
+                    }
+                },
+                "schemas": {
+                    "type": {
+                        "text": true
+                    }
+                },
+                "crossFilter": {
+                    "type": {
+                        "text": true
+                    }
+                }
+            }
+        },
+        "colors": {
+            "properties": {
+                "theme": {
+                    "type": {
+                        "enumeration": [
+                            {
+                                "value": "light",
+                                "displayName": "Світла"
+                            },
+                            {
+                                "value": "dark",
+                                "displayName": "Темна"
+                            }
+                        ]
+                    }
+                },
+                "table": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "view": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "procedure": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "unknown": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "focusColor": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "readEdge": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "depEdge": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "callEdge": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                },
+                "modifyEdge": {
+                    "type": {
+                        "fill": {
+                            "solid": {
+                                "color": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "layout": {
+            "properties": {
+                "nodeWidth": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "nodeHeight": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "columnGap": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "rowGap": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "fontSize": {
+                    "type": {
+                        "numeric": true
+                    }
+                },
+                "showSchema": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showLegend": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showSelectLineage": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "zoomSpeed": {
+                    "type": {
+                        "enumeration": [
+                            {
+                                "value": "slow",
+                                "displayName": "Повільно"
+                            },
+                            {
+                                "value": "normal",
+                                "displayName": "Звичайно"
+                            },
+                            {
+                                "value": "fast",
+                                "displayName": "Швидко"
+                            }
+                        ]
+                    }
+                },
+                "showSize": {
+                    "type": {
+                        "bool": true
+                    }
+                }
+            }
+        },
+        "operations": {
+            "properties": {
+                "showOpLabels": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "flipWrites": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "includeCalls": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "reverseCalls": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "modificationsOnly": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "modsWithSources": {
+                    "type": {
+                        "bool": true
+                    }
+                },
+                "showDeleted": {
+                    "type": {
+                        "bool": true
+                    }
+                }
+            }
+        },
+        "general": {
+            "properties": {
+                "filter": {
+                    "type": {
+                        "filter": true
+                    }
+                }
+            }
+        }
+    },
+    "supportsMultiVisualSelection": true,
+    "suppressDefaultTitle": false,
+    "privileges": []
+}

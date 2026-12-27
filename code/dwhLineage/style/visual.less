@@ -1,0 +1,866 @@
+// ---------- теми ----------
+// Усі кольори інтерфейсу — CSS-змінні. Світла тема — типова; .dl-dark на корені вмикає темну.
+// Кольори типів і ребер (панель «Кольори») задає код: у темній темі — свої типові, якщо користувач їх не змінював.
+.dwh-lineage {
+    --dl-bg: transparent;
+    --dl-surface: #FFFFFF;
+    --dl-surface-2: #FAF9F8;
+    --dl-text: #252423;
+    --dl-text-2: #605E5C;
+    --dl-muted: #8A8886;
+    --dl-disabled: #A19F9D;
+    --dl-border: #E1DFDD;
+    --dl-border-strong: #C8C6C4;
+    --dl-divider: #EDEBE9;
+    --dl-row-line: #F3F2F1;
+    --dl-hover: #F3F2F1;
+    --dl-hover-soft: #F8F7F6;
+    --dl-selected: #EDEBE9;
+    --dl-group-bg: #F3F2F1;
+    --dl-on-bg: #252423;
+    --dl-on-text: #FFFFFF;
+    --dl-focus-bg: #FCEDE6;
+    --dl-focus-text: #A33A0B;
+    --dl-accent: #D9480F;
+    --dl-warn-border: #F2C811;
+    --dl-warn-bg: #FFF9DB;
+    --dl-warn-text: #5C4A00;
+    --dl-warn-card-bg: #FFFDF2;
+    --dl-warn-info: #8A6100;
+    --dl-warn-dot: #C8730A;
+    --dl-del: #A4262C;
+    --dl-del-border: #E8A9AC;
+    --dl-del-bg: #FDF3F4;
+    --dl-del-btn: #A4262C;
+    --dl-shadow: rgba(0, 0, 0, 0.12);
+    --dl-shadow-soft: rgba(0, 0, 0, 0.06);
+    --dl-zoom-bg: rgba(255, 255, 255, 0.92);
+    --dl-shade: rgba(0, 0, 0, 0.04);
+    --dl-shade-2: rgba(0, 0, 0, 0.08);
+}
+.dwh-lineage.dl-dark {
+    color-scheme: dark; // нативні елементи (прокрутка, прапорці, поле пошуку) — теж темні
+    --dl-bg: #1B1A19;
+    --dl-surface: #262524;
+    --dl-surface-2: #2E2D2C;
+    --dl-text: #F3F2F1;
+    --dl-text-2: #C8C6C4;
+    --dl-muted: #A19F9D;
+    --dl-disabled: #7A7876;
+    --dl-border: #3B3A39;
+    --dl-border-strong: #5F5D5B;
+    --dl-divider: #3B3A39;
+    --dl-row-line: #302F2E;
+    --dl-hover: #3B3A39;
+    --dl-hover-soft: #2E2D2C;
+    --dl-selected: #484644;
+    --dl-group-bg: #2E2D2C;
+    --dl-on-bg: #F3F2F1;
+    --dl-on-text: #1B1A19;
+    --dl-focus-bg: #4A2B1D;
+    --dl-focus-text: #F7A47F;
+    --dl-accent: #F2763A;
+    --dl-warn-border: #B89A1F;
+    --dl-warn-bg: #3A3214;
+    --dl-warn-text: #F2DC7D;
+    --dl-warn-card-bg: #302A12;
+    --dl-warn-info: #E5BF5A;
+    --dl-warn-dot: #F0A040;
+    --dl-del: #F28B93;
+    --dl-del-border: #7A3439;
+    --dl-del-bg: #3A1E21;
+    --dl-del-btn: #C4314B;
+    --dl-shadow: rgba(0, 0, 0, 0.55);
+    --dl-shadow-soft: rgba(0, 0, 0, 0.4);
+    --dl-zoom-bg: rgba(38, 37, 36, 0.92);
+    --dl-shade: rgba(255, 255, 255, 0.06);
+    --dl-shade-2: rgba(255, 255, 255, 0.12);
+}
+
+.dwh-lineage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    font-size: 12px;
+    color: var(--dl-text);
+    background: var(--dl-bg);
+    user-select: none;
+
+    // Поля введення успадковують кольори теми (інакше браузер малює їх білими з чорним текстом).
+    input[type="search"], input[type="text"], input:not([type]) {
+        color: var(--dl-text);
+        background: var(--dl-surface);
+        &::placeholder { color: var(--dl-muted); }
+    }
+
+    .dl-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--dl-border);
+        flex: 0 0 auto;
+    }
+
+    .dl-btn {
+        font: inherit;
+        min-width: 26px;
+        height: 26px;
+        padding: 0 8px;
+        border: 1px solid var(--dl-border-strong);
+        border-radius: 4px;
+        background: var(--dl-surface);
+        color: var(--dl-text);
+        cursor: pointer;
+        &:hover:not(:disabled) { background: var(--dl-hover); }
+        &:disabled { color: var(--dl-disabled); cursor: default; }
+        &.dl-on, &.dl-on:hover:not(:disabled) { background: var(--dl-on-bg); color: var(--dl-on-text); border-color: var(--dl-on-bg); }
+    }
+
+    .dl-depth {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .dl-label { color: var(--dl-text-2); margin-right: 2px; }
+    .dl-depth-val { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+    .dl-stats { color: var(--dl-text-2); margin-left: auto; white-space: nowrap; }
+
+    .dl-search {
+        position: relative;
+        flex: 1 1 200px;
+        max-width: 380px;
+        min-width: 160px;
+        input {
+            font: inherit;
+            width: 100%;
+            height: 26px;
+            padding: 0 8px;
+            border: 1px solid var(--dl-border-strong);
+            border-radius: 4px;
+            box-sizing: border-box;
+            text-overflow: ellipsis;
+        }
+    }
+    .dl-search-list {
+        display: none;
+        position: absolute;
+        z-index: 10;
+        top: 30px;
+        left: 0;
+        min-width: 100%;
+        width: 480px;
+        max-width: 90vw;
+        max-height: 340px;
+        overflow-y: auto;
+        background: var(--dl-surface);
+        border: 1px solid var(--dl-border-strong);
+        border-radius: 4px;
+        box-shadow: 0 4px 12px var(--dl-shadow);
+    }
+    .dl-search-head {
+        padding: 6px 8px;
+        color: var(--dl-text-2);
+        font-size: 11px;
+        border-bottom: 1px solid var(--dl-divider);
+    }
+    .dl-search-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        cursor: pointer;
+        &:hover, &.dl-active { background: var(--dl-hover); }
+        &.dl-current .dl-search-name { font-weight: 600; }
+    }
+    .dl-search-deg { margin-left: auto; padding-left: 8px; color: var(--dl-muted); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dl-type-filter { display: flex; align-items: center; gap: 4px; }
+    .dl-chip {
+        font: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--dl-border-strong);
+        border-radius: 4px;
+        background: var(--dl-surface);
+        color: var(--dl-text);
+        cursor: pointer;
+    }
+    .dl-search-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .dl-type-badge {
+        flex: 0 0 auto;
+        width: 18px;
+        height: 18px;
+        line-height: 18px;
+        border-radius: 3px;
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .dl-canvas {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        cursor: grab;
+        &:active { cursor: grabbing; }
+        svg { display: block; touch-action: none; }
+    }
+    .dl-message {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: var(--dl-text-2);
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    .dl-node, .dl-pill, .dl-beyond { cursor: pointer; }
+    // Підсвітка: dl-hl на контейнері приглушує все, dl-lit повертає підсвічене. Без анімацій —
+    // на тисячах SVG-елементів вони перемальовують увесь граф на кожному кадрі.
+    .dl-hl .dl-node, .dl-hl .dl-edge { opacity: 0.15; }
+    .dl-hl .dl-elabel { opacity: 0.1; }
+    .dl-hl .dl-lit { opacity: 1; }
+    .dl-hl .dl-edge.dl-lit { stroke-width: 2.6; }
+    .dl-node.dl-unselected { opacity: 0.45; }
+    .dl-node.dl-selected .dl-node-border { stroke: var(--dl-text); stroke-width: 2.5; stroke-dasharray: 4 2; }
+    .dl-pill:hover rect, .dl-beyond:hover rect { fill: var(--dl-hover); }
+}
+
+.dwh-lineage {
+    .dl-elabel { cursor: default; }
+    .dl-legend {
+        position: absolute;
+        left: 8px;
+        bottom: 6px;
+        right: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        align-items: center;
+        font-size: 11px;
+        color: var(--dl-text-2);
+        pointer-events: none;
+    }
+    .dl-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dl-legend .dl-type-badge { width: 14px; height: 14px; line-height: 14px; font-size: 9px; }
+}
+
+.dwh-lineage .dl-notice {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 32px);
+    padding: 6px 12px;
+    border: 1px solid var(--dl-warn-border);
+    border-radius: 4px;
+    background: var(--dl-warn-bg);
+    color: var(--dl-warn-text);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+// ---------- підказка ----------
+.dwh-lineage {
+    .dl-edge { pointer-events: none; }
+    .dl-edge-hit { pointer-events: stroke; cursor: default; }
+    .dl-edge.dl-edge-hover { stroke-width: 3; }
+
+    .dl-tip {
+        display: none;
+        position: absolute;
+        z-index: 20;
+        min-width: 220px;
+        max-width: 360px;
+        padding: 10px 12px;
+        background: var(--dl-surface);
+        border: 1px solid var(--dl-border);
+        border-radius: 6px;
+        box-shadow: 0 6px 20px var(--dl-shadow), 0 1px 3px var(--dl-shadow-soft);
+        color: var(--dl-text);
+        font-size: 12px;
+        line-height: 1.35;
+        pointer-events: none;
+    }
+    .dl-tip-head { display: flex; align-items: center; gap: 8px; }
+    .dl-tip-titles { min-width: 0; flex: 1 1 auto; }
+    .dl-tip-name {
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+    .dl-tip-muted { color: var(--dl-text-2); font-size: 11px; }
+    .dl-tip-pill {
+        flex: 0 0 auto;
+        padding: 1px 7px;
+        border-radius: 9px;
+        background: var(--dl-focus-bg);
+        color: var(--dl-focus-text);
+        font-size: 10px;
+        font-weight: 600;
+    }
+    .dl-tip-sec {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--dl-divider);
+    }
+    .dl-tip-sectitle {
+        margin-bottom: 4px;
+        color: var(--dl-text-2);
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .dl-tip-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 20px;
+    }
+    .dl-tip-rowlabel { width: 58px; flex: 0 0 auto; color: var(--dl-text-2); font-size: 11px; }
+    .dl-tip-total {
+        min-width: 26px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+    .dl-tip-chips { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; }
+    .dl-tip-chip { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+    .dl-tip-extra { margin-left: auto; padding-left: 6px; white-space: nowrap; }
+    .dl-type-badge.dl-badge-sm { width: 15px; height: 15px; line-height: 15px; font-size: 9px; border-radius: 3px; }
+    .dl-type-badge.dl-badge-lg { width: 24px; height: 24px; line-height: 24px; font-size: 12px; border-radius: 4px; }
+    .dl-tip-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 20px;
+    }
+    .dl-tip-itemname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-strong { font-weight: 600; }
+    .dl-tip-ops, .dl-tip-kind {
+        flex: 0 0 auto;
+        margin-left: auto;
+        padding: 0 6px;
+        border: 1px solid;
+        border-radius: 8px;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 15px;
+        background: var(--dl-surface);
+    }
+    .dl-tip-kind { margin-left: 0; }
+    .dl-tip-opsText { color: var(--dl-text); }
+    .dl-tip-arrow { padding-left: 4px; color: var(--dl-muted); line-height: 1.1; }
+    .dl-tip-more { padding-left: 21px; }
+    .dl-tip-note {
+        margin-top: 8px;
+        padding: 4px 6px;
+        border-radius: 4px;
+        background: var(--dl-hover);
+        color: var(--dl-text-2);
+        font-size: 11px;
+    }
+    .dl-tip-foot {
+        margin-top: 8px;
+        color: var(--dl-muted);
+        font-size: 10px;
+    }
+    .dl-tip-simple { max-width: 260px; }
+}
+
+// ---------- перемикач виглядів і табличні вигляди ----------
+.dwh-lineage {
+    .dl-seg {
+        display: inline-flex;
+        border: 1px solid var(--dl-border-strong);
+        border-radius: 4px;
+        overflow: hidden;
+        flex: 0 0 auto;
+    }
+    .dl-seg-btn {
+        font: inherit;
+        height: 26px;
+        padding: 0 10px;
+        border: none;
+        border-left: 1px solid var(--dl-border-strong);
+        background: var(--dl-surface);
+        color: var(--dl-text-2);
+        cursor: pointer;
+        &:first-child { border-left: none; }
+        &:hover { background: var(--dl-hover); }
+        &.dl-on { background: var(--dl-on-bg); color: var(--dl-on-text); }
+    }
+
+    // Плашка в списку й матриці — окремий рядок, щоб не закривати фільтр, заголовки й дані.
+    .dl-tnotice {
+        display: none;
+        flex: none;
+        padding: 5px 10px;
+        border-bottom: 1px solid var(--dl-warn-border);
+        background: var(--dl-warn-bg);
+        color: var(--dl-warn-text);
+        font-size: 12px;
+        line-height: 1.35;
+    }
+    .dl-list, .dl-matrix {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        background: var(--dl-surface);
+        // Окремий шар: великі z-index повернутих назв колонок матриці діють лише всередині таблиці
+        // і не перекривають випадні списки панелі інструментів (пошук, схеми) та підказки.
+        isolation: isolate;
+    }
+    .dl-tbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px;
+        flex: 0 0 auto;
+        input {
+            font: inherit;
+            width: 260px;
+            height: 26px;
+            padding: 0 8px;
+            border: 1px solid var(--dl-border-strong);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+    }
+    .dl-tbar-info { color: var(--dl-text-2); font-size: 12px; }
+    .dl-tbar-info.dl-warn { color: var(--dl-warn-info); }
+
+    .dl-lrow {
+        display: grid;
+        grid-template-columns: var(--dl-cols, 64px minmax(0, 1.3fr) minmax(0, 1fr) 170px 76px);
+        align-items: center;
+        height: 28px;
+        box-sizing: border-box;
+        border-bottom: 1px solid var(--dl-row-line);
+        font-size: 12px;
+    }
+    .dl-lhead {
+        flex: 0 0 auto;
+        border-bottom: 1px solid var(--dl-border-strong);
+        color: var(--dl-text-2);
+        font-size: 11px;
+        font-weight: 600;
+        padding-right: 12px; // під смугу прокручування
+    }
+    .dl-lcell {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        padding: 0 8px;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+    .dl-sortable { cursor: pointer; user-select: none; }
+    .dl-sortable:hover { color: var(--dl-text); }
+    .dl-sortable::after { content: attr(data-dir); font-size: 9px; margin-left: 2px; }
+    .dl-sorted { color: var(--dl-text); }
+    .dl-lbody {
+        position: relative;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .dl-lspacer { width: 1px; }
+    .dl-lwin { position: absolute; top: 0; left: 0; right: 0; }
+    .dl-lwin .dl-lrow { position: absolute; left: 0; right: 0; cursor: pointer; }
+    .dl-lwin .dl-lrow:hover { background: var(--dl-hover-soft); }
+    .dl-lgroup {
+        display: flex;
+        padding: 0 8px;
+        background: var(--dl-group-bg);
+        color: var(--dl-text-2);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: default !important;
+    }
+    .dl-lfocus { background: var(--dl-focus-bg); }
+    .dl-lfocus .dl-ltext { font-weight: 600; }
+    .dl-lselected { box-shadow: inset 3px 0 0 var(--dl-text); background: var(--dl-selected) !important; }
+    .dl-ltext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .dl-lmuted { color: var(--dl-muted); }
+    /* Той самий об'єкт, що й у рядку вище: назва й рівень приглушені. */
+    .dl-lrepeat .dl-lobj .dl-ltext,
+    .dl-lrepeat .dl-lobj .dl-type-badge { opacity: 0.45; }
+    .dl-lrepeat > .dl-lcell:first-child { color: transparent; }
+    .dl-ldir { flex: 0 0 auto; color: var(--dl-text-2); font-weight: 600; width: 12px; text-align: center; }
+    .dl-llevel { flex: 0 0 auto; font-size: 11px; margin-left: auto; padding-left: 4px; font-variant-numeric: tabular-nums; }
+    .dl-ldeg { font-size: 11px; font-variant-numeric: tabular-nums; }
+    .dl-lkind { font-size: 11px; font-weight: 600; }
+    .dl-llink .dl-tip-ops { margin-left: 0; }
+
+    .dl-mscroll {
+        flex: 1 1 auto;
+        overflow: auto;
+        border-top: 1px solid var(--dl-divider);
+    }
+    .dl-mtable {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+    }
+    .dl-mtable th, .dl-mtable td {
+        border-right: 1px solid var(--dl-row-line);
+        border-bottom: 1px solid var(--dl-row-line);
+        background: var(--dl-surface);
+    }
+    .dl-mcorner {
+        position: sticky;
+        top: 0;
+        left: 0;
+        z-index: 2000;
+        min-width: 240px;
+        padding: 6px 8px;
+        vertical-align: bottom;
+        text-align: left;
+        color: var(--dl-muted);
+        font-size: 11px;
+        font-weight: 400;
+        border-bottom: 1px solid var(--dl-border-strong) !important;
+    }
+    .dl-mcol {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        width: 30px;
+        min-width: 30px;
+        max-width: 30px;
+        height: 132px;
+        padding: 0;
+        vertical-align: bottom;
+        cursor: pointer;
+        overflow: visible;
+        border-bottom: 1px solid var(--dl-border-strong) !important;
+    }
+    // Навскісний підпис колонки: читається зліва направо під кутом 45°, повна назва — у підказці.
+    .dl-mcol-label {
+        position: absolute;
+        left: 13px;
+        bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        width: max-content;
+        max-width: 170px;
+        transform-origin: 0 100%;
+        transform: rotate(-45deg);
+        white-space: nowrap;
+        font-size: 11px;
+        line-height: 16px;
+        pointer-events: auto;
+        .dl-type-badge { flex: 0 0 auto; }
+    }
+    .dl-mcol-name {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+    .dl-mcol-schema {
+        flex: 0 0 auto;
+        color: var(--dl-muted);
+        font-weight: 400;
+        font-size: 10px;
+    }
+    th.dl-mcol.dl-mhover .dl-mcol-name { color: var(--dl-accent); }
+    .dl-mpad {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        width: 130px;
+        min-width: 130px;
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--dl-border-strong) !important;
+    }
+    .dl-mrow {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        max-width: 320px;
+        padding: 0 8px;
+        height: 26px;
+        text-align: left;
+        font-weight: 400;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-right: 1px solid var(--dl-border-strong) !important;
+    }
+    .dl-mcell {
+        min-width: 30px;
+        padding: 0 4px;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    tr.dl-mhover td, tr.dl-mhover th, th.dl-mhover { background: var(--dl-hover); }
+    .dl-mcell:hover { background: var(--dl-selected) !important; }
+    .dl-mlegend {
+        flex: 0 0 auto;
+        padding: 4px 8px;
+        color: var(--dl-muted);
+        font-size: 11px;
+        border-top: 1px solid var(--dl-divider);
+    }
+}
+
+.dwh-lineage {
+    .dl-tip-compact { display: flex; flex-direction: column; gap: 3px; }
+    .dl-tip-compact.dl-tip-sec { margin-top: 6px; padding-top: 6px; }
+    .dl-tip-compact .dl-tip-kind { align-self: flex-start; margin-left: 21px; }
+}
+
+.dwh-lineage {
+    // Під час жесту (масштаб, переміщення): спрощений вигляд — без текстів, підписів,
+    // пунктирів, стрілок і наведення. Повний вигляд повертається після зупинки.
+    .dl-canvas > svg.dl-lod {
+        .dl-node text, .dl-elabels, .dl-beyond text { display: none; }
+    }
+    .dl-canvas > svg.dl-moving {
+        > g { pointer-events: none; }
+        text, .dl-elabels, .dl-beyond, .dl-pills, .dl-edge-hit { display: none; }
+        .dl-edge { stroke-dasharray: none !important; marker-end: none; }
+    }
+    .dl-zoom {
+        position: absolute;
+        right: 8px;
+        bottom: 26px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        background: var(--dl-zoom-bg);
+        border: 1px solid var(--dl-border);
+        border-radius: 4px;
+        z-index: 5;
+    }
+    .dl-zoom .dl-btn { min-width: 24px; height: 24px; padding: 0; border-color: transparent; background: transparent; }
+    .dl-zoom .dl-btn:hover { background: var(--dl-hover); }
+    .dl-zoom-val { min-width: 40px; text-align: center; font-size: 11px; color: var(--dl-text-2); font-variant-numeric: tabular-nums; }
+}
+
+.dwh-lineage {
+    .dl-message-card {
+        max-width: 460px;
+        margin: 0 24px;
+        padding: 16px 20px;
+        background: var(--dl-surface);
+        border: 1px solid var(--dl-border);
+        border-radius: 6px;
+        box-shadow: 0 2px 8px var(--dl-shadow-soft);
+        text-align: left;
+    }
+    .dl-message-card.dl-warn { border-color: var(--dl-warn-border); border-left-width: 4px; background: var(--dl-warn-card-bg); }
+    .dl-message-title { font-size: 14px; font-weight: 600; color: var(--dl-text); margin-bottom: 6px; }
+    .dl-message-body { font-size: 12px; line-height: 1.5; color: var(--dl-text-2); }
+    .dl-beyond.dl-collapse text { font-weight: 600; }
+}
+
+.dwh-lineage .dl-beyond.dl-limit rect { stroke: var(--dl-border-strong); fill: var(--dl-hover); }
+.dwh-lineage .dl-beyond.dl-limit text { fill: var(--dl-muted); }
+
+// ---------- фільтр схем і метадані ----------
+.dwh-lineage {
+    .dl-schema { position: relative; flex: 0 0 auto; }
+    .dl-schema > .dl-btn { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-schema-panel {
+        display: none;
+        position: absolute;
+        z-index: 12;
+        top: 30px;
+        left: 0;
+        width: 260px;
+        padding: 8px;
+        background: var(--dl-surface);
+        border: 1px solid var(--dl-border-strong);
+        border-radius: 4px;
+        box-shadow: 0 4px 12px var(--dl-shadow);
+        input[type="search"] {
+            font: inherit;
+            width: 100%;
+            height: 26px;
+            padding: 0 8px;
+            border: 1px solid var(--dl-border-strong);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+    }
+    .dl-schema-actions { display: flex; gap: 6px; margin: 6px 0; }
+    .dl-schema-actions .dl-btn { font-size: 11px; height: 24px; }
+    .dl-schema-list { max-height: 260px; overflow-y: auto; }
+    .dl-schema-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 2px;
+        cursor: pointer;
+        &:hover { background: var(--dl-hover); }
+        input { margin: 0; }
+    }
+    .dl-schema-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-schema-count { color: var(--dl-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+    .dl-node.dl-out { opacity: 0.3; }
+    .dl-hl .dl-node.dl-out.dl-lit { opacity: 1; }
+    .dl-legend-out {
+        display: inline-block;
+        width: 14px;
+        height: 12px;
+        border: 1px solid var(--dl-border-strong);
+        border-radius: 3px;
+        background: var(--dl-hover);
+        opacity: 0.6;
+    }
+    .dl-tip-date { margin-left: 6px; color: var(--dl-muted); font-size: 10px; white-space: nowrap; flex: 0 0 auto; }
+    .dl-lnum { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+}
+
+// ---------- видалені об'єкти й зв'язки (поле is deleted) ----------
+.dwh-lineage {
+    .dl-node.dl-deleted { opacity: 0.6; }
+    .dl-node.dl-deleted .dl-node-border { stroke-dasharray: 4 3; }
+    .dl-node.dl-deleted text:not(.dl-type-letter) { text-decoration: line-through; }
+    .dl-hl .dl-node.dl-deleted.dl-lit { opacity: 0.85; }
+    .dl-edge.dl-edge-deleted { stroke-opacity: 0.55; }
+    .dl-del-btn.dl-on { background: var(--dl-del-btn); border-color: var(--dl-del-btn); color: #FFFFFF; }
+    .dl-del-pill {
+        flex: 0 0 auto;
+        margin-left: 6px;
+        padding: 0 6px;
+        border: 1px solid var(--dl-del-border);
+        border-radius: 8px;
+        color: var(--dl-del);
+        background: var(--dl-del-bg);
+        font-size: 10px;
+        line-height: 15px;
+        text-decoration: none;
+    }
+    .dl-tip-pill.dl-tip-pill-del { color: var(--dl-del); background: var(--dl-del-bg); border-color: var(--dl-del-border); }
+    .dl-tip-deleted { margin-top: 4px; color: var(--dl-del); font-size: 11px; }
+    .dl-ldeleted .dl-lobj .dl-ltext { text-decoration: line-through; color: var(--dl-muted); }
+    .dl-llink-deleted .dl-lkind { text-decoration: line-through; }
+    .dl-mcell.dl-mdeleted { text-decoration: line-through; opacity: 0.6; }
+    .dl-search-deleted .dl-search-name { text-decoration: line-through; color: var(--dl-muted); }
+    .dl-legend-del {
+        display: inline-block;
+        width: 22px;
+        height: 12px;
+        border: 1.5px dashed var(--dl-muted);
+        border-radius: 3px;
+        opacity: 0.8;
+    }
+}
+
+// ---------- розширена підказка зв'язку ----------
+.dwh-lineage {
+    .dl-tip.dl-tip-w {
+        min-width: 300px;
+        max-width: ~"min(520px, calc(100% - 16px))";
+    }
+    .dl-etip-head { display: flex; align-items: center; gap: 8px; }
+    .dl-etip-when { margin-left: auto; color: var(--dl-muted); font-size: 11px; white-space: nowrap; }
+    .dl-etip-sentence { margin: 6px 0 8px; font-size: 12px; line-height: 1.4; overflow-wrap: break-word; }
+    .dl-etip-end {
+        padding: 6px 8px;
+        border: 1px solid var(--dl-divider);
+        border-radius: 5px;
+        background: var(--dl-surface-2);
+    }
+    .dl-etip-endtop { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .dl-etip-role { color: var(--dl-muted); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .dl-etip-level { margin-left: auto; color: var(--dl-text-2); font-size: 10px; }
+    .dl-etip-focus { color: var(--dl-focus-text); font-weight: 600; }
+    .dl-etip-name { display: flex; align-items: flex-start; gap: 6px; }
+    .dl-etip-name .dl-type-badge { flex: 0 0 auto; margin-top: 1px; }
+    // Повна назва: переноситься по крапках і підкресленнях, не обрізається.
+    .dl-etip-id { font-weight: 600; font-size: 12px; overflow-wrap: break-word; min-width: 0; }
+    .dl-etip-meta { margin: 2px 0 0 21px; color: var(--dl-text-2); font-size: 11px; display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; }
+    .dl-etip-meta .dl-del-pill { margin-left: 4px; }
+    .dl-etip-arrow { display: flex; flex-direction: column; align-items: center; height: 18px; justify-content: center; }
+    .dl-etip-line { width: 2px; height: 8px; border-radius: 1px; }
+    .dl-etip-arrowhead { font-size: 9px; line-height: 9px; }
+    .dl-etip-ops { display: flex; flex-wrap: wrap; gap: 4px; }
+    .dl-etip-op {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 7px;
+        border: 1px solid;
+        border-radius: 9px;
+        font-size: 11px;
+        background: var(--dl-surface);
+        b { font-weight: 700; }
+    }
+    .dl-tip-w .dl-tip-rowlabel { width: 78px; }
+    .dl-etip-pair { flex-wrap: wrap; align-items: flex-start; }
+    .dl-etip-pair .dl-type-badge { margin-top: 1px; }
+}
+
+// ---------- умовне форматування матриці ----------
+.dwh-lineage {
+    .dl-mtable td.dl-mcell.dl-mfill { background: var(--dl-cell-bg); }
+    .dl-mtable tr.dl-mhover td.dl-mcell.dl-mfill {
+        background: linear-gradient(var(--dl-shade), var(--dl-shade)), var(--dl-cell-bg);
+    }
+    .dl-mtable td.dl-mcell.dl-mfill:hover {
+        background: linear-gradient(var(--dl-shade-2), var(--dl-shade-2)), var(--dl-cell-bg) !important;
+    }
+    .dl-mcell.dl-mwrite { font-weight: 700; }
+}
+
+/* Бічні входи: позначка в списку й підказці. */
+.dwh-lineage .dl-side-pill,
+.dwh-lineage .dl-tip-pill.dl-tip-pill-side {
+    flex: 0 0 auto;
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid var(--dl-border-strong);
+    border-radius: 8px;
+    color: var(--dl-text-2);
+    background: var(--dl-hover);
+    font-size: 10px;
+    line-height: 15px;
+}
+
+/* «Тільки модифікації» і «+ джерела» переносяться разом. */
+.dwh-lineage .dl-mod-grp { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+
+/* Кнопка теми: лише іконка. */
+.dwh-lineage .dl-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    width: 26px;
+    svg { display: block; }
+}
+
+/* «Вибрати ланцюжок» передано вибором рядків, хоча поле «ІД зв'язку» підключено: пояснення в підказці кнопки. */
+.dl-btn.dl-warn {
+    position: relative;
+    &::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--dl-warn-dot);
+    }
+}

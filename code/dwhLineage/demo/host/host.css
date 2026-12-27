@@ -1,0 +1,28 @@
+:root{--bg:#fff;--fg:#252423;--muted:#605E5C;--line:#E1DFDD;--panel:#FAF9F8;--btn:#fff}
+html.page-dark{--bg:#161514;--fg:#F3F2F1;--muted:#A19F9D;--line:#3B3A39;--panel:#201F1E;--btn:#2B2A29}
+body{margin:0;padding:12px 16px;background:var(--bg);color:var(--fg);font:13px 'Segoe UI',helvetica,arial,sans-serif}
+.bar .title{font-size:16px;font-weight:600;margin-bottom:8px}
+.muted{color:var(--muted);font-weight:400}
+.warn{color:#C25E00}.err{color:#D13438}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel)}
+legend{color:var(--muted);padding:0 4px}
+button,select,input[type=number]{font:inherit;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+button:disabled{opacity:.45}
+input[type=number]{width:64px}
+.state{margin:4px 0 8px}
+main{display:flex;gap:12px;align-items:flex-start}
+.frame{border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+aside.table{flex:1;min-width:280px;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;max-height:622px}
+.head{padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:2px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel)}
+.log{margin-top:12px;border:1px solid var(--line);border-radius:6px}
+#log{max-height:260px;overflow:auto;font:12px Consolas,monospace;padding:4px 8px}
+.log-row{display:flex;gap:10px;padding:1px 0}
+.log-t{color:var(--muted);min-width:64px}
+.log-applyJsonFilter{color:#0E7A0D}.log-persistProperties{color:#8764B8}.log-fetchMoreData{color:#C25E00}.log-renderingFailed{color:#D13438}
+html.page-dark .log-applyJsonFilter{color:#6CCB5F}html.page-dark .log-persistProperties{color:#B4A0FF}
+footer{margin-top:10px;font-size:12px}

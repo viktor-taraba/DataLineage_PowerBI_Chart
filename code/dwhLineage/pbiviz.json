@@ -1,0 +1,26 @@
+{
+    "visual": {
+        "name": "dwhLineage",
+        "displayName": "DWH Lineage",
+        "guid": "dwhLineage627C678CF82641D68997AFADF52C6E7B",
+        "visualClassName": "Visual",
+        "version": "1.35.0.0",
+        "description": "Шаровий граф data lineage для DWH: фокус на об'єкті, налаштовувана глибина вгору і вниз, без мережевих викликів.",
+        "supportUrl": "https://github.com/viktor-taraba",
+        "gitHubUrl": "https://github.com/viktor-taraba"
+    },
+    "apiVersion": "5.11.1",
+    "author": {
+        "name": "DWH team",
+        "email": "dwh-team@example.com"
+    },
+    "assets": {
+        "icon": "assets/icon.png"
+    },
+    "externalJS": null,
+    "style": "style/visual.less",
+    "capabilities": "capabilities.json",
+    "dependencies": null,
+    "stringResources": [],
+    "version": "1.35.0.0"
+}

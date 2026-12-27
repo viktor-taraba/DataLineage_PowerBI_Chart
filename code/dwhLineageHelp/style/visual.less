@@ -1,0 +1,403 @@
+// Стилі рушія основного візуалу (синхронізуються scripts/sync-engine.py).
+@import (less) "engine.less";
+
+// ---------- теми довідки ----------
+.dlh {
+    --dlh-bg: #FFFFFF;
+    --dlh-side-bg: #FAF9F8;
+    --dlh-surface: #FFFFFF;
+    --dlh-panel: #FAF9F8;
+    --dlh-text: #252423;
+    --dlh-text-strong: #201F1E;
+    --dlh-text-body: #484644;
+    --dlh-text-nav: #323130;
+    --dlh-text-2: #605E5C;
+    --dlh-muted: #8A8886;
+    --dlh-faint: #B3B0AD;
+    --dlh-border: #E1DFDD;
+    --dlh-border-strong: #C8C6C4;
+    --dlh-divider: #EDEBE9;
+    --dlh-hover: #F3F2F1;
+    --dlh-code-bg: #F3F2F1;
+    --dlh-code-text: #3B3A39;
+    --dlh-tip-bg: #F5F3FD;
+    --dlh-warn-bg: #FFF4CE;
+    --dlh-warn-text: #5C4400;
+    --dlh-mod: #6E56CF;
+    --dlh-call: #E07A10;
+    --dlh-req: #D9480F;
+    --dlh-on-type: #FFFFFF;
+    --dlh-on-accent: #FFFFFF;
+    --dlh-shadow: rgba(0, 0, 0, 0.06);
+    --dlh-reset-bg: rgba(255, 255, 255, 0.92);
+    --dlh-spot-glow: rgba(217, 72, 15, 0.55);
+    --dlh-spot-fade: rgba(217, 72, 15, 0);
+}
+.dlh.dlh-dark {
+    color-scheme: dark;
+    --dlh-bg: #1B1A19;
+    --dlh-side-bg: #222120;
+    --dlh-surface: #262524;
+    --dlh-panel: #222120;
+    --dlh-text: #F3F2F1;
+    --dlh-text-strong: #FFFFFF;
+    --dlh-text-body: #D2D0CE;
+    --dlh-text-nav: #E1DFDD;
+    --dlh-text-2: #C8C6C4;
+    --dlh-muted: #A19F9D;
+    --dlh-faint: #7A7876;
+    --dlh-border: #3B3A39;
+    --dlh-border-strong: #5F5D5B;
+    --dlh-divider: #3B3A39;
+    --dlh-hover: #323130;
+    --dlh-code-bg: #3B3A39;
+    --dlh-code-text: #F3F2F1;
+    --dlh-tip-bg: #2B2638;
+    --dlh-warn-bg: #3A3214;
+    --dlh-warn-text: #F2DC7D;
+    --dlh-mod: #A592F2;
+    --dlh-call: #F09A35;
+    --dlh-req: #F2763A;
+    --dlh-on-type: #1B1A19;
+    --dlh-on-accent: #1B1A19;
+    --dlh-shadow: rgba(0, 0, 0, 0.4);
+    --dlh-reset-bg: rgba(38, 37, 36, 0.92);
+    --dlh-spot-glow: rgba(242, 118, 58, 0.6);
+    --dlh-spot-fade: rgba(242, 118, 58, 0);
+}
+
+.dlh {
+    --dlh-accent: var(--dlh-mod);
+    --dlh-side: 230px;
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    font-family: "Segoe UI", wf_segoe-ui_normal, helvetica, arial, sans-serif;
+    font-size: 13px;
+    color: var(--dlh-text);
+    background: var(--dlh-bg);
+    overflow: hidden;
+
+    * { box-sizing: border-box; }
+    button { font: inherit; }
+    code {
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: 0.92em;
+        padding: 1px 4px;
+        border-radius: 3px;
+        background: var(--dlh-code-bg);
+        color: var(--dlh-code-text);
+    }
+}
+
+// ---------- список розділів ----------
+.dlh-side {
+    flex: 0 0 var(--dlh-side);
+    width: var(--dlh-side);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--dlh-border);
+    background: var(--dlh-side-bg);
+    min-height: 0;
+}
+.dlh-side-top { display: flex; align-items: center; gap: 6px; margin: 12px 12px 6px; }
+.dlh-search {
+    // Ширина з flex-basis, а не з природної ширини поля: інакше список розділів ширший за налаштування.
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    margin: 0;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--dlh-border-strong);
+    border-radius: 4px;
+    font: inherit;
+    background: var(--dlh-surface);
+    color: var(--dlh-text);
+    &::placeholder { color: var(--dlh-muted); }
+    &:focus { outline: none; border-color: var(--dlh-accent); }
+}
+.dlh-nav { flex: 1 1 auto; overflow-y: auto; padding: 4px 8px 12px; }
+.dlh-nav-group {
+    margin: 12px 6px 4px;
+    font-size: 0.78em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--dlh-muted);
+}
+.dlh-nav-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 10px;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: 0 4px 4px 0;
+    background: transparent;
+    color: var(--dlh-text-nav);
+    cursor: pointer;
+    line-height: 1.3;
+    &:hover { background: var(--dlh-hover); }
+    &.dlh-on {
+        border-left-color: var(--dlh-accent);
+        background: var(--dlh-surface);
+        color: var(--dlh-accent);
+        font-weight: 600;
+        box-shadow: 0 1px 2px var(--dlh-shadow);
+    }
+}
+.dlh-nav-empty { padding: 10px; color: var(--dlh-muted); }
+.dlh-side-note {
+    flex: 0 0 auto;
+    margin: 0 12px 12px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: var(--dlh-hover);
+    color: var(--dlh-text-2);
+    font-size: 0.85em;
+    line-height: 1.35;
+}
+
+// ---------- вузький режим ----------
+.dlh-body { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.dlh-top { display: none; padding: 8px 12px; border-bottom: 1px solid var(--dlh-border); }
+.dlh-theme {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--dlh-border-strong);
+    border-radius: 4px;
+    background: var(--dlh-surface);
+    color: var(--dlh-text-2);
+    cursor: pointer;
+    &:hover { border-color: var(--dlh-accent); color: var(--dlh-accent); }
+    svg { display: block; }
+}
+.dlh-select { flex: 1 1 auto; min-width: 0; width: 100%; height: 30px; font: inherit; border: 1px solid var(--dlh-border-strong); border-radius: 4px; background: var(--dlh-surface); color: var(--dlh-text); }
+.dlh-narrow {
+    .dlh-side { display: none; }
+    .dlh-top { display: flex; gap: 6px; align-items: center; }
+    .dlh-main { padding: 12px; }
+}
+
+// ---------- картка ----------
+.dlh-main { flex: 1 1 auto; overflow-y: auto; padding: 14px 20px 14px; min-height: 0; }
+.dlh-card { max-width: 1000px; }
+.dlh-crumb { font-size: 0.82em; color: var(--dlh-accent); font-weight: 600; margin-bottom: 2px; }
+.dlh-title { margin: 0 0 4px; font-size: 1.4em; font-weight: 600; line-height: 1.25; color: var(--dlh-text-strong); }
+.dlh-intro { margin: 0 0 10px; font-size: 1.05em; line-height: 1.45; color: var(--dlh-text-body); max-width: 800px; }
+.dlh-steps {
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+    counter-reset: dlh;
+    max-width: 860px;
+    li {
+        position: relative;
+        counter-increment: dlh;
+        padding: 2px 0 4px 32px;
+        line-height: 1.5;
+        &::before {
+            content: counter(dlh);
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--dlh-accent);
+            color: var(--dlh-on-accent);
+            font-size: 0.85em;
+            font-weight: 600;
+            line-height: 22px;
+            text-align: center;
+        }
+    }
+}
+.dlh-bullets {
+    margin: 0 0 10px;
+    padding: 0 0 0 18px;
+    max-width: 860px;
+    li { padding: 2px 0 4px; line-height: 1.45; }
+    li::marker { color: var(--dlh-accent); }
+}
+.dlh-figure { margin: 0 0 10px; }
+.dlh-frame {
+    position: relative;
+    border: 1px solid var(--dlh-border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--dlh-surface);
+}
+.dlh-livebar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.dlh-livebadge { font-size: 0.85em; font-weight: 600; color: var(--dlh-text-2); }
+.dlh-livenote { font-weight: 400; color: var(--dlh-muted); }
+.dlh-reset {
+    height: 24px;
+    padding: 0 10px;
+    border: 1px solid var(--dlh-border-strong);
+    border-radius: 12px;
+    background: var(--dlh-reset-bg);
+    color: var(--dlh-text-body);
+    font-size: 11px;
+    cursor: pointer;
+    &:hover { border-color: var(--dlh-accent); color: var(--dlh-accent); }
+}
+.dlh-live { position: relative; }
+.dlh-caption { margin-top: 6px; font-size: 0.85em; color: var(--dlh-muted); line-height: 1.4; }
+.dlh-tip {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--dlh-accent);
+    border-radius: 0 4px 4px 0;
+    background: var(--dlh-tip-bg);
+    line-height: 1.5;
+    max-width: 860px;
+}
+.dlh-warn {
+    margin: 10px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: var(--dlh-warn-bg);
+    color: var(--dlh-warn-text);
+    line-height: 1.4;
+    text-align: left;
+}
+.dlh-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--dlh-divider);
+}
+.dlh-page {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    max-width: 48%;
+    padding: 4px 12px;
+    border: 1px solid var(--dlh-border);
+    border-radius: 6px;
+    background: var(--dlh-surface);
+    text-align: left;
+    cursor: pointer;
+    &:hover { border-color: var(--dlh-accent); }
+}
+.dlh-page-next { text-align: right; margin-left: auto; }
+.dlh-page-dir { font-size: 0.8em; color: var(--dlh-muted); line-height: 1.2; }
+.dlh-page-name { color: var(--dlh-accent); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+// ---------- підсвітка елементів живого прикладу ----------
+@keyframes dlh-pulse {
+    0% { box-shadow: 0 0 0 0 var(--dlh-spot-glow); }
+    70% { box-shadow: 0 0 0 8px var(--dlh-spot-fade); }
+    100% { box-shadow: 0 0 0 0 var(--dlh-spot-fade); }
+}
+.dwh-lineage .dlh-spot {
+    outline: 2px solid var(--dlh-req);
+    outline-offset: 2px;
+    border-radius: 4px;
+    animation: dlh-pulse 1.6s ease-out 3;
+}
+
+// ---------- схеми ----------
+.dlh-schem { padding: 10px 12px; }
+.dlh-schem-title { font-weight: 600; margin: 0 0 6px; color: var(--dlh-text-nav); }
+.dlh-svg {
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    display: block;
+    font-family: "Segoe UI", helvetica, arial, sans-serif;
+}
+.dlh-svg-title { font-size: 13px; font-weight: 600; fill: var(--dlh-text-nav); }
+.dlh-svg-small { font-size: 11px; fill: var(--dlh-text-nav); }
+.dlh-svg-head { font-size: 11px; font-weight: 600; fill: var(--dlh-text-2); }
+.dlh-svg-off { font-size: 11px; fill: var(--dlh-faint); }
+.dlh-svg-muted { font-size: 11px; fill: var(--dlh-muted); }
+.dlh-svg-badge { font-size: 9px; font-weight: 700; fill: var(--dlh-on-type); }
+
+.dlh-fields { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.dlh-pane {
+    flex: 0 0 340px;
+    width: 340px;
+    border: 1px solid var(--dlh-border);
+    border-radius: 6px;
+    background: var(--dlh-panel);
+    padding: 0 0 8px;
+}
+.dlh-pane-head { padding: 5px 10px; font-weight: 600; border-bottom: 1px solid var(--dlh-border); margin-bottom: 6px; }
+.dlh-well { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 6px; padding: 2px 10px; }
+.dlh-pane-foot { padding: 4px 10px 0; font-size: 0.8em; color: var(--dlh-muted); }
+.dlh-well-label { font-size: 0.82em; color: var(--dlh-text-2); line-height: 1.2; }
+.dlh-req { color: var(--dlh-req); }
+.dlh-well-chip {
+    padding: 2px 6px;
+    border: 1px solid var(--dlh-border-strong);
+    border-radius: 3px;
+    background: var(--dlh-surface);
+    font-size: 0.86em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dlh-fields-right { flex: 1 1 360px; min-width: 0; overflow-x: auto; }
+.dlh-table {
+    border-collapse: collapse;
+    font-size: 0.86em;
+    width: 100%;
+    th, td { padding: 3px 8px; border-bottom: 1px solid var(--dlh-divider); text-align: left; vertical-align: top; white-space: nowrap; }
+    th { color: var(--dlh-text-2); font-weight: 600; background: var(--dlh-panel); }
+    td.dlh-num { text-align: center; color: var(--dlh-faint); }
+    td.dlh-read { color: var(--dlh-text-2); font-weight: 600; }
+    td.dlh-mod { color: var(--dlh-mod); font-weight: 700; }
+    td.dlh-call { color: var(--dlh-call); font-weight: 700; }
+}
+.dlh-notes { margin: 6px 0 0; padding-left: 16px; color: var(--dlh-text-2); font-size: 0.85em; line-height: 1.4; }
+
+.dlh-format { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.dlh-fcard { border: 1px solid var(--dlh-border); border-radius: 6px; background: var(--dlh-panel); padding-bottom: 6px; }
+.dlh-fcard-head { padding: 5px 10px; font-weight: 600; border-bottom: 1px solid var(--dlh-border); margin-bottom: 4px; }
+.dlh-frow { display: flex; justify-content: space-between; gap: 8px; padding: 1px 10px; font-size: 0.86em; }
+.dlh-fkey { color: var(--dlh-text-body); }
+.dlh-fval { color: var(--dlh-muted); white-space: nowrap; display: inline-flex; gap: 3px; align-items: center; }
+.dlh-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+
+.dlh-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.dlh-tile { border: 1px solid var(--dlh-border); border-radius: 6px; padding: 6px 10px; background: var(--dlh-panel); }
+.dlh-tile-val { font-size: 1.25em; font-weight: 600; color: var(--dlh-accent); }
+.dlh-tile-label { font-size: 0.85em; color: var(--dlh-text-2); margin-top: 2px; line-height: 1.35; }
+
+
+.dlh-limits { margin-top: 10px; }
+.dlh-limits .dlh-tiles { margin-bottom: 0; }
+
+// ---------- огляд ----------
+.dlh-overview .dlh-schem-title:not(:first-child) { margin-top: 10px; }
+.dlh-types { display: flex; flex-wrap: wrap; gap: 14px; }
+.dlh-type { display: inline-flex; align-items: center; gap: 5px; }
+.dlh-badge {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    color: var(--dlh-on-type);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+.dlh-codes td { white-space: normal; vertical-align: middle; }
+.dlh-how { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.dlh-kind { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.dlh-line { flex: 0 0 auto; }
+.dlh-or { color: var(--dlh-muted); font-size: 0.9em; }

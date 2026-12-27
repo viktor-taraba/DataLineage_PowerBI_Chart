@@ -1,0 +1,26 @@
+{
+    "visual": {
+        "name": "dwhLineageHelp",
+        "displayName": "DWH Lineage — Довідка",
+        "guid": "dwhLineageHelp76E0AE4CEBBF49FB855C3534BD03393E",
+        "visualClassName": "Visual",
+        "version": "1.19.0.0",
+        "description": "Інтерактивна інструкція до візуалу DWH Lineage: розділи за сценаріями з демо на ілюстративних даних. Без полів даних і мережевих викликів.",
+        "supportUrl": "https://github.com/viktor-taraba",
+        "gitHubUrl": "https://github.com/viktor-taraba"
+    },
+    "apiVersion": "5.11.1",
+    "author": {
+        "name": "DWH team",
+        "email": "dwh-team@example.com"
+    },
+    "assets": {
+        "icon": "assets/icon.png"
+    },
+    "externalJS": null,
+    "style": "style/visual.less",
+    "capabilities": "capabilities.json",
+    "dependencies": null,
+    "stringResources": [],
+    "version": "1.19.0.0"
+}
